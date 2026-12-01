@@ -4,28 +4,24 @@
     <description>Books an appointment for a verified patient with a doctor. Verifies OTP, rechecks availability, and creates the Event. Used by Agentforce Service Agent after patient confirmation.</description>
     <environments>Default</environments>
     <formulas>
-        <name>fxClinicEndHour</name>
-        <dataType>Number</dataType>
-        <expression>17</expression>
-        <scale>0</scale>
+        <name>fxSelectedStartTime</name>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE({!varSelectedStart})</expression>
     </formulas>
     <formulas>
-        <name>fxClinicStartHour</name>
-        <dataType>Number</dataType>
-        <expression>9</expression>
-        <scale>0</scale>
+        <name>fxSelectedEndTime</name>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE({!varSelectedEnd})</expression>
     </formulas>
     <formulas>
-        <name>fxSelectedEndHour</name>
-        <dataType>Number</dataType>
-        <expression>HOUR({!varSelectedEnd})</expression>
-        <scale>0</scale>
+        <name>fxClinicStartTime</name>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE(&quot;09:00:00.000Z&quot;)</expression>
     </formulas>
     <formulas>
-        <name>fxSelectedStartHour</name>
-        <dataType>Number</dataType>
-        <expression>HOUR({!varSelectedStart})</expression>
-        <scale>0</scale>
+        <name>fxClinicEndTime</name>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE(&quot;17:00:00.000Z&quot;)</expression>
     </formulas>
     <interviewLabel>Book Appointment {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Book Appointment</label>
@@ -226,33 +222,19 @@
         <defaultConnectorLabel>Within Hours</defaultConnectorLabel>
         <rules>
             <name>outcome_OutsideHours</name>
-            <conditionLogic>(1 OR 2) OR (3 OR 4)</conditionLogic>
+            <conditionLogic>1 OR 2</conditionLogic>
             <conditions>
-                <leftValueReference>fxSelectedStartHour</leftValueReference>
+                <leftValueReference>fxSelectedStartTime</leftValueReference>
                 <operator>LessThan</operator>
                 <rightValue>
-                    <elementReference>fxClinicStartHour</elementReference>
+                    <elementReference>fxClinicStartTime</elementReference>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>fxSelectedEndHour</leftValueReference>
+                <leftValueReference>fxSelectedEndTime</leftValueReference>
                 <operator>GreaterThan</operator>
                 <rightValue>
-                    <elementReference>fxClinicEndHour</elementReference>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>fxSelectedStartHour</leftValueReference>
-                <operator>GreaterThanOrEqualTo</operator>
-                <rightValue>
-                    <elementReference>fxClinicEndHour</elementReference>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>fxSelectedEndHour</leftValueReference>
-                <operator>LessThanOrEqualTo</operator>
-                <rightValue>
-                    <elementReference>fxClinicStartHour</elementReference>
+                    <elementReference>fxClinicEndTime</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -309,31 +291,6 @@
                 <targetReference>assign_SlotUnavailable</targetReference>
             </connector>
             <label>Slot Taken</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>decision_CheckCreation</name>
-        <label>Check Creation</label>
-        <locationX>968</locationX>
-        <locationY>1646</locationY>
-        <defaultConnector>
-            <targetReference>assign_BookingFailed</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Failed</defaultConnectorLabel>
-        <rules>
-            <name>outcome_Created</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>create_Appointment</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>assign_BookingSuccess</targetReference>
-            </connector>
-            <label>Created</label>
         </rules>
     </decisions>
     <recordLookups>
@@ -431,7 +388,7 @@
         <locationX>968</locationX>
         <locationY>1538</locationY>
         <connector>
-            <targetReference>decision_CheckCreation</targetReference>
+            <targetReference>assign_BookingSuccess</targetReference>
         </connector>
         <inputAssignments>
             <field>EndDateTime</field>
@@ -617,26 +574,6 @@
             <operator>Assign</operator>
             <value>
                 <stringValue>Your appointment has been successfully booked!</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_BookingFailed</name>
-        <label>Assign Booking Failed</label>
-        <locationX>1100</locationX>
-        <locationY>1754</locationY>
-        <assignmentItems>
-            <assignToReference>varBookingStatus</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>FAILED</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Failed to create the appointment. Please try again or contact support.</stringValue>
             </value>
         </assignmentItems>
     </assignments>

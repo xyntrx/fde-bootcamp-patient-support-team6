@@ -4,28 +4,24 @@
     <description>Checks if a doctor is available for a specific time slot. Used by Agentforce Service Agent to validate appointment requests.</description>
     <environments>Default</environments>
     <formulas>
-        <name>fxClinicEndTime</name>
-        <dataType>Number</dataType>
-        <expression>17</expression>
-        <scale>0</scale>
+        <name>fxRequestedStartTime</name>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE({!varRequestedStart})</expression>
+    </formulas>
+    <formulas>
+        <name>fxRequestedEndTime</name>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE({!varRequestedEnd})</expression>
     </formulas>
     <formulas>
         <name>fxClinicStartTime</name>
-        <dataType>Number</dataType>
-        <expression>9</expression>
-        <scale>0</scale>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE(&quot;09:00:00.000Z&quot;)</expression>
     </formulas>
     <formulas>
-        <name>fxRequestedEndHour</name>
-        <dataType>Number</dataType>
-        <expression>HOUR({!varRequestedEnd})</expression>
-        <scale>0</scale>
-    </formulas>
-    <formulas>
-        <name>fxRequestedStartHour</name>
-        <dataType>Number</dataType>
-        <expression>HOUR({!varRequestedStart})</expression>
-        <scale>0</scale>
+        <name>fxClinicEndTime</name>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE(&quot;17:00:00.000Z&quot;)</expression>
     </formulas>
     <interviewLabel>Check Doctor Availability {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Check Doctor Availability</label>
@@ -171,33 +167,19 @@
         <defaultConnectorLabel>Within Hours</defaultConnectorLabel>
         <rules>
             <name>outcome_OutsideOfficeHours</name>
-            <conditionLogic>(1 OR 2) OR (3 OR 4)</conditionLogic>
+            <conditionLogic>1 OR 2</conditionLogic>
             <conditions>
-                <leftValueReference>fxRequestedStartHour</leftValueReference>
+                <leftValueReference>fxRequestedStartTime</leftValueReference>
                 <operator>LessThan</operator>
                 <rightValue>
                     <elementReference>fxClinicStartTime</elementReference>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>fxRequestedEndHour</leftValueReference>
+                <leftValueReference>fxRequestedEndTime</leftValueReference>
                 <operator>GreaterThan</operator>
                 <rightValue>
                     <elementReference>fxClinicEndTime</elementReference>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>fxRequestedStartHour</leftValueReference>
-                <operator>GreaterThanOrEqualTo</operator>
-                <rightValue>
-                    <elementReference>fxClinicEndTime</elementReference>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>fxRequestedEndHour</leftValueReference>
-                <operator>LessThanOrEqualTo</operator>
-                <rightValue>
-                    <elementReference>fxClinicStartTime</elementReference>
                 </rightValue>
             </conditions>
             <connector>
