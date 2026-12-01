@@ -1,0 +1,190 @@
+{
+  "type" : "sfdc_cms__themeLayout",
+  "title" : "Scoped Header and Footer",
+  "contentBody" : {
+    "component" : {
+      "attributes" : {
+        "hideThemeFooter" : false,
+        "showThemeFooterAtBottom" : true,
+        "stickyThemeHeader" : false
+      },
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"8d261cef-129c-46d5-bc15-70b8d03aaed1\",\"columns\":[{\"UUID\":\"10749e7f-cd49-4b79-9685-26f214914370\",\"columnName\":\"Column 1\",\"columnKey\":\"headerSection\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "dxpStyle" : {
+                  "padding" : {
+                    "bottom" : "5px",
+                    "left" : "5px",
+                    "right" : "5px",
+                    "top" : "5px"
+                  }
+                }
+              },
+              "children" : [ {
+                "children" : [ {
+                  "attributes" : {
+                    "activeLineWeight" : "3px",
+                    "backgroundColor" : "rgba(111, 115, 179, 0)",
+                    "dropdownAccordionIconSize" : "xx-small",
+                    "dropdownActiveLineWeight" : "5px",
+                    "dropdownBackgroundActiveColor" : "rgba(0, 0, 0, 0)",
+                    "dropdownBackgroundColor" : "",
+                    "dropdownBackgroundHoverColor" : "",
+                    "dropdownBottomBorderRadius" : "5px",
+                    "dropdownFontSizeOverride" : "",
+                    "dropdownFontWeightOverride" : "300",
+                    "dropdownItemPadding" : "{\"top\":\"10px\",\"right\":\"10px\",\"bottom\":\"10px\",\"left\":\"10px\"}",
+                    "dropdownLineHeightOverride" : "",
+                    "dropdownMenuPadding" : "{\"top\":\"0px\",\"right\":\"0px\",\"bottom\":\"0px\",\"left\":\"0px\"}",
+                    "dropdownOverrideTextStyle" : true,
+                    "dropdownShowDividerLines" : false,
+                    "dropdownTextDecorationOverride" : "",
+                    "dropdownTextStyle" : "body-regular",
+                    "dropdownTopBorderRadius" : "5px",
+                    "fontSizeOverride" : "",
+                    "fontWeightOverride" : "",
+                    "iconSize" : "xx-small",
+                    "itemBackgroundActiveColor" : "rgba(211, 76, 76, 0)",
+                    "itemBackgroundHoverColor" : "rgba(255, 255, 255, 0)",
+                    "lineHeightOverride" : "",
+                    "menuHorizontalAlignment" : "left",
+                    "overrideTextStyle" : false,
+                    "showHomeLink" : true,
+                    "showParentMenuIcon" : true,
+                    "spaceBetweenMenuItems" : "30px",
+                    "textDecorationOverride" : "",
+                    "textStyle" : "body-regular"
+                  },
+                  "definition" : "community_navigation:customizableNavigationBarContainer",
+                  "id" : "4cc6dc19-8366-4f32-bd15-db8511d21275",
+                  "type" : "component"
+                } ],
+                "id" : "8cdd6c7e-f90e-4291-a3a3-b2ee5cc8d0a0",
+                "name" : "desktop",
+                "title" : "Desktop View",
+                "type" : "region"
+              }, {
+                "children" : [ {
+                  "attributes" : {
+                    "burgerIconHorizontalAlignment" : "left",
+                    "modalAccordionIconSize" : "xx-small",
+                    "modalActiveBackgroundColor" : "rgba(255, 255, 255, 0)",
+                    "modalActiveLineWeight" : "5px",
+                    "modalFontSizeOverride" : "",
+                    "modalFontWeightOverride" : "",
+                    "modalItemPadding" : "{\"top\":\"10px\",\"right\":\"10px\",\"bottom\":\"10px\",\"left\":\"15px\"}",
+                    "modalLineHeightOverride" : "",
+                    "modalMenuPadding" : "{\"top\":\"0px\",\"right\":\"0px\",\"bottom\":\"0px\",\"left\":\"0px\"}",
+                    "modalOverrideTextStyle" : false,
+                    "modalShowDividerLines" : true,
+                    "modalSubmenuFontSizeOverride" : "",
+                    "modalSubmenuFontWeightOverride" : "300",
+                    "modalSubmenuLineHeightOverride" : "",
+                    "modalSubmenuOverrideTextStyle" : true,
+                    "modalSubmenuTextDecorationOverride" : "",
+                    "modalSubmenuTextStyle" : "body-regular",
+                    "modalTextDecorationOverride" : "",
+                    "modalTextStyle" : "body-regular",
+                    "showHomeLink" : true
+                  },
+                  "definition" : "community_navigation:customizableNavigationHamburgerMenuContainer",
+                  "id" : "fb383c14-8f3b-41c5-a4ce-d20629ada25d",
+                  "type" : "component"
+                } ],
+                "id" : "8b21f9de-a379-47fa-9975-aa4782649d5b",
+                "name" : "mobile",
+                "title" : "Mobile View",
+                "type" : "region"
+              } ],
+              "definition" : "community_navigation:customizableNavigationMenu",
+              "id" : "4f28eb06-3f56-4ad4-a8b2-0a30b2608a39",
+              "type" : "component"
+            } ],
+            "id" : "10749e7f-cd49-4b79-9685-26f214914370",
+            "name" : "headerSection",
+            "title" : "Theme Header",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "8d261cef-129c-46d5-bc15-70b8d03aaed1",
+          "type" : "component"
+        }, {
+          "attributes" : {
+            "clientVersion" : "WebV1",
+            "deploymentName" : "Patiente_Service_Messaging_Channel",
+            "hideChatButtonOnLoad" : "Visible",
+            "isExpSiteAuthMode" : false,
+            "mobileDeploymentName" : "",
+            "scrtUrl" : "https://orgfarm-c0e12124ec.my.salesforce-scrt.com",
+            "siteEndpoint" : "https://orgfarm-c0e12124ec.my.site.com/ESWPatienteServi1795549318607"
+          },
+          "definition" : "experience_messaging:embeddedMessaging",
+          "id" : "0dcdd908-ac4c-480e-841a-0c9d042e9bab",
+          "type" : "component"
+        } ],
+        "id" : "e004830b-052b-43de-a569-596e743c550b",
+        "name" : "header",
+        "title" : "Theme Header",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"a2baec74-7137-49d1-9ad4-6e4040505ee8\",\"columns\":[{\"UUID\":\"416572d3-7f1e-49a7-9c76-6132d70abeef\",\"columnName\":\"Column 1\",\"columnKey\":\"footerSection\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "imageInfos" : "",
+                "richTextValue" : "<div class=\"social-icons slds-grid slds-grid_align-center\">\n            <ul class=\"slds-list_horizontal slds-grid\">\n                <li class=\"slds-item\"><a href=\"#\"><img src=\"/sfsites/c/resource/coralcloudsite/coral-cloud-site/facebook.png\" alt=\"Facebook\"></a></li>\n                <li class=\"slds-item\"><a href=\"#\"><img src=\"/sfsites/c/resource/coralcloudsite/coral-cloud-site/instagram.png\" alt=\"Instagram\"></a></li>\n                <li class=\"slds-item\"><a href=\"#\"><img src=\"/sfsites/c/resource/coralcloudsite/coral-cloud-site/whatsapp.png\" alt=\"Whatsapp\"></a></li>\n                <li class=\"slds-item\"><a href=\"#\"><img src=\"/sfsites/c/resource/coralcloudsite/coral-cloud-site/reddit.png\" alt=\"Reddit\"></a></li>\n            </ul>\n        </div>\n        <div class=\"footer-links slds-grid slds-wrap\">\n            <ul class=\"slds-align_absolute-center slds-p-left_large slds-p-right_large slds-list_horizontal slds-grid slds-wrap\">\n                <li class=\"slds-item\"><a href=\"#\" style=\"color: #fff;\">About Us</a></li>\n                <li class=\"slds-item\"><a href=\"#\" style=\"color: #fff;\">Customer Support</a></li>\n                <li class=\"slds-item\"><a href=\"#\" style=\"color: #fff;\">Directions & Maps</a></li>\n                <li class=\"slds-item\"><a href=\"#\" style=\"color: #fff;\">Accommodations</a></li>\n                <li class=\"slds-item\"><a href=\"#\" style=\"color: #fff;\">Dining Options</a></li>\n                <li class=\"slds-item\"><a href=\"#\" style=\"color: #fff;\">News & Events</a></li>\n                <li class=\"slds-item\"><a href=\"#\" style=\"color: #fff;\">Careers</a></li>\n                <li class=\"slds-item\"><a href=\"#\" style=\"color: #fff;\">Sustainability</a></li>\n                <li class=\"slds-item\"><a href=\"#\" style=\"color: #fff;\">Accessibility</a></li>\n                <li class=\"slds-item\"><a href=\"#\" style=\"color: #fff;\">Privacy Policy</a></li>\n                <li class=\"slds-item\"><a href=\"#\" style=\"color: #fff;\">Terms & Conditions</a></li>\n            </ul>\n        </div>\n        <div class=\"footer-copy\">\n            <p>Copyright 2026 Global Heatlthcare Ltd. All Rights Reserved.</p>\n            <p>1234 Ocean Breeze Lane, Sunset Beach, HI 96712 | 1.808.555.1234</p>\n        </div>"
+              },
+              "definition" : "community_builder:htmlEditor",
+              "id" : "9c8f2f4a-189e-4f6a-8ff5-37a12a2c8488",
+              "type" : "component"
+            } ],
+            "id" : "416572d3-7f1e-49a7-9c76-6132d70abeef",
+            "name" : "footerSection",
+            "title" : "Theme Footer",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "a2baec74-7137-49d1-9ad4-6e4040505ee8",
+          "scopedBrandingSetId" : "Global_Healthcare",
+          "type" : "component"
+        } ],
+        "id" : "00e4f852-b80b-4670-a58f-d090f30bfb3d",
+        "name" : "footer",
+        "title" : "Theme Footer",
+        "type" : "region"
+      } ],
+      "definition" : "community_byo:scopedHeaderAndFooter",
+      "id" : "3082b361-6859-4cb2-bbdb-25ec032af934",
+      "type" : "component"
+    }
+  },
+  "urlName" : "scoped-header-and-footer"
+}

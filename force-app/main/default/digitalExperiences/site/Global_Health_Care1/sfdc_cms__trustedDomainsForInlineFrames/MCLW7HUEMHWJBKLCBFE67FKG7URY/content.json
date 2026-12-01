@@ -1,0 +1,10 @@
+{
+  "type" : "sfdc_cms__trustedDomainsForInlineFrames",
+  "title" : "sites.ui.security.ClickjackTrustedDomains",
+  "contentBody" : {
+    "trustedDomainsForInlineFrames" : [ {
+      "source" : "https://orgfarm-c0e12124ec.my.site.com"
+    } ]
+  },
+  "urlName" : "sites-ui-security-clickjacktrusteddomains"
+}

@@ -1,0 +1,16 @@
+{
+  "type" : "sfdc_cms__trustedSites",
+  "title" : "trustedSites",
+  "contentBody" : {
+    "trustedSites" : [ {
+      "isActive" : true,
+      "source" : "https://orgfarm-c0e12124ec.my.site.com",
+      "sourceName" : "Domain OrgFarm"
+    }, {
+      "isActive" : true,
+      "source" : "https://orgfarm-c0e12124ec.my.site.com/ESWPatienteServi1795549318607",
+      "sourceName" : "ESW"
+    } ]
+  },
+  "urlName" : "trustedsites"
+}
