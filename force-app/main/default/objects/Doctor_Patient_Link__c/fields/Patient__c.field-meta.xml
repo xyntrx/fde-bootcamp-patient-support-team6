@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Patient__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Patient Account linked to this doctor</description>
+    <label>Patient</label>
+    <referenceTo>Account</referenceTo>
+    <relationshipLabel>Patient Doctor Links</relationshipLabel>
+    <relationshipName>Patient_Doctor_Links</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
