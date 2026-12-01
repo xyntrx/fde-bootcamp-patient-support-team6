@@ -13,3 +13,30 @@ html {
 body {
     margin: 0;
 }
+
+/* Hero Section Gradient - Target by section ID */
+[data-component-id="4b69d603-ce9c-43c0-87af-990d3aafa55b"],
+section[data-id="4b69d603-ce9c-43c0-87af-990d3aafa55b"],
+.home [data-viewtype="home"] > div > div:first-child {
+    background: linear-gradient(135deg, rgb(36, 63, 115) 0%, rgb(46, 80, 146) 50%, rgb(75, 117, 199) 100%) !important;
+}
+
+/* Alternative: Target first section on home page */
+body .home section:first-of-type,
+.homeTemplate section:first-of-type {
+    background: linear-gradient(135deg, rgb(36, 63, 115) 0%, rgb(46, 80, 146) 50%, rgb(75, 117, 199) 100%) !important;
+}
+
+/* Badge styling for better rendering */
+.hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 0.5rem 1.25rem;
+    border-radius: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+}
