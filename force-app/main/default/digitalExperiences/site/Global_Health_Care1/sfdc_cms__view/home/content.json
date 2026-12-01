@@ -1,371 +1,251 @@
 {
-  "type": "sfdc_cms__view",
-  "title": "Home",
-  "contentBody": {
-    "component": {
-      "children": [
-        {
-          "children": [
-            {
-              "attributes": {
-                "backgroundImageConfig": "",
-                "backgroundImageOverlay": "rgba(46, 80, 146, 0.95)",
-                "componentSpacerSize": "",
-                "layoutDirectionDesktop": "row",
-                "layoutDirectionMobile": "column",
-                "layoutDirectionTablet": "column",
-                "maxContentWidth": "",
-                "sectionColumnGutterWidth": "",
-                "sectionConfig": "{\"UUID\":\"4b69d603-ce9c-43c0-87af-990d3aafa55b\",\"columns\":[{\"UUID\":\"3c8322e9-b3bb-419e-bd37-8e33ad3dd4d5\",\"columnName\":\"Hero Column\",\"columnKey\":\"heroCol\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
-                "sectionMinHeight": "20rem",
-                "sectionVerticalAlign": "center"
+  "type" : "sfdc_cms__view",
+  "title" : "Home",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgb(36, 63, 115)",
+            "componentSpacerSize" : "",
+            "dxpStyle" : { },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "1200px",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"4b69d603-ce9c-43c0-87af-990d3aafa55b\",\"columns\":[{\"UUID\":\"3c8322e9-b3bb-419e-bd37-8e33ad3dd4d5\",\"columnName\":\"Hero Column\",\"columnKey\":\"heroCol\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
+            "sectionMinHeight" : "28rem",
+            "sectionVerticalAlign" : "center"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "dxpStyle" : { },
+                "richTextValue" : "<div style=\"background: linear-gradient(135deg, rgba(36, 63, 115, 1) 0%, rgba(46, 80, 146, 1) 50%, rgba(75, 117, 199, 1) 100%); margin: -3rem -3rem; padding: 5rem 2rem; border-radius: 0;\"><div style=\"text-align: center; max-width: 1000px; margin: 0 auto;\"><div style=\"display: inline-block; background: rgba(255, 255, 255, 0.15); padding: 0.5rem 1.5rem; border-radius: 50px; margin-bottom: 1.5rem; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2);\"><span style=\"color: rgba(255, 255, 255, 0.95); font-size: 0.9rem; font-weight: 600; letter-spacing: 1px;\">🏥 TRUSTED HEALTHCARE PARTNER</span></div><h1 style=\"color: #ffffff; font-size: 3.5rem; font-weight: 700; line-height: 1.15; margin-bottom: 1.5rem; text-shadow: 0 2px 8px rgba(0,0,0,0.15);\">Welcome to<br/>Global Health Care</h1><p style=\"color: rgba(255, 255, 255, 0.95); font-size: 1.3rem; line-height: 1.7; max-width: 850px; margin: 0 auto 2.5rem; font-weight: 300;\">Your trusted healthcare partner providing comprehensive support and guidance. We're here to help you navigate your healthcare journey with personalized assistance, expert advice, and 24/7 support.</p><div style=\"display: flex; gap: 1rem; justify-content: center; align-items: center; flex-wrap: wrap;\"><a href=\"#chat\" style=\"display: inline-block; background: #ffffff; color: rgb(36, 63, 115); padding: 1rem 2.5rem; border-radius: 50px; font-weight: 600; font-size: 1.1rem; text-decoration: none; box-shadow: 0 4px 20px rgba(0,0,0,0.3); transition: all 0.3s ease;\">💬 Start Live Chat</a><a href=\"#resources\" style=\"display: inline-block; background: rgba(255, 255, 255, 0.2); color: #ffffff; padding: 1rem 2.5rem; border-radius: 50px; font-weight: 600; font-size: 1.1rem; text-decoration: none; border: 2px solid rgba(255, 255, 255, 0.5); backdrop-filter: blur(10px); transition: all 0.3s ease;\">📚 Explore Resources</a></div></div></div>"
               },
-              "children": [
-                {
-                  "children": [
-                    {
-                      "attributes": {
-                        "backgroundColor": "",
-                        "borderColor": "",
-                        "borderRadius": "",
-                        "borderWidth": "",
-                        "horizontalAlignment": "center",
-                        "padding": "",
-                        "richTextValue": "<h1 style=\"text-align: center; color: #ffffff; font-size: 2.5rem; margin-bottom: 1rem; font-weight: 600;\">Welcome to Global Health Care</h1><p style=\"text-align: center; color: #ffffff; font-size: 1.25rem; line-height: 1.6; max-width: 800px; margin: 0 auto;\">Your trusted healthcare partner providing comprehensive support and guidance. We're here to help you navigate your healthcare journey with personalized assistance, expert advice, and 24/7 support.</p>",
-                        "textAreaHeight": ""
-                      },
-                      "definition": "community_builder:richTextEditor",
-                      "id": "7995cedd-5944-4104-9af7-c9cab05ddc08",
-                      "type": "component"
-                    }
-                  ],
-                  "id": "3c8322e9-b3bb-419e-bd37-8e33ad3dd4d5",
-                  "name": "heroCol",
-                  "title": "Hero Column",
-                  "type": "region"
-                }
-              ],
-              "definition": "community_layout:section",
-              "id": "4b69d603-ce9c-43c0-87af-990d3aafa55b",
-              "type": "component"
-            },
-            {
-              "attributes": {
-                "backgroundImageConfig": "",
-                "backgroundImageOverlay": "rgba(255, 255, 255, 1)",
-                "componentSpacerSize": "large",
-                "layoutDirectionDesktop": "row",
-                "layoutDirectionMobile": "column",
-                "layoutDirectionTablet": "column",
-                "maxContentWidth": "1200px",
-                "sectionColumnGutterWidth": "24px",
-                "sectionConfig": "{\"UUID\":\"e81dcd05-59dc-47ba-bf44-920d2dd68c1a\",\"columns\":[{\"UUID\":\"93292b7f-a34c-4e2d-b8e1-d43145c699b2\",\"columnName\":\"Card 1\",\"columnKey\":\"card1\",\"columnWidth\":\"3\",\"seedComponents\":null},{\"UUID\":\"ebfd84f8-03ae-4845-a5e6-29fe4a6dd25a\",\"columnName\":\"Card 2\",\"columnKey\":\"card2\",\"columnWidth\":\"3\",\"seedComponents\":null},{\"UUID\":\"1e7e4a84-b13e-426f-a551-eb621dfa813c\",\"columnName\":\"Card 3\",\"columnKey\":\"card3\",\"columnWidth\":\"3\",\"seedComponents\":null},{\"UUID\":\"7bd8bacb-7214-4f0c-9093-2929aeb86730\",\"columnName\":\"Card 4\",\"columnKey\":\"card4\",\"columnWidth\":\"3\",\"seedComponents\":null}]}",
-                "sectionMinHeight": "",
-                "sectionVerticalAlign": "flex-start"
+              "definition" : "community_builder:richTextEditor",
+              "id" : "7995cedd-5944-4104-9af7-c9cab05ddc08",
+              "type" : "component"
+            } ],
+            "id" : "3c8322e9-b3bb-419e-bd37-8e33ad3dd4d5",
+            "name" : "heroCol",
+            "title" : "Hero Column",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "4b69d603-ce9c-43c0-87af-990d3aafa55b",
+          "type" : "component"
+        }, {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(255, 255, 255, 1)",
+            "componentSpacerSize" : "large",
+            "dxpStyle" : { },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "1200px",
+            "sectionColumnGutterWidth" : "24px",
+            "sectionConfig" : "{\"UUID\":\"e81dcd05-59dc-47ba-bf44-920d2dd68c1a\",\"columns\":[{\"UUID\":\"93292b7f-a34c-4e2d-b8e1-d43145c699b2\",\"columnName\":\"Card 1\",\"columnKey\":\"card1\",\"columnWidth\":\"3\",\"seedComponents\":null},{\"UUID\":\"ebfd84f8-03ae-4845-a5e6-29fe4a6dd25a\",\"columnName\":\"Card 2\",\"columnKey\":\"card2\",\"columnWidth\":\"3\",\"seedComponents\":null},{\"UUID\":\"1e7e4a84-b13e-426f-a551-eb621dfa813c\",\"columnName\":\"Card 3\",\"columnKey\":\"card3\",\"columnWidth\":\"3\",\"seedComponents\":null},{\"UUID\":\"7bd8bacb-7214-4f0c-9093-2929aeb86730\",\"columnName\":\"Card 4\",\"columnKey\":\"card4\",\"columnWidth\":\"3\",\"seedComponents\":null}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "dxpStyle" : { },
+                "richTextValue" : "<div style=\"text-align: center;\"><svg style=\"width: 48px; height: 48px; margin-bottom: 1rem;\" fill=\"rgb(46, 80, 146)\" viewBox=\"0 0 24 24\"><path d=\"M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z\"/></svg><h3 style=\"color: rgb(36, 63, 115); font-size: 1.25rem; margin-bottom: 0.5rem; font-weight: 600;\">Live Support Chat</h3><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.5;\">Connect instantly with our support team for immediate assistance</p></div>"
               },
-              "children": [
-                {
-                  "children": [
-                    {
-                      "attributes": {
-                        "backgroundColor": "rgb(255, 255, 255)",
-                        "borderColor": "rgb(229, 227, 226)",
-                        "borderRadius": "8px",
-                        "borderWidth": "1px",
-                        "horizontalAlignment": "center",
-                        "padding": "24px",
-                        "richTextValue": "<div style=\"text-align: center;\"><svg style=\"width: 48px; height: 48px; margin-bottom: 1rem;\" fill=\"rgb(46, 80, 146)\" viewBox=\"0 0 24 24\"><path d=\"M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z\"/></svg><h3 style=\"color: rgb(36, 63, 115); font-size: 1.25rem; margin-bottom: 0.5rem; font-weight: 600;\">Live Support Chat</h3><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.5;\">Connect instantly with our support team for immediate assistance</p></div>",
-                        "textAreaHeight": ""
-                      },
-                      "definition": "community_builder:richTextEditor",
-                      "id": "9aa29600-7fe7-484d-bafe-c29dadc43e80",
-                      "type": "component"
-                    }
-                  ],
-                  "id": "93292b7f-a34c-4e2d-b8e1-d43145c699b2",
-                  "name": "card1",
-                  "title": "Card 1",
-                  "type": "region"
-                },
-                {
-                  "children": [
-                    {
-                      "attributes": {
-                        "backgroundColor": "rgb(255, 255, 255)",
-                        "borderColor": "rgb(229, 227, 226)",
-                        "borderRadius": "8px",
-                        "borderWidth": "1px",
-                        "horizontalAlignment": "center",
-                        "padding": "24px",
-                        "richTextValue": "<div style=\"text-align: center;\"><svg style=\"width: 48px; height: 48px; margin-bottom: 1rem;\" fill=\"rgb(46, 80, 146)\" viewBox=\"0 0 24 24\"><path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z\"/></svg><h3 style=\"color: rgb(36, 63, 115); font-size: 1.25rem; margin-bottom: 0.5rem; font-weight: 600;\">Knowledge Base</h3><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.5;\">Browse our comprehensive library of healthcare resources and FAQs</p></div>",
-                        "textAreaHeight": ""
-                      },
-                      "definition": "community_builder:richTextEditor",
-                      "id": "7a8f37ef-07b8-474e-800d-54d03ef34dec",
-                      "type": "component"
-                    }
-                  ],
-                  "id": "ebfd84f8-03ae-4845-a5e6-29fe4a6dd25a",
-                  "name": "card2",
-                  "title": "Card 2",
-                  "type": "region"
-                },
-                {
-                  "children": [
-                    {
-                      "attributes": {
-                        "backgroundColor": "rgb(255, 255, 255)",
-                        "borderColor": "rgb(229, 227, 226)",
-                        "borderRadius": "8px",
-                        "borderWidth": "1px",
-                        "horizontalAlignment": "center",
-                        "padding": "24px",
-                        "richTextValue": "<div style=\"text-align: center;\"><svg style=\"width: 48px; height: 48px; margin-bottom: 1rem;\" fill=\"rgb(46, 80, 146)\" viewBox=\"0 0 24 24\"><path d=\"M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z\"/></svg><h3 style=\"color: rgb(36, 63, 115); font-size: 1.25rem; margin-bottom: 0.5rem; font-weight: 600;\">Track Your Case</h3><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.5;\">Monitor the status of your support cases and requests</p></div>",
-                        "textAreaHeight": ""
-                      },
-                      "definition": "community_builder:richTextEditor",
-                      "id": "4dd6d102-8acc-4939-9e8e-f8ec1a74a6c4",
-                      "type": "component"
-                    }
-                  ],
-                  "id": "1e7e4a84-b13e-426f-a551-eb621dfa813c",
-                  "name": "card3",
-                  "title": "Card 3",
-                  "type": "region"
-                },
-                {
-                  "children": [
-                    {
-                      "attributes": {
-                        "backgroundColor": "rgb(255, 255, 255)",
-                        "borderColor": "rgb(229, 227, 226)",
-                        "borderRadius": "8px",
-                        "borderWidth": "1px",
-                        "horizontalAlignment": "center",
-                        "padding": "24px",
-                        "richTextValue": "<div style=\"text-align: center;\"><svg style=\"width: 48px; height: 48px; margin-bottom: 1rem;\" fill=\"rgb(46, 80, 146)\" viewBox=\"0 0 24 24\"><path d=\"M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z\"/></svg><h3 style=\"color: rgb(36, 63, 115); font-size: 1.25rem; margin-bottom: 0.5rem; font-weight: 600;\">Contact Information</h3><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.5;\">Find all the ways to reach our dedicated support team</p></div>",
-                        "textAreaHeight": ""
-                      },
-                      "definition": "community_builder:richTextEditor",
-                      "id": "2464c756-0603-474d-a507-fa0378a54c8b",
-                      "type": "component"
-                    }
-                  ],
-                  "id": "7bd8bacb-7214-4f0c-9093-2929aeb86730",
-                  "name": "card4",
-                  "title": "Card 4",
-                  "type": "region"
-                }
-              ],
-              "definition": "community_layout:section",
-              "id": "e81dcd05-59dc-47ba-bf44-920d2dd68c1a",
-              "type": "component"
-            },
-            {
-              "attributes": {
-                "backgroundImageConfig": "{\"url\":\"/cms/delivery/media/MCLJMVCGXQ2ZF4NFM2AFY4J4YXO4\",\"contentKey\":\"MCLJMVCGXQ2ZF4NFM2AFY4J4YXO4\",\"altText\":\"\",\"contentType\":\"sfdc_cms__image\",\"bgPosition\":\"center center\",\"bgSizeOrRepeat\":\"/cover\"}",
-                "backgroundImageOverlay": "rgba(0,0,0,0.3)",
-                "componentSpacerSize": "large",
-                "layoutDirectionDesktop": "row",
-                "layoutDirectionMobile": "column",
-                "layoutDirectionTablet": "column",
-                "maxContentWidth": "",
-                "sectionColumnGutterWidth": "",
-                "sectionConfig": "{\"UUID\":\"chat-section-001\",\"columns\":[{\"UUID\":\"chat-col-001\",\"columnName\":\"Chat Column\",\"columnKey\":\"chatCol\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
-                "sectionMinHeight": "25rem",
-                "sectionVerticalAlign": "center"
+              "definition" : "community_builder:richTextEditor",
+              "id" : "9aa29600-7fe7-484d-bafe-c29dadc43e80",
+              "type" : "component"
+            } ],
+            "id" : "93292b7f-a34c-4e2d-b8e1-d43145c699b2",
+            "name" : "card1",
+            "title" : "Card 1",
+            "type" : "region"
+          }, {
+            "children" : [ {
+              "attributes" : {
+                "dxpStyle" : { },
+                "richTextValue" : "<div style=\"text-align: center;\"><svg style=\"width: 48px; height: 48px; margin-bottom: 1rem;\" fill=\"rgb(46, 80, 146)\" viewBox=\"0 0 24 24\"><path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z\"/></svg><h3 style=\"color: rgb(36, 63, 115); font-size: 1.25rem; margin-bottom: 0.5rem; font-weight: 600;\">Knowledge Base</h3><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.5;\">Browse our comprehensive library of healthcare resources and FAQs</p></div>"
               },
-              "children": [
-                {
-                  "children": [
-                    {
-                      "attributes": {
-                        "clientVersion": "WebV1",
-                        "hideChatButtonOnLoad": "Default",
-                        "isExpSiteAuthMode": false,
-                        "mobileDeploymentName": "",
-                        "scrtUrl": "https://orgfarm-c0e12124ec.my.salesforce-scrt.com"
-                      },
-                      "definition": "experience_messaging:embeddedMessaging",
-                      "id": "63c5b442-bce8-4684-81a2-24e67c07a0f4",
-                      "type": "component"
-                    }
-                  ],
-                  "id": "98b241c7-e060-472b-a498-42badd1c9c51",
-                  "name": "chatCol",
-                  "title": "Chat Column",
-                  "type": "region"
-                }
-              ],
-              "definition": "community_layout:section",
-              "id": "7a51e1dc-ae49-4a46-95f9-ae0473e68c2a",
-              "type": "component"
-            },
-            {
-              "attributes": {
-                "backgroundImageConfig": "",
-                "backgroundImageOverlay": "rgb(168, 188, 228)",
-                "componentSpacerSize": "large",
-                "layoutDirectionDesktop": "row",
-                "layoutDirectionMobile": "column",
-                "layoutDirectionTablet": "column",
-                "maxContentWidth": "1200px",
-                "sectionColumnGutterWidth": "32px",
-                "sectionConfig": "{\"UUID\":\"news-section-001\",\"columns\":[{\"UUID\":\"news-col-001\",\"columnName\":\"News Column\",\"columnKey\":\"newsCol\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
-                "sectionMinHeight": "",
-                "sectionVerticalAlign": "flex-start"
+              "definition" : "community_builder:richTextEditor",
+              "id" : "7a8f37ef-07b8-474e-800d-54d03ef34dec",
+              "type" : "component"
+            } ],
+            "id" : "ebfd84f8-03ae-4845-a5e6-29fe4a6dd25a",
+            "name" : "card2",
+            "title" : "Card 2",
+            "type" : "region"
+          }, {
+            "children" : [ {
+              "attributes" : {
+                "dxpStyle" : { },
+                "richTextValue" : "<div style=\"text-align: center;\"><svg style=\"width: 48px; height: 48px; margin-bottom: 1rem;\" fill=\"rgb(46, 80, 146)\" viewBox=\"0 0 24 24\"><path d=\"M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z\"/></svg><h3 style=\"color: rgb(36, 63, 115); font-size: 1.25rem; margin-bottom: 0.5rem; font-weight: 600;\">Track Your Case</h3><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.5;\">Monitor the status of your support cases and requests</p></div>"
               },
-              "children": [
-                {
-                  "children": [
-                    {
-                      "attributes": {
-                        "backgroundColor": "",
-                        "borderColor": "",
-                        "borderRadius": "",
-                        "borderWidth": "",
-                        "horizontalAlignment": "left",
-                        "padding": "32px 0",
-                        "richTextValue": "<h2 style=\"color: rgb(36, 63, 115); font-size: 2rem; margin-bottom: 1.5rem; font-weight: 600; text-align: center;\">Latest Updates & News</h2><div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 2rem;\"><div style=\"background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);\"><h4 style=\"color: rgb(46, 80, 146); font-size: 1.1rem; margin-bottom: 0.75rem; font-weight: 600;\">Enhanced Telehealth Services</h4><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.75rem;\">We've expanded our telehealth platform to provide more convenient access to healthcare professionals from the comfort of your home.</p><p style=\"color: rgb(131, 125, 119); font-size: 0.85rem;\">December 1, 2026</p></div><div style=\"background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);\"><h4 style=\"color: rgb(46, 80, 146); font-size: 1.1rem; margin-bottom: 0.75rem; font-weight: 600;\">24/7 Support Now Available</h4><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.75rem;\">Our patient support team is now available around the clock to assist you with any questions or concerns you may have.</p><p style=\"color: rgb(131, 125, 119); font-size: 0.85rem;\">November 28, 2026</p></div><div style=\"background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);\"><h4 style=\"color: rgb(46, 80, 146); font-size: 1.1rem; margin-bottom: 0.75rem; font-weight: 600;\">New Patient Portal Features</h4><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.75rem;\">Access your medical records, schedule appointments, and manage prescriptions all in one place with our updated patient portal.</p><p style=\"color: rgb(131, 125, 119); font-size: 0.85rem;\">November 25, 2026</p></div></div>",
-                        "textAreaHeight": ""
-                      },
-                      "definition": "community_builder:richTextEditor",
-                      "id": "c898be14-c802-4548-b7ef-308ea74e6e43",
-                      "type": "component"
-                    }
-                  ],
-                  "id": "907c7169-d2ab-4a66-8bc3-d637207ba87b",
-                  "name": "newsCol",
-                  "title": "News Column",
-                  "type": "region"
-                }
-              ],
-              "definition": "community_layout:section",
-              "id": "4aa194b9-c0ae-4bb5-8aad-91058f2ba612",
-              "type": "component"
-            },
-            {
-              "attributes": {
-                "backgroundImageConfig": "",
-                "backgroundImageOverlay": "rgb(36, 63, 115)",
-                "componentSpacerSize": "large",
-                "layoutDirectionDesktop": "row",
-                "layoutDirectionMobile": "column",
-                "layoutDirectionTablet": "column",
-                "maxContentWidth": "1200px",
-                "sectionColumnGutterWidth": "48px",
-                "sectionConfig": "{\"UUID\":\"footer-section-001\",\"columns\":[{\"UUID\":\"footer-col-001\",\"columnName\":\"Footer Col 1\",\"columnKey\":\"footerCol1\",\"columnWidth\":\"4\",\"seedComponents\":null},{\"UUID\":\"footer-col-002\",\"columnName\":\"Footer Col 2\",\"columnKey\":\"footerCol2\",\"columnWidth\":\"4\",\"seedComponents\":null},{\"UUID\":\"footer-col-003\",\"columnName\":\"Footer Col 3\",\"columnKey\":\"footerCol3\",\"columnWidth\":\"4\",\"seedComponents\":null}]}",
-                "sectionMinHeight": "",
-                "sectionVerticalAlign": "flex-start"
+              "definition" : "community_builder:richTextEditor",
+              "id" : "4dd6d102-8acc-4939-9e8e-f8ec1a74a6c4",
+              "type" : "component"
+            } ],
+            "id" : "1e7e4a84-b13e-426f-a551-eb621dfa813c",
+            "name" : "card3",
+            "title" : "Card 3",
+            "type" : "region"
+          }, {
+            "children" : [ {
+              "attributes" : {
+                "dxpStyle" : { },
+                "richTextValue" : "<div style=\"text-align: center;\"><svg style=\"width: 48px; height: 48px; margin-bottom: 1rem;\" fill=\"rgb(46, 80, 146)\" viewBox=\"0 0 24 24\"><path d=\"M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z\"/></svg><h3 style=\"color: rgb(36, 63, 115); font-size: 1.25rem; margin-bottom: 0.5rem; font-weight: 600;\">Contact Information</h3><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.5;\">Find all the ways to reach our dedicated support team</p></div>"
               },
-              "children": [
-                {
-                  "children": [
-                    {
-                      "attributes": {
-                        "backgroundColor": "",
-                        "borderColor": "",
-                        "borderRadius": "",
-                        "borderWidth": "",
-                        "horizontalAlignment": "left",
-                        "padding": "24px 0",
-                        "richTextValue": "<h3 style=\"color: rgb(255, 255, 255); font-size: 1.25rem; margin-bottom: 1rem; font-weight: 600;\">Contact Us</h3><p style=\"color: rgb(255, 255, 255); font-size: 0.95rem; line-height: 1.8; margin-bottom: 0.5rem;\"><strong>Phone:</strong> 1-800-HEALTH-1</p><p style=\"color: rgb(255, 255, 255); font-size: 0.95rem; line-height: 1.8; margin-bottom: 0.5rem;\"><strong>Email:</strong> support@globalhealthcare.com</p><p style=\"color: rgb(255, 255, 255); font-size: 0.95rem; line-height: 1.8;\"><strong>Emergency:</strong> 911</p>",
-                        "textAreaHeight": ""
-                      },
-                      "definition": "community_builder:richTextEditor",
-                      "id": "23c1e11a-71d2-405c-ad79-a14ead1d72ec",
-                      "type": "component"
-                    }
-                  ],
-                  "id": "7729e239-9c72-47aa-9508-c4e1c1d95a81",
-                  "name": "footerCol1",
-                  "title": "Footer Col 1",
-                  "type": "region"
-                },
-                {
-                  "children": [
-                    {
-                      "attributes": {
-                        "backgroundColor": "",
-                        "borderColor": "",
-                        "borderRadius": "",
-                        "borderWidth": "",
-                        "horizontalAlignment": "left",
-                        "padding": "24px 0",
-                        "richTextValue": "<h3 style=\"color: rgb(255, 255, 255); font-size: 1.25rem; margin-bottom: 1rem; font-weight: 600;\">Support Hours</h3><p style=\"color: rgb(255, 255, 255); font-size: 0.95rem; line-height: 1.8; margin-bottom: 0.5rem;\"><strong>Live Chat:</strong> 24/7</p><p style=\"color: rgb(255, 255, 255); font-size: 0.95rem; line-height: 1.8; margin-bottom: 0.5rem;\"><strong>Phone Support:</strong> Mon-Fri 8AM-8PM EST</p><p style=\"color: rgb(255, 255, 255); font-size: 0.95rem; line-height: 1.8;\"><strong>Email:</strong> Response within 24 hours</p>",
-                        "textAreaHeight": ""
-                      },
-                      "definition": "community_builder:richTextEditor",
-                      "id": "5ef8c501-6fac-4446-b6c4-afcc9ea098c7",
-                      "type": "component"
-                    }
-                  ],
-                  "id": "85e14aea-d1e6-416c-8740-2161091e4b34",
-                  "name": "footerCol2",
-                  "title": "Footer Col 2",
-                  "type": "region"
-                },
-                {
-                  "children": [
-                    {
-                      "attributes": {
-                        "backgroundColor": "",
-                        "borderColor": "",
-                        "borderRadius": "",
-                        "borderWidth": "",
-                        "horizontalAlignment": "left",
-                        "padding": "24px 0",
-                        "richTextValue": "<h3 style=\"color: rgb(255, 255, 255); font-size: 1.25rem; margin-bottom: 1rem; font-weight: 600;\">Quick Links</h3><p style=\"color: rgb(255, 255, 255); font-size: 0.95rem; line-height: 1.8; margin-bottom: 0.5rem;\"><a href=\"#\" style=\"color: rgb(168, 188, 228); text-decoration: none;\">Patient Portal</a></p><p style=\"color: rgb(255, 255, 255); font-size: 0.95rem; line-height: 1.8; margin-bottom: 0.5rem;\"><a href=\"#\" style=\"color: rgb(168, 188, 228); text-decoration: none;\">Privacy Policy</a></p><p style=\"color: rgb(255, 255, 255); font-size: 0.95rem; line-height: 1.8; margin-bottom: 0.5rem;\"><a href=\"#\" style=\"color: rgb(168, 188, 228); text-decoration: none;\">Terms of Service</a></p><p style=\"color: rgb(255, 255, 255); font-size: 0.95rem; line-height: 1.8;\"><a href=\"#\" style=\"color: rgb(168, 188, 228); text-decoration: none;\">Accessibility</a></p>",
-                        "textAreaHeight": ""
-                      },
-                      "definition": "community_builder:richTextEditor",
-                      "id": "a53dd58f-1781-4f2e-8e13-e626e06f391e",
-                      "type": "component"
-                    }
-                  ],
-                  "id": "3cd2df19-f276-4bd0-97fb-c00190be8a1b",
-                  "name": "footerCol3",
-                  "title": "Footer Col 3",
-                  "type": "region"
-                }
-              ],
-              "definition": "community_layout:section",
-              "id": "ff90c4da-d234-46bb-9b3e-0f34958f1f2b",
-              "type": "component"
-            }
-          ],
-          "id": "269cb1fc-5070-4806-bb4f-b13c07f523c1",
-          "name": "content",
-          "title": "Content",
-          "type": "region"
-        },
-        {
-          "children": [
-            {
-              "attributes": {
-                "customHeadTags": "",
-                "description": "Global Health Care patient support portal - Get instant help, track your cases, and access healthcare resources 24/7",
-                "pageTitle": "Home - Global Health Care Patient Support",
-                "recordId": "{!recordId}"
+              "definition" : "community_builder:richTextEditor",
+              "id" : "2464c756-0603-474d-a507-fa0378a54c8b",
+              "type" : "component"
+            } ],
+            "id" : "7bd8bacb-7214-4f0c-9093-2929aeb86730",
+            "name" : "card4",
+            "title" : "Card 4",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "e81dcd05-59dc-47ba-bf44-920d2dd68c1a",
+          "type" : "component"
+        }, {
+          "attributes" : {
+            "backgroundImageConfig" : "{\"url\":\"/cms/delivery/media/MCLJMVCGXQ2ZF4NFM2AFY4J4YXO4\",\"contentKey\":\"MCLJMVCGXQ2ZF4NFM2AFY4J4YXO4\",\"altText\":\"\",\"contentType\":\"sfdc_cms__image\",\"bgPosition\":\"center center\",\"bgSizeOrRepeat\":\"/cover\"}",
+            "backgroundImageOverlay" : "rgba(0,0,0,0.3)",
+            "componentSpacerSize" : "large",
+            "dxpStyle" : { },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"chat-section-001\",\"columns\":[{\"UUID\":\"chat-col-001\",\"columnName\":\"Chat Column\",\"columnKey\":\"chatCol\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
+            "sectionMinHeight" : "25rem",
+            "sectionVerticalAlign" : "center"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "clientVersion" : "WebV1",
+                "dxpStyle" : { },
+                "hideChatButtonOnLoad" : "Default",
+                "isExpSiteAuthMode" : false,
+                "mobileDeploymentName" : "",
+                "scrtUrl" : "https://orgfarm-c0e12124ec.my.salesforce-scrt.com"
               },
-              "definition": "community_builder:seoAssistant",
-              "id": "09db7a0d-d036-4b2a-98b2-75e5d11d5bf1",
-              "type": "component"
-            }
-          ],
-          "id": "5b3cffda-4dc9-4fe6-8594-1b0774b8c4b0",
-          "name": "sfdcHiddenRegion",
-          "title": "sfdcHiddenRegion",
-          "type": "region"
-        }
-      ],
-      "definition": "community_layout:sldsFlexibleLayout",
-      "id": "45de6ce0-0855-4591-ab05-7af63904ed2b",
-      "type": "component"
+              "definition" : "experience_messaging:embeddedMessaging",
+              "id" : "63c5b442-bce8-4684-81a2-24e67c07a0f4",
+              "type" : "component"
+            } ],
+            "id" : "98b241c7-e060-472b-a498-42badd1c9c51",
+            "name" : "chatCol",
+            "title" : "Chat Column",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "7a51e1dc-ae49-4a46-95f9-ae0473e68c2a",
+          "type" : "component"
+        }, {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgb(168, 188, 228)",
+            "componentSpacerSize" : "large",
+            "dxpStyle" : { },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "1200px",
+            "sectionColumnGutterWidth" : "32px",
+            "sectionConfig" : "{\"UUID\":\"news-section-001\",\"columns\":[{\"UUID\":\"news-col-001\",\"columnName\":\"News Column\",\"columnKey\":\"newsCol\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "dxpStyle" : { },
+                "richTextValue" : "<h2 style=\"color: rgb(36, 63, 115); font-size: 2rem; margin-bottom: 1.5rem; font-weight: 600; text-align: center;\">Latest Updates & News</h2><div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 2rem;\"><div style=\"background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);\"><h4 style=\"color: rgb(46, 80, 146); font-size: 1.1rem; margin-bottom: 0.75rem; font-weight: 600;\">Enhanced Telehealth Services</h4><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.75rem;\">We've expanded our telehealth platform to provide more convenient access to healthcare professionals from the comfort of your home.</p><p style=\"color: rgb(131, 125, 119); font-size: 0.85rem;\">December 1, 2026</p></div><div style=\"background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);\"><h4 style=\"color: rgb(46, 80, 146); font-size: 1.1rem; margin-bottom: 0.75rem; font-weight: 600;\">24/7 Support Now Available</h4><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.75rem;\">Our patient support team is now available around the clock to assist you with any questions or concerns you may have.</p><p style=\"color: rgb(131, 125, 119); font-size: 0.85rem;\">November 28, 2026</p></div><div style=\"background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);\"><h4 style=\"color: rgb(46, 80, 146); font-size: 1.1rem; margin-bottom: 0.75rem; font-weight: 600;\">New Patient Portal Features</h4><p style=\"color: rgb(88, 88, 88); font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.75rem;\">Access your medical records, schedule appointments, and manage prescriptions all in one place with our updated patient portal.</p><p style=\"color: rgb(131, 125, 119); font-size: 0.85rem;\">November 25, 2026</p></div></div>"
+              },
+              "definition" : "community_builder:richTextEditor",
+              "id" : "c898be14-c802-4548-b7ef-308ea74e6e43",
+              "type" : "component"
+            } ],
+            "id" : "907c7169-d2ab-4a66-8bc3-d637207ba87b",
+            "name" : "newsCol",
+            "title" : "News Column",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "4aa194b9-c0ae-4bb5-8aad-91058f2ba612",
+          "type" : "component"
+        }, {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgb(36, 63, 115)",
+            "componentSpacerSize" : "large",
+            "dxpStyle" : { },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "1200px",
+            "sectionColumnGutterWidth" : "48px",
+            "sectionConfig" : "{\"UUID\":\"footer-section-001\",\"columns\":[{\"UUID\":\"footer-col-001\",\"columnName\":\"Footer Col 1\",\"columnKey\":\"footerCol1\",\"columnWidth\":\"4\",\"seedComponents\":null},{\"UUID\":\"footer-col-002\",\"columnName\":\"Footer Col 2\",\"columnKey\":\"footerCol2\",\"columnWidth\":\"4\",\"seedComponents\":null},{\"UUID\":\"footer-col-003\",\"columnName\":\"Footer Col 3\",\"columnKey\":\"footerCol3\",\"columnWidth\":\"4\",\"seedComponents\":null}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "id" : "7729e239-9c72-47aa-9508-c4e1c1d95a81",
+            "name" : "footerCol1",
+            "title" : "Footer Col 1",
+            "type" : "region"
+          }, {
+            "id" : "85e14aea-d1e6-416c-8740-2161091e4b34",
+            "name" : "footerCol2",
+            "title" : "Footer Col 2",
+            "type" : "region"
+          }, {
+            "id" : "3cd2df19-f276-4bd0-97fb-c00190be8a1b",
+            "name" : "footerCol3",
+            "title" : "Footer Col 3",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "ff90c4da-d234-46bb-9b3e-0f34958f1f2b",
+          "type" : "component"
+        } ],
+        "id" : "269cb1fc-5070-4806-bb4f-b13c07f523c1",
+        "name" : "content",
+        "title" : "Content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "Global Health Care patient support portal - Get instant help, track your cases, and access healthcare resources 24/7",
+            "dxpStyle" : { },
+            "pageTitle" : "Home - Global Health Care Patient Support",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "09db7a0d-d036-4b2a-98b2-75e5d11d5bf1",
+          "type" : "component"
+        } ],
+        "id" : "5b3cffda-4dc9-4fe6-8594-1b0774b8c4b0",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsFlexibleLayout",
+      "id" : "45de6ce0-0855-4591-ab05-7af63904ed2b",
+      "type" : "component"
     },
-    "dataProviders": [],
-    "themeLayoutType": "Inner",
-    "viewType": "home"
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "home"
   },
-  "urlName": "home"
+  "urlName" : "home"
 }
