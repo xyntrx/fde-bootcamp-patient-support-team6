@@ -277,17 +277,17 @@
             <name>outcome_OutsideHours</name>
             <conditionLogic>1 OR 2</conditionLogic>
             <conditions>
-                <leftValueReference>fxSelectedStartTime</leftValueReference>
+                <leftValueReference>fxSelectedStartHour</leftValueReference>
                 <operator>LessThan</operator>
                 <rightValue>
-                    <elementReference>fxClinicStartTime</elementReference>
+                    <elementReference>fxClinicStartHour</elementReference>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>fxSelectedEndTime</leftValueReference>
+                <leftValueReference>fxSelectedEndHour</leftValueReference>
                 <operator>GreaterThan</operator>
                 <rightValue>
-                    <elementReference>fxClinicEndTime</elementReference>
+                    <elementReference>fxClinicEndHour</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -299,24 +299,28 @@
     <description>Books an appointment for a verified patient with a doctor. Verifies OTP, rechecks availability, and creates the Event. Used by Agentforce Service Agent after patient confirmation.</description>
     <environments>Default</environments>
     <formulas>
-        <name>fxClinicEndTime</name>
-        <dataType>Time</dataType>
-        <expression>TIMEVALUE(&quot;17:00:00.000Z&quot;)</expression>
+        <name>fxClinicEndHour</name>
+        <dataType>Number</dataType>
+        <expression>17</expression>
+        <scale>2</scale>
     </formulas>
     <formulas>
-        <name>fxClinicStartTime</name>
-        <dataType>Time</dataType>
-        <expression>TIMEVALUE(&quot;09:00:00.000Z&quot;)</expression>
+        <name>fxClinicStartHour</name>
+        <dataType>Number</dataType>
+        <expression>9</expression>
+        <scale>2</scale>
     </formulas>
     <formulas>
-        <name>fxSelectedEndTime</name>
-        <dataType>Time</dataType>
-        <expression>TIMEVALUE({!varSelectedEnd})</expression>
+        <name>fxSelectedEndHour</name>
+        <dataType>Number</dataType>
+        <expression>({!varSelectedEnd} - DATETIMEVALUE(DATEVALUE({!varSelectedEnd}))) * 24</expression>
+        <scale>2</scale>
     </formulas>
     <formulas>
-        <name>fxSelectedStartTime</name>
-        <dataType>Time</dataType>
-        <expression>TIMEVALUE({!varSelectedStart})</expression>
+        <name>fxSelectedStartHour</name>
+        <dataType>Number</dataType>
+        <expression>({!varSelectedStart} - DATETIMEVALUE(DATEVALUE({!varSelectedStart}))) * 24</expression>
+        <scale>2</scale>
     </formulas>
     <interviewLabel>Book Appointment {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Book Appointment</label>
