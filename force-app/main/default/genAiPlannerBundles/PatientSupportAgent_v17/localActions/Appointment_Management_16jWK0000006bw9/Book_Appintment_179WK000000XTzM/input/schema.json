@@ -1,0 +1,35 @@
+{
+  "required" : [ ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varDoctorId" : {
+      "title" : "varDoctorId",
+      "description" : "The Salesforce ID of the selected doctor, sourced from @variables.SelectedDoctor. Must be set before calling this action.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varSelectedEnd" : {
+      "title" : "varSelectedEnd",
+      "description" : "The confirmed end datetime of the appointment (e.g. 2026-12-10T10:30:00Z). Must be explicitly confirmed with the patient before booking is invoked.",
+      "lightning:type" : "lightning__dateTimeStringType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varSelectedStart" : {
+      "title" : "varSelectedStart",
+      "description" : "The confirmed start datetime of the appointment (e.g. 2026-12-10T10:00:00Z). Must be explicitly confirmed with the patient before booking is invoked.",
+      "lightning:type" : "lightning__dateTimeStringType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varVerifiedCustomerId" : {
+      "title" : "varVerifiedCustomerId",
+      "description" : "The Salesforce Contact ID of the verified patient, sourced from @variables.ContactId after successful authentication.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

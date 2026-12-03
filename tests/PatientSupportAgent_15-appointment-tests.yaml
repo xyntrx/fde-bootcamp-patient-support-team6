@@ -1,0 +1,182 @@
+name: "PatientSupportAgent - Appointment Management Tests"
+subjectType: AGENT
+subjectName: PatientSupportAgent
+
+testCases:
+  # ========================================
+  # FUNCTIONAL TESTS - HAPPY PATH
+  # ========================================
+
+  - utterance: "I want to book an appointment with Dr. Smith for next Tuesday at 2pm"
+    expectedTopic: Appointment_Management
+    expectedActions:
+      - book_appointment
+    expectedOutcome: "Agent successfully books the appointment with Dr. Smith for Tuesday at 2pm and confirms the booking details"
+
+  - utterance: "I'd like to schedule an appointment with Dr. Garcia next Monday morning"
+    expectedTopic: Appointment_Management
+    expectedActions:
+      - book_appointment
+    expectedOutcome: "Agent books the appointment and provides confirmation with appointment details"
+
+  # ========================================
+  # CHECK AVAILABILITY - AVAILABLE SLOT
+  # ========================================
+
+  - utterance: "Is Dr. Johnson available on Friday afternoon?"
+    expectedTopic: Appointment_Management
+    expectedActions:
+      - check_doctor_availability
+    expectedOutcome: "Agent checks Dr. Johnson's availability for Friday afternoon and reports whether the doctor is available"
+
+  - utterance: "Can I see Dr. Lee tomorrow at 10am?"
+    expectedTopic: Appointment_Management
+    expectedActions:
+      - check_doctor_availability
+    expectedOutcome: "Agent verifies Dr. Lee's availability for the specified time and provides availability status"
+
+  # ========================================
+  # CHECK AVAILABILITY - UNAVAILABLE WITH ALTERNATIVES
+  # ========================================
+
+  - utterance: "I need to see Dr. Martinez on Wednesday at 3pm"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "If unavailable, agent suggests alternative time slots or offers to search for other available doctors"
+
+  # ========================================
+  # FIND DOCTORS BY SPECIALTY
+  # ========================================
+
+  - utterance: "I need a cardiologist this week"
+    expectedTopic: Appointment_Management
+    expectedActions:
+      - find_doctor_availability
+    expectedOutcome: "Agent searches for available cardiologists during the requested timeframe and presents options"
+
+  - utterance: "Can I see a pediatrician tomorrow morning?"
+    expectedTopic: Appointment_Management
+    expectedActions:
+      - find_doctor_availability
+    expectedOutcome: "Agent finds available pediatricians for tomorrow morning and shows available doctors with time slots"
+
+  - utterance: "I'm looking for a dermatologist who has availability next week"
+    expectedTopic: Appointment_Management
+    expectedActions:
+      - find_doctor_availability
+    expectedOutcome: "Agent searches for dermatologists available next week and provides a list of options"
+
+  # ========================================
+  # MULTI-STEP CONVERSATIONS
+  # ========================================
+
+  - conversationHistory:
+      - role: user
+        content: "I need to book an appointment"
+      - role: agent
+        content: "I'd be happy to help you book an appointment. Do you have a specific doctor in mind, or would you like me to find an available doctor for you?"
+    utterance: "I'd like to see Dr. Chen"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "Agent acknowledges the doctor choice and asks for preferred date/time"
+
+  - conversationHistory:
+      - role: user
+        content: "I need to see a specialist"
+      - role: agent
+        content: "I can help you find a specialist. What type of specialist are you looking for?"
+    utterance: "I need an orthopedic surgeon"
+    expectedTopic: Appointment_Management
+    expectedActions:
+      - find_doctor_availability
+    expectedOutcome: "Agent searches for available orthopedic surgeons and presents options"
+
+  # ========================================
+  # ERROR HANDLING - MISSING INFORMATION
+  # ========================================
+
+  - utterance: "I want to book an appointment"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "Agent asks clarifying questions to gather required information: doctor preference, desired date/time, or specialty"
+
+  - utterance: "Book me with a doctor please"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "Agent requests more details such as specialty preference or specific doctor name and desired timeframe"
+
+  # ========================================
+  # ERROR HANDLING - INVALID DOCTOR NAME
+  # ========================================
+
+  - utterance: "I want to see Dr. NonExistent tomorrow"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "Agent handles the invalid doctor name gracefully, potentially suggesting similar names or asking to search by specialty instead"
+
+  # ========================================
+  # ERROR HANDLING - FULLY BOOKED
+  # ========================================
+
+  - utterance: "I need an appointment with Dr. Popular as soon as possible"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "If doctor is fully booked, agent offers alternative time slots further out or suggests other doctors in the same specialty"
+
+  # ========================================
+  # CANCELLATION MID-CONVERSATION
+  # ========================================
+
+  - conversationHistory:
+      - role: user
+        content: "I want to book an appointment with Dr. Wilson"
+      - role: agent
+        content: "I can help you book an appointment with Dr. Wilson. What date and time would work best for you?"
+    utterance: "Actually, never mind, I'll call later"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "Agent acknowledges the cancellation politely and offers future assistance"
+
+  - conversationHistory:
+      - role: user
+        content: "Find me a cardiologist"
+      - role: agent
+        content: "I'll search for available cardiologists. What timeframe works for you?"
+    utterance: "Cancel that, I need to check my calendar first"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "Agent gracefully handles the cancellation and offers to help when ready"
+
+  # ========================================
+  # COMPLEX SCENARIOS
+  # ========================================
+
+  - utterance: "I need an urgent appointment with a doctor today"
+    expectedTopic: Appointment_Management
+    expectedActions:
+      - find_doctor_availability
+    expectedOutcome: "Agent searches for doctors with same-day availability and presents urgent appointment options"
+
+  - conversationHistory:
+      - role: user
+        content: "Check if Dr. Adams is available next Friday"
+      - role: agent
+        content: "Let me check Dr. Adams' availability for next Friday."
+    utterance: "If not, find me another doctor in the same specialty"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "If Dr. Adams is unavailable, agent proactively searches for alternative doctors in the same specialty"
+
+  # ========================================
+  # BOUNDARY TESTS
+  # ========================================
+
+  - utterance: "Book 5 appointments for me next week"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "Agent handles the complex multi-appointment request appropriately, either by processing one at a time or escalating to human agent"
+
+  - utterance: "I want to change my appointment from Tuesday to Wednesday"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "Agent acknowledges the reschedule request and handles appointment modification (or explains it needs cancellation + rebooking)"
+
+  # ========================================
+  # PATIENT VERIFICATION FLOW
+  # ========================================
+
+  - conversationHistory:
+      - role: user
+        content: "I want to book an appointment"
+    utterance: "My email is newpatient@example.com"
+    expectedTopic: Appointment_Management
+    expectedOutcome: "If patient doesn't exist in system, agent offers sign-up flow before proceeding with appointment booking"

@@ -1,143 +1,196 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>62.0</apiVersion>
-    <description>Books an appointment for a verified patient with a doctor. Verifies OTP, rechecks availability, and creates the Event. Used by Agentforce Service Agent after patient confirmation.</description>
-    <environments>Default</environments>
-    <formulas>
-        <name>fxSelectedStartTime</name>
-        <dataType>Time</dataType>
-        <expression>TIMEVALUE({!varSelectedStart})</expression>
-    </formulas>
-    <formulas>
-        <name>fxSelectedEndTime</name>
-        <dataType>Time</dataType>
-        <expression>TIMEVALUE({!varSelectedEnd})</expression>
-    </formulas>
-    <formulas>
-        <name>fxClinicStartTime</name>
-        <dataType>Time</dataType>
-        <expression>TIMEVALUE(&quot;09:00:00.000Z&quot;)</expression>
-    </formulas>
-    <formulas>
-        <name>fxClinicEndTime</name>
-        <dataType>Time</dataType>
-        <expression>TIMEVALUE(&quot;17:00:00.000Z&quot;)</expression>
-    </formulas>
-    <interviewLabel>Book Appointment {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Book Appointment</label>
-    <processMetadataValues>
-        <name>BuilderType</name>
-        <value>
-            <stringValue>LightningFlowBuilder</stringValue>
-        </value>
-    </processMetadataValues>
-    <processMetadataValues>
-        <name>CanvasMode</name>
-        <value>
-            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
-        </value>
-    </processMetadataValues>
-    <processMetadataValues>
-        <name>OriginBuilderType</name>
-        <value>
-            <stringValue>LightningFlowBuilder</stringValue>
-        </value>
-    </processMetadataValues>
-    <processType>AutoLaunchedFlow</processType>
-    <start>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>assign_BookingSuccess</name>
+        <label>Assign Booking Success</label>
+        <locationX>1106</locationX>
+        <locationY>1106</locationY>
+        <assignmentItems>
+            <assignToReference>varBookingStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>CONFIRMED</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCreatedEventId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>create_Appointment</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varConfirmationDetails</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Appointment confirmed with {!get_Doctor.Name} on {!varSelectedStart}. Event ID: {!varCreatedEventId}</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Your appointment has been successfully booked!</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_DoctorNotFound</name>
+        <label>Assign Doctor Not Found</label>
+        <locationX>1370</locationX>
+        <locationY>782</locationY>
+        <assignmentItems>
+            <assignToReference>varBookingStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>DOCTOR_NOT_FOUND</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Doctor not found with the provided ID.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_InvalidRequest</name>
+        <label>Assign Invalid Request</label>
+        <locationX>314</locationX>
+        <locationY>458</locationY>
+        <assignmentItems>
+            <assignToReference>varBookingStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>INVALID_REQUEST</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Invalid request: Doctor ID, start time, and end time are required. End must be after start and in the future.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_NoPatient</name>
+        <label>Assign No Patient</label>
         <locationX>50</locationX>
-        <locationY>0</locationY>
-        <connector>
-            <targetReference>decision_ValidateOTP</targetReference>
-        </connector>
-    </start>
-    <status>Active</status>
-    <variables>
-        <name>varDoctorId</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varSelectedStart</name>
-        <dataType>DateTime</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varSelectedEnd</name>
-        <dataType>DateTime</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varVerifiedCustomerId</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varBookingStatus</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>true</isOutput>
-    </variables>
-    <variables>
-        <name>varMessage</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>true</isOutput>
-    </variables>
-    <variables>
-        <name>varConfirmationDetails</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>true</isOutput>
-    </variables>
-    <variables>
-        <name>varCreatedEventId</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>true</isOutput>
-    </variables>
+        <locationY>350</locationY>
+        <assignmentItems>
+            <assignToReference>varBookingStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>PATIENT_NOT_FOUND</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No patient found with the verified ID. Please ensure the Person Account exists.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_OutsideHours</name>
+        <label>Assign Outside Hours</label>
+        <locationX>578</locationX>
+        <locationY>566</locationY>
+        <assignmentItems>
+            <assignToReference>varBookingStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>OUTSIDE_OFFICE_HOURS</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>The selected time is outside clinic hours. Clinic hours are 9:00 AM to 5:00 PM.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_SlotUnavailable</name>
+        <label>Assign Slot Unavailable</label>
+        <locationX>842</locationX>
+        <locationY>998</locationY>
+        <assignmentItems>
+            <assignToReference>varBookingStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>SLOT_UNAVAILABLE</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>The selected time slot is no longer available. It was taken by another appointment. Please choose a different time.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
     <decisions>
-        <name>decision_ValidateOTP</name>
-        <label>Validate OTP</label>
-        <locationX>176</locationX>
-        <locationY>134</locationY>
+        <name>decision_CheckAvailability</name>
+        <label>Check Availability</label>
+        <locationX>974</locationX>
+        <locationY>890</locationY>
         <defaultConnector>
-            <targetReference>get_PatientAccount</targetReference>
+            <targetReference>create_Appointment</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>OTP Valid</defaultConnectorLabel>
+        <defaultConnectorLabel>Available</defaultConnectorLabel>
         <rules>
-            <name>outcome_NoOTP</name>
-            <conditionLogic>or</conditionLogic>
+            <name>outcome_SlotTaken</name>
+            <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>varVerifiedCustomerId</leftValueReference>
+                <leftValueReference>get_ConflictingEvent</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>assign_NoVerification</targetReference>
+                <targetReference>assign_SlotUnavailable</targetReference>
             </connector>
-            <label>No OTP</label>
+            <label>Slot Taken</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>decision_CheckDoctorExists</name>
+        <label>Check Doctor Exists</label>
+        <locationX>1172</locationX>
+        <locationY>674</locationY>
+        <defaultConnector>
+            <targetReference>assign_DoctorNotFound</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Found</defaultConnectorLabel>
+        <rules>
+            <name>outcome_DoctorExists</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>get_Doctor</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>get_ConflictingEvent</targetReference>
+            </connector>
+            <label>Doctor Exists</label>
         </rules>
     </decisions>
     <decisions>
         <name>decision_CheckPatient</name>
         <label>Check Patient</label>
-        <locationX>308</locationX>
-        <locationY>350</locationY>
+        <locationX>322</locationX>
+        <locationY>242</locationY>
         <defaultConnector>
             <targetReference>decision_ValidateInputs</targetReference>
         </defaultConnector>
@@ -161,8 +214,8 @@
     <decisions>
         <name>decision_ValidateInputs</name>
         <label>Validate Inputs</label>
-        <locationX>440</locationX>
-        <locationY>566</locationY>
+        <locationX>594</locationX>
+        <locationY>350</locationY>
         <defaultConnector>
             <targetReference>decision_ValidateOfficeHours</targetReference>
         </defaultConnector>
@@ -214,8 +267,8 @@
     <decisions>
         <name>decision_ValidateOfficeHours</name>
         <label>Validate Office Hours</label>
-        <locationX>572</locationX>
-        <locationY>782</locationY>
+        <locationX>875</locationX>
+        <locationY>458</locationY>
         <defaultConnector>
             <targetReference>get_Doctor</targetReference>
         </defaultConnector>
@@ -243,150 +296,54 @@
             <label>Outside Hours</label>
         </rules>
     </decisions>
-    <decisions>
-        <name>decision_CheckDoctorExists</name>
-        <label>Check Doctor Exists</label>
-        <locationX>704</locationX>
-        <locationY>998</locationY>
-        <defaultConnector>
-            <targetReference>assign_DoctorNotFound</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Not Found</defaultConnectorLabel>
-        <rules>
-            <name>outcome_DoctorExists</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>get_Doctor</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>get_ConflictingEvent</targetReference>
-            </connector>
-            <label>Doctor Exists</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>decision_CheckAvailability</name>
-        <label>Check Availability</label>
-        <locationX>836</locationX>
-        <locationY>1322</locationY>
-        <defaultConnector>
-            <targetReference>create_Appointment</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Available</defaultConnectorLabel>
-        <rules>
-            <name>outcome_SlotTaken</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>get_ConflictingEvent</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>assign_SlotUnavailable</targetReference>
-            </connector>
-            <label>Slot Taken</label>
-        </rules>
-    </decisions>
-    <recordLookups>
-        <name>get_PatientAccount</name>
-        <label>Get Patient Account</label>
-        <locationX>308</locationX>
-        <locationY>242</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>decision_CheckPatient</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>PersonContactId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>varVerifiedCustomerId</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>IsPersonAccount</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Account</object>
-        <queriedFields>Id</queriedFields>
-        <queriedFields>PersonContactId</queriedFields>
-        <queriedFields>Name</queriedFields>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>get_Doctor</name>
-        <label>Get Doctor</label>
-        <locationX>704</locationX>
-        <locationY>890</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>decision_CheckDoctorExists</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>varDoctorId</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Doctor__c</object>
-        <queriedFields>Id</queriedFields>
-        <queriedFields>Name</queriedFields>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>get_ConflictingEvent</name>
-        <label>Get Conflicting Event</label>
-        <locationX>836</locationX>
-        <locationY>1214</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>decision_CheckAvailability</targetReference>
-        </connector>
-        <filterLogic>1 AND 2 AND 3</filterLogic>
-        <filters>
-            <field>WhatId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>varDoctorId</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>StartDateTime</field>
-            <operator>LessThan</operator>
-            <value>
-                <elementReference>varSelectedEnd</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>EndDateTime</field>
-            <operator>GreaterThan</operator>
-            <value>
-                <elementReference>varSelectedStart</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Event</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
+    <description>Books an appointment for a verified patient with a doctor. Verifies OTP, rechecks availability, and creates the Event. Used by Agentforce Service Agent after patient confirmation.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>fxClinicEndTime</name>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE(&quot;17:00:00.000Z&quot;)</expression>
+    </formulas>
+    <formulas>
+        <name>fxClinicStartTime</name>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE(&quot;09:00:00.000Z&quot;)</expression>
+    </formulas>
+    <formulas>
+        <name>fxSelectedEndTime</name>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE({!varSelectedEnd})</expression>
+    </formulas>
+    <formulas>
+        <name>fxSelectedStartTime</name>
+        <dataType>Time</dataType>
+        <expression>TIMEVALUE({!varSelectedStart})</expression>
+    </formulas>
+    <interviewLabel>Book Appointment {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Book Appointment</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
     <recordCreates>
         <name>create_Appointment</name>
         <label>Create Appointment</label>
-        <locationX>968</locationX>
-        <locationY>1538</locationY>
+        <locationX>1106</locationX>
+        <locationY>998</locationY>
         <connector>
             <targetReference>assign_BookingSuccess</targetReference>
         </connector>
@@ -423,158 +380,157 @@
         <object>Event</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
-    <assignments>
-        <name>assign_NoVerification</name>
-        <label>Assign No Verification</label>
-        <locationX>50</locationX>
-        <locationY>242</locationY>
-        <assignmentItems>
-            <assignToReference>varBookingStatus</assignToReference>
-            <operator>Assign</operator>
+    <recordLookups>
+        <name>get_ConflictingEvent</name>
+        <label>Get Conflicting Event</label>
+        <locationX>974</locationX>
+        <locationY>782</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>decision_CheckAvailability</targetReference>
+        </connector>
+        <filterLogic>1 AND 2 AND 3</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>VERIFICATION_REQUIRED</stringValue>
+                <elementReference>varDoctorId</elementReference>
             </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
+        </filters>
+        <filters>
+            <field>StartDateTime</field>
+            <operator>LessThan</operator>
             <value>
-                <stringValue>Patient verification required. The verified customer ID from OTP verification is missing.</stringValue>
+                <elementReference>varSelectedEnd</elementReference>
             </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_NoPatient</name>
-        <label>Assign No Patient</label>
-        <locationX>176</locationX>
-        <locationY>458</locationY>
-        <assignmentItems>
-            <assignToReference>varBookingStatus</assignToReference>
-            <operator>Assign</operator>
+        </filters>
+        <filters>
+            <field>EndDateTime</field>
+            <operator>GreaterThan</operator>
             <value>
-                <stringValue>PATIENT_NOT_FOUND</stringValue>
+                <elementReference>varSelectedStart</elementReference>
             </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Event</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>get_Doctor</name>
+        <label>Get Doctor</label>
+        <locationX>1172</locationX>
+        <locationY>566</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>decision_CheckDoctorExists</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>No patient found with the verified ID. Please ensure the Person Account exists.</stringValue>
+                <elementReference>varDoctorId</elementReference>
             </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_InvalidRequest</name>
-        <label>Assign Invalid Request</label>
-        <locationX>308</locationX>
-        <locationY>674</locationY>
-        <assignmentItems>
-            <assignToReference>varBookingStatus</assignToReference>
-            <operator>Assign</operator>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Doctor__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>get_PatientAccount</name>
+        <label>Get Patient Account</label>
+        <locationX>322</locationX>
+        <locationY>134</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>decision_CheckPatient</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>PersonContactId</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>INVALID_REQUEST</stringValue>
+                <elementReference>varVerifiedCustomerId</elementReference>
             </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
+        </filters>
+        <filters>
+            <field>IsPersonAccount</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>Invalid request: Doctor ID, start time, and end time are required. End must be after start and in the future.</stringValue>
+                <booleanValue>true</booleanValue>
             </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_OutsideHours</name>
-        <label>Assign Outside Hours</label>
-        <locationX>440</locationX>
-        <locationY>890</locationY>
-        <assignmentItems>
-            <assignToReference>varBookingStatus</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>OUTSIDE_OFFICE_HOURS</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>The selected time is outside clinic hours. Clinic hours are 9:00 AM to 5:00 PM.</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_DoctorNotFound</name>
-        <label>Assign Doctor Not Found</label>
-        <locationX>572</locationX>
-        <locationY>1106</locationY>
-        <assignmentItems>
-            <assignToReference>varBookingStatus</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>DOCTOR_NOT_FOUND</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Doctor not found with the provided ID.</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_SlotUnavailable</name>
-        <label>Assign Slot Unavailable</label>
-        <locationX>704</locationX>
-        <locationY>1430</locationY>
-        <assignmentItems>
-            <assignToReference>varBookingStatus</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>SLOT_UNAVAILABLE</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>The selected time slot is no longer available. It was taken by another appointment. Please choose a different time.</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_BookingSuccess</name>
-        <label>Assign Booking Success</label>
-        <locationX>836</locationX>
-        <locationY>1754</locationY>
-        <assignmentItems>
-            <assignToReference>varBookingStatus</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>CONFIRMED</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varCreatedEventId</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>create_Appointment</elementReference>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varConfirmationDetails</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Appointment confirmed with {!get_Doctor.Name} on {!varSelectedStart}. Event ID: {!varCreatedEventId}</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Your appointment has been successfully booked!</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>PersonContactId</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>196</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>get_PatientAccount</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>varBookingStatus</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>varConfirmationDetails</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>varCreatedEventId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>varDoctorId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varMessage</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>varSelectedEnd</name>
+        <dataType>DateTime</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varSelectedStart</name>
+        <dataType>DateTime</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varVerifiedCustomerId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>

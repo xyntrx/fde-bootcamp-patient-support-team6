@@ -1,0 +1,35 @@
+{
+  "required" : [ ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varDoctorId" : {
+      "title" : "varDoctorId",
+      "description" : "The Salesforce ID of the selected doctor, sourced from @variables.SelectedDoctor. Used to query that doctor's calendar for open slots.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varMaxResults" : {
+      "title" : "varMaxResults",
+      "description" : "Optional. Maximum number of available slots to return. Leave blank to retrieve all slots within the specified window.",
+      "lightning:type" : "lightning__numberType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varWindowEnd" : {
+      "title" : "varWindowEnd",
+      "description" : "The end of the time window to search within (e.g. 2026-12-15T17:00:00Z). Only slots that start before this datetime are returned.",
+      "lightning:type" : "lightning__dateTimeStringType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varWindowStart" : {
+      "title" : "varWindowStart",
+      "description" : "The start of the time window to search within (e.g. 2026-12-10T08:00:00Z). Only slots that start after this datetime are returned.",
+      "lightning:type" : "lightning__dateTimeStringType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

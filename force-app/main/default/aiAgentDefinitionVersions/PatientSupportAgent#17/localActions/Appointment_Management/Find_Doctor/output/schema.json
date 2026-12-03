@@ -1,0 +1,34 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varDoctorList" : {
+      "title" : "varDoctorList",
+      "description" : "List of doctor records matching the search criteria. Each entry contains doctor identification details used in subsequent actions such as availability checks and appointment booking.",
+      "maxItems" : 2000,
+      "items" : {
+        "lightning:type" : "lightning__recordInfoType"
+      },
+      "lightning:type" : "lightning__listType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true
+    },
+    "varMessage" : {
+      "title" : "varMessage",
+      "description" : "Human-readable message returned by the flow, confirming results found or indicating that no doctors matched the search.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true
+    },
+    "varStatus" : {
+      "title" : "varStatus",
+      "description" : "Status of the search operation. Indicates whether the search succeeded or returned no results.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

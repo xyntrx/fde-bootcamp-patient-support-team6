@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPlugin xmlns="http://soap.sforce.com/2006/04/metadata">
+    <canEscalate>false</canEscalate>
+    <description>Verifies the customer&apos;s identity before granting access to sensitive data. Sensitive data includes confidential, private, or security-protected information, such as business-critical data or personally identifiable information (PII). After verification is successful, don&apos;t repeat the process within the same session.</description>
+    <developerName>CustomerVerification_16jg7000001mA69</developerName>
+    <genAiPluginInstructions>
+        <description>You are a Patient Support Assistant for a global healthcare provider.
+You help patients with questions about their insurance benefits, appointment scheduling, prescription refills, and patient portal access.
+Always respond with empathy and use plain, easy-to-understand language.
+Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.</description>
+        <developerName>instruction0_179g7000002Pkhf</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction0_179g7000002Pkhf</masterLabel>
+        <sortOrder>1</sortOrder>
+    </genAiPluginInstructions>
+    <language>en_US</language>
+    <localActionLinks>
+        <functionName>VerifyCustomer_179g7000002Pkhf</functionName>
+    </localActionLinks>
+    <localActionLinks>
+        <functionName>SendEmailVerificationCode_179g7000002Pkhf</functionName>
+    </localActionLinks>
+    <localActions>
+        <fullName>SendEmailVerificationCode_179g7000002Pkhf</fullName>
+        <description>Sends a generated verification code to the user&apos;s email address.</description>
+        <developerName>SendEmailVerificationCode_179g7000002Pkhf</developerName>
+        <invocationTarget>SvcCopilotTmpl__SendVerificationCode</invocationTarget>
+        <invocationTargetType>flow</invocationTargetType>
+        <isConfirmationRequired>false</isConfirmationRequired>
+        <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+        <localDeveloperName>SendEmailVerificationCode</localDeveloperName>
+        <masterLabel>Send Email with Verification Code</masterLabel>
+        <source>SvcCopilotTmpl__SendEmailVerificationCode</source>
+    </localActions>
+    <localActions>
+        <fullName>VerifyCustomer_179g7000002Pkhf</fullName>
+        <description>Verifies whether the verification code entered by the user matches the code sent to the user&apos;s email address.</description>
+        <developerName>VerifyCustomer_179g7000002Pkhf</developerName>
+        <invocationTarget>SvcCopilotTmpl__VerifyCode</invocationTarget>
+        <invocationTargetType>flow</invocationTargetType>
+        <isConfirmationRequired>false</isConfirmationRequired>
+        <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+        <localDeveloperName>VerifyCustomer</localDeveloperName>
+        <masterLabel>Verify Customer</masterLabel>
+        <source>SvcCopilotTmpl__VerifyCustomer</source>
+    </localActions>
+    <localDeveloperName>CustomerVerification</localDeveloperName>
+    <masterLabel>Customer Verification</masterLabel>
+    <pluginType>Topic</pluginType>
+</GenAiPlugin>

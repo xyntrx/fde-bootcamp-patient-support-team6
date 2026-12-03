@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Bot xmlns="http://soap.sforce.com/2006/04/metadata">
+    <agentDSLEnabled>false</agentDSLEnabled>
+    <botMlDomain>
+        <label>intent-single-language-test</label>
+        <mlIntents>
+            <developerName>Book_flight</developerName>
+            <label>Book flight</label>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I would like to book a flight from Seattle to Los Angeles tomorrow. Do you have anything available?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I want to change the time of my flight?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I need a specific flight booked between Dallas and Chicago tomorrow but the website freezes each time I try to enter the dates manually.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Get October 5th flight, Pittsburgh to Orlando.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>How can I book a flight to NYC for tomorrow?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Your site is giving me issues while trying to book a flight to Miami?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I&apos;m attempting to make some flight arrangements but the site is taking forever to change pages and load new pages and so on. Are there technical difficulties happening right now on your end?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Your site seems to be not working at the moment, I really want to book a flight.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I want to book a flight to San Francisco from Los Angeles.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I would like to book a flight for next Thursday but it seems that I can&apos;t connect to your site.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Hi, I need to book a flight from Newark to London on October 1st, but I&apos;m having trouble booking it with the website. Are you able to book it for me?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I want to book a flight. I have tried multiple times online but it keeps failing. Please help.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I&apos;m looking to book a flight from Paris to London. Can you assist me?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I am trying to finalize my order on a flight but I&apos;m having trouble finishing the order, can you help me here?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I am in LA right now and I will need a flight that would take me to Boston today. What options do you have for me?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I&apos;d like to book a flight on a certain date.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Your website won&apos;t allow me to book a last minute flight for early tomorrow morning. Would it be possible to book the flight through you instead?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I&apos;m having some trouble booking my flight to California, would you be able to help me book it right now?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I want to book a flight from Phoenix to Buenos Aires tomorrow. Is anything available?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Book a flight for me</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Need a flight ticket</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I tried to book a flight online but your website froze. Can you help me?</utterance>
+            </mlIntentUtterances>
+        </mlIntents>
+        <mlIntents>
+            <developerName>search_flight</developerName>
+            <label>search flight</label>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I need to find out what time my flight arrives and takes off, please.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Can I get a reference of available itineraries?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Hi, can you tell me the flight schedules for Philly to Houston?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I want to travel to Los Angeles. I need two flights to get there. Please help me set that up.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Can you find the flights departing San Diego to reach Long Beach by11:45 AM on Friday.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Is a layover at HNL possible?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>check the schedule for flights</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>This first flight is going to be very long, is there a way to get me a longer layover at BWI so that I can get something to eat?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Is there a non stop flight from SF to NY?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Can you give me an updated itinerary for my 828 flight? I got an email that my schedule may have changed.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>When is the earliest flight from Los Angeles to New York? I would like to reach my destination as soon as possible.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>A significant portion of the airline&apos;s costs and revenues is fixed. Optimization of the flight schedule is, therefore, central to finding the most efficient use of an airline&apos;s resources.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Can you give me all options for non-stop flight between Miami and New York?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>What time is my flight supposed to be leaving?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Length of layover, please.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>What is my flight schedule?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>Is it possible to modify my booking so i can get on a different flight during my layover in order to get to my destination earlier?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I don&apos;t know the airport code for a flight to Manila, can you tell me what it is?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>I&apos;m wondering if it is possible for me to take a different flight than the one shown on my ticket for the second leg of my trip? Perhaps I could take a slightly later flight? I would like to see a schedule of all the flights I could use please.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>fr</language>
+                <utterance>How do I access flight information?</utterance>
+            </mlIntentUtterances>
+        </mlIntents>
+        <name>intent_single_language_test</name>
+    </botMlDomain>
+    <botSource>None</botSource>
+    <contextVariables>
+        <dataType>Text</dataType>
+        <description>This variable may also be referred to as LiveChatTranscript ChatKey</description>
+        <developerName>ChatKey</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Chat Key</label>
+    </contextVariables>
+    <contextVariables>
+        <dataType>Id</dataType>
+        <description>This variable may also be referred to as MessagingEndUser ContactId</description>
+        <developerName>ContactId</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Contact Id</label>
+    </contextVariables>
+    <contextVariables>
+        <dataType>Id</dataType>
+        <description>This variable may also be referred to as MessagingEndUser Id</description>
+        <developerName>EndUserId</developerName>
+        <includeInPrompt>true</includeInPrompt>
+        <label>End User Id</label>
+    </contextVariables>
+    <contextVariables>
+        <dataType>Id</dataType>
+        <description>This variable may also be referred to as MessagingSession Id</description>
+        <developerName>RoutableId</developerName>
+        <includeInPrompt>true</includeInPrompt>
+        <label>Routable Id</label>
+    </contextVariables>
+    <contextVariables>
+        <dataType>Id</dataType>
+        <description>This variable may also be referred to as VoiceCall Id</description>
+        <developerName>VoiceCallId</developerName>
+        <includeInPrompt>true</includeInPrompt>
+        <label>Voice Call Id</label>
+    </contextVariables>
+    <description>A bot from scratch.</description>
+    <label>intent-single-language-test</label>
+    <logPrivateConversationData>false</logPrivateConversationData>
+    <richContentEnabled>false</richContentEnabled>
+    <sessionTimeout>0</sessionTimeout>
+    <type>Bot</type>
+</Bot>

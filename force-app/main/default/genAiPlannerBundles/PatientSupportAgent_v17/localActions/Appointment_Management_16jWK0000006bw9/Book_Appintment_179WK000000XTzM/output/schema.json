@@ -1,0 +1,38 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varBookingStatus" : {
+      "title" : "varBookingStatus",
+      "description" : "Status code indicating whether the appointment was successfully created (e.g. SUCCESS or ERROR).",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true
+    },
+    "varConfirmationDetails" : {
+      "title" : "varConfirmationDetails",
+      "description" : "Human-readable confirmation details about the booked appointment, including date, time, and doctor name.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true
+    },
+    "varCreatedEventId" : {
+      "title" : "varCreatedEventId",
+      "description" : "The Salesforce ID of the newly created appointment event record.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true
+    },
+    "varMessage" : {
+      "title" : "varMessage",
+      "description" : "Human-readable message returned by the flow confirming the booking outcome or describing an error.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

@@ -1,0 +1,28 @@
+{
+  "required" : [ ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varDoctorId" : {
+      "title" : "varDoctorId",
+      "description" : "The Salesforce ID of the selected doctor, sourced from @variables.SelectedDoctor. Used to check that doctor's calendar for the requested time slot.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varRequestedEnd" : {
+      "title" : "varRequestedEnd",
+      "description" : "The end datetime of the specific slot the patient wants to book (e.g. 2026-12-10T10:30:00Z). Must match exactly what the patient requested.",
+      "lightning:type" : "lightning__dateTimeStringType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varRequestedStart" : {
+      "title" : "varRequestedStart",
+      "description" : "The start datetime of the specific slot the patient wants to book (e.g. 2026-12-10T10:00:00Z). Must match exactly what the patient requested.",
+      "lightning:type" : "lightning__dateTimeStringType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

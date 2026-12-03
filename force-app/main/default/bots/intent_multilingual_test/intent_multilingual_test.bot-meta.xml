@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Bot xmlns="http://soap.sforce.com/2006/04/metadata">
+    <agentDSLEnabled>false</agentDSLEnabled>
+    <botMlDomain>
+        <label>intent-multilingual-test</label>
+        <mlIntents>
+            <developerName>Book_flight</developerName>
+            <label>Book flight</label>
+        </mlIntents>
+        <mlIntents>
+            <developerName>Payment_Issue</developerName>
+            <label>Payment Issue</label>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I got charged more than once for my tickets. What can I do?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I need help with a payment processing issue.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I&apos;ve just made a ticket purchase online and there is an issue, can I please confirm my ticket?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>My credit card doesn&apos;t work on your website. What can I do?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>My transaction keeps spinning but isn&apos;t going through. Can I pay over the phone or by another method?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>How come my transaction declined when I tried to book a flight?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I&apos;m trying to pay but my card isn&apos;t working because the site thinks its a credit card instead of a debit card</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hi, my card was declined but I have more than enough money for the purchase. Can you help?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I don&apos;t understand what&apos;s happening with this ticket purchase I&apos;m trying to do—it says it processed, but then when I check the website, there is no flight reservation showing for me.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>having trouble with credit card entry</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>My credit card was accidentally charged twice for the same ticket. Can I get that fixed?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hi there I recently bought a ticket and the first payment method I used did not seem to be going through so I decided to try and use a second payment method but I just wanted to make sure that I was not double charged on the first payment method I tried as well.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I don&apos;t think my payment went through.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Can you help me checkout? It&apos;s not accepting my payment method.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Card payment was denied</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>The last time I bought a ticket, it seems like it charged my card twice after I hit the payment button, is there a way I can talk to someone about this issue?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>My payment was declined for some reason. The card is fine, so I need help with the problem.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Credit card charged more than once.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Why does my card not work?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I am not able to complete payment on your website. After entering my card details the website hangs. Are there any other way to complete the payment?</utterance>
+            </mlIntentUtterances>
+        </mlIntents>
+        <mlIntents>
+            <developerName>Payment_Issue_Spanish</developerName>
+            <label>Payment Issue Spanish</label>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Mi transacción sigue girando pero no pasa. ¿Puedo pagar por teléfono o por otro método?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Yo sigo siendo rechazado y el sitio web no funciona.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Mi tarjeta de crédito no funciona en tu sitio web. ¿Qué puedo hacer?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Me he cargado más de una vez por mis billetes.¿Qué puedo hacer?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>¿Por qué mi tarjeta no funciona?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>¿Puede usted ayudarme a checkout? no acepta mi método de pago.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Puedo obtener su ayuda. he hecho un pago, pero no pasó correctamente, por lo que refresqué la página y intenté de nuevo. Ahora tengo un doble pago en mi cuenta. ¿Podemos cancelar uno de los pagos por favor?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Acabo de hacer una compra de billetes en línea y hay un problema, ¿puedo confirmar mi billete?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Mi pago fue rechazado por algún motivo. la tarjeta está bien, por lo que necesito ayuda con el problema.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>La última vez que compré un billete, parece que cargó mi tarjeta dos veces después de que golpeé el botón de pago, ¿hay una manera de poder hablar con alguien sobre este tema?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Mi tarjeta de crédito es denegada, ¿pueden ayudarme con eso?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>No puedo completar el pago en tu sitio web.Después de introducir los detalles de mi tarjeta, el sitio web se envuelve.¿Hay otra forma de completar el pago?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hola, recientemente compré un billete y el primer método de pago que utilizé no parecía estar pasando así que decidí probar y utilizar un segundo método de pago pero sólo quería asegurarme de que no estaba doblado en el primer método de pago que intenté también.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hay un problema cuando uso mi tarjeta, ¿puedes ayudarme?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>¿Cómo ha caído mi transacción cuando intenté reservar un vuelo?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>¿Por qué he sido acusado varias veces?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>He intentado hacer un pago pero parece que hay un problema con mi tarjeta. ¿Puedes ayudarme a resolver el problema?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>No creo que haya pasado mi pago.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>He sido cargado dos veces por mis billetes.¿Cómo puedo reportar este problema?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>¿Por alguna razón no puedo completar el pago con mi tarjeta ahora mismo?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Mi transacción sigue girando pero no pasa. ¿Puedo pagar por teléfono o por otro método?</utterance>
+            </mlIntentUtterances>
+        </mlIntents>
+        <mlIntents>
+            <developerName>User_Account_Spanish</developerName>
+            <label>User Account Spanish</label>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Ver los detalles de mi cuenta</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Estoy casado ¿puedo cambiar el último nombre de mi cuenta de millas o eso causará problemas</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Mi dirección está equivocada en mi cuenta de usuario. no veo una opción para cambiarla</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Recientemente me casé y cambié mi último nombre, por lo que tengo que actualizar el nombre en la cuenta de millas.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>¿Dónde puedo ver mis millas que están disponibles para vuelos de bonificación</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>¿Cómo puedo cobrar mi incumplimiento de pago en mi cuenta</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>¿Dónde puedo encontrar mis millas totales en mi cuenta Frequent Flyers</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Me he mudado, ¿cómo puedo cambiar mi dirección</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>¿Puedo cambiar mi login</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>¿Puedo cambiar la información de mi cuenta de usuario?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hola, ya no vivo en la dirección en mi cuenta, ¿cómo lo puedo cambiar?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hola, soy un propietario de cuentas de millas y me gustaría hacer un cambio en mi dirección ya que recientemente me he trasladado de mi otra residencia permanentemente.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Quiero una lista detallada de todos mis vuelos pasados que he tomado dentro de los Estados Unidos.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Controlar el balance de puntos actuales</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Tengo que cambiar el nombre de mi cuenta.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Quiero ver la cantidad total de millas que he acumulado este año y ver si hay algo que puedo comerciar por, ¿dónde puedo ver eso?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Me gustaría actualizar mi dirección en su sistema, simplemente me mudé de PA a DE.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>¿Es posible actualizar mi dirección desde que acabo de mudarme?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Cómo cambiar el nombre y la dirección de mi cuenta</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hola, recientemente me mudé y necesito actualizar mi cuenta para reflejar mi nueva dirección.</utterance>
+            </mlIntentUtterances>
+        </mlIntents>
+        <mlIntents>
+            <developerName>User_accounts</developerName>
+            <label>User accounts</label>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Is it possible to get my address updated since I just moved?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Where can I find my total miles in my Frequent flyers account?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I recently got married and changed my last name, so I need to update the name on the mileage account. Can you do that for me?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>change address on mileage account</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Can I change my user account information?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>How do I change address and name on my account</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hi, I no longer live at the address on my account, how do I change it?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I would like to update my address in your system, I just moved from PA to DE.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>see my account details</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I want to see the total amount of miles I&apos;ve accumulated this year and see if there&apos;s anything I can trade them for, where can I see that?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Where can I view my miles that are available for bonus flights?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hello, I&apos;m trying to figure out how to update my account with my new phone number and address. Can you explain to me how to do that please?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I want a detailed list of all my past flight trips I have taken within USA.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hello, I recently moved and need to update my account to reflect my new address.</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>check current points balance</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hello! I am a mileage account holder and I would like to make a change to my address as I have recently moved out of my other residence permanently. This is the only change I need to make today!</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I got married and want to change my name. How do I go about it?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>I got married can I change the last name for my mileage account or will that cause problems?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>Hi, I&apos;m wondering if there if there is any way I can view a history of all the flights I have taken in the past year along with how many frequent flier miles I have accumulated for each of those flights individually?</utterance>
+            </mlIntentUtterances>
+            <mlIntentUtterances>
+                <language>en_US</language>
+                <utterance>How do I chabge my payment infirmation on my acvount?</utterance>
+            </mlIntentUtterances>
+        </mlIntents>
+        <mlIntents>
+            <developerName>Welcome</developerName>
+            <label>Welcome</label>
+        </mlIntents>
+        <name>intent_multilingual_test</name>
+    </botMlDomain>
+    <botSource>None</botSource>
+    <contextVariables>
+        <dataType>Text</dataType>
+        <description>This variable may also be referred to as LiveChatTranscript ChatKey</description>
+        <developerName>ChatKey</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Chat Key</label>
+    </contextVariables>
+    <contextVariables>
+        <dataType>Id</dataType>
+        <description>This variable may also be referred to as MessagingEndUser ContactId</description>
+        <developerName>ContactId</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Contact Id</label>
+    </contextVariables>
+    <contextVariables>
+        <dataType>Id</dataType>
+        <description>This variable may also be referred to as MessagingEndUser Id</description>
+        <developerName>EndUserId</developerName>
+        <includeInPrompt>true</includeInPrompt>
+        <label>End User Id</label>
+    </contextVariables>
+    <contextVariables>
+        <dataType>Id</dataType>
+        <description>This variable may also be referred to as MessagingSession Id</description>
+        <developerName>RoutableId</developerName>
+        <includeInPrompt>true</includeInPrompt>
+        <label>Routable Id</label>
+    </contextVariables>
+    <contextVariables>
+        <dataType>Id</dataType>
+        <description>This variable may also be referred to as VoiceCall Id</description>
+        <developerName>VoiceCallId</developerName>
+        <includeInPrompt>true</includeInPrompt>
+        <label>Voice Call Id</label>
+    </contextVariables>
+    <description>A bot from scratch.</description>
+    <label>intent-multilingual-test</label>
+    <logPrivateConversationData>false</logPrivateConversationData>
+    <richContentEnabled>false</richContentEnabled>
+    <sessionTimeout>0</sessionTimeout>
+    <type>Bot</type>
+</Bot>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPlugin xmlns="http://soap.sforce.com/2006/04/metadata">
+    <canEscalate>false</canEscalate>
+    <description>Answers patient questions grounded on the Patient Support Knowledge Base</description>
+    <developerName>patient_faq_16jg7000001jZPF</developerName>
+    <genAiPluginInstructions>
+        <description>You are a Patient Support Assistant for a global healthcare provider.
+You help patients with questions about their insurance benefits, appointment scheduling, prescription refills, and patient portal access.
+Always respond with empathy and use plain, easy-to-understand language.
+Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.</description>
+        <developerName>instruction0_179g7000002MfrP</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction0_179g7000002MfrP</masterLabel>
+        <sortOrder>1</sortOrder>
+    </genAiPluginInstructions>
+    <language>en_US</language>
+    <localActionLinks>
+        <functionName>AnswerQuestionsWithKnowledge_179g7000002MfrP</functionName>
+    </localActionLinks>
+    <localActions>
+        <fullName>AnswerQuestionsWithKnowledge_179g7000002MfrP</fullName>
+        <description>Answers patient questions by searching the Patient Support Knowledge Base covering insurance benefits, appointment scheduling, prescription refills, and patient portal access.</description>
+        <developerName>AnswerQuestionsWithKnowledge_179g7000002MfrP</developerName>
+        <invocationTarget>streamKnowledgeSearch</invocationTarget>
+        <invocationTargetType>standardInvocableAction</invocationTargetType>
+        <isConfirmationRequired>false</isConfirmationRequired>
+        <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+        <localDeveloperName>AnswerQuestionsWithKnowledge</localDeveloperName>
+        <masterLabel>Answer Questions with Knowledge</masterLabel>
+        <progressIndicatorMessage>Searching patient support knowledge base...</progressIndicatorMessage>
+        <source>EmployeeCopilot__AnswerQuestionsWithKnowledge</source>
+    </localActions>
+    <localDeveloperName>patient_faq</localDeveloperName>
+    <masterLabel>Patient FAQ</masterLabel>
+    <pluginType>Topic</pluginType>
+</GenAiPlugin>

@@ -1,7 +1,139 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>62.0</apiVersion>
-    <description>Finds available appointment slots for a doctor or specialty within a time window. Returns up to 3 options in chronological order. Clinic hours: 9 AM - 5 PM, 30-minute slots.</description>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>assign_AvailabilityMessage</name>
+        <label>Assign Availability Message</label>
+        <locationX>300</locationX>
+        <locationY>566</locationY>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Found matching doctors and retrieved existing appointments for the time window. Slot generation logic needed.</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varFoundSlots</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>get_ExistingAppointments</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_InvalidRequest</name>
+        <label>Assign Invalid Request</label>
+        <locationX>50</locationX>
+        <locationY>242</locationY>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Invalid request: Doctor ID is required. Window start and end times are required, and end must be after start.</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varResultCount</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_NoDoctorFound</name>
+        <label>Assign No Doctor Found</label>
+        <locationX>150</locationX>
+        <locationY>458</locationY>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No active doctor found with the provided ID.</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varResultCount</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>decision_CheckDoctorFound</name>
+        <label>Check Doctor Found</label>
+        <locationX>300</locationX>
+        <locationY>350</locationY>
+        <defaultConnector>
+            <targetReference>get_ExistingAppointments</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Doctor Found</defaultConnectorLabel>
+        <rules>
+            <name>outcome_DoctorNotFound</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>get_Doctor</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>assign_NoDoctorFound</targetReference>
+            </connector>
+            <label>Doctor Not Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>decision_ValidateInputs</name>
+        <label>Validate Inputs</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <defaultConnector>
+            <targetReference>get_Doctor</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Valid</defaultConnectorLabel>
+        <rules>
+            <name>outcome_InvalidInputs</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>varDoctorId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>varWindowStart</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>varWindowEnd</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>varWindowEnd</leftValueReference>
+                <operator>LessThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>varWindowStart</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>assign_InvalidRequest</targetReference>
+            </connector>
+            <label>Invalid Inputs</label>
+        </rules>
+    </decisions>
+    <description>Finds available appointment slots for a doctor (identified by Doctor ID) within a time window. Returns up to 3 options in chronological order. Clinic hours: 9 AM - 5 PM, 30-minute slots.</description>
     <environments>Default</environments>
     <formulas>
         <name>fxClinicEndHour</name>
@@ -42,196 +174,14 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <start>
-        <locationX>50</locationX>
-        <locationY>0</locationY>
-        <connector>
-            <targetReference>decision_ValidateInputs</targetReference>
-        </connector>
-    </start>
-    <status>Active</status>
-    <variables>
-        <name>varDoctorId</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varSpecialty</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varWindowStart</name>
-        <dataType>DateTime</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varWindowEnd</name>
-        <dataType>DateTime</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varMaxResults</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-        <scale>0</scale>
-        <value>
-            <numberValue>3.0</numberValue>
-        </value>
-    </variables>
-    <variables>
-        <name>varAvailableSlots</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>true</isOutput>
-    </variables>
-    <variables>
-        <name>varMessage</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>true</isOutput>
-    </variables>
-    <variables>
-        <name>varResultCount</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>true</isOutput>
-        <scale>0</scale>
-        <value>
-            <numberValue>0.0</numberValue>
-        </value>
-    </variables>
-    <decisions>
-        <name>decision_ValidateInputs</name>
-        <label>Validate Inputs</label>
-        <locationX>176</locationX>
-        <locationY>134</locationY>
-        <defaultConnector>
-            <targetReference>decision_SearchType</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Valid</defaultConnectorLabel>
-        <rules>
-            <name>outcome_InvalidInputs</name>
-            <conditionLogic>1 OR 2 OR 3 OR (4 AND 5)</conditionLogic>
-            <conditions>
-                <leftValueReference>varWindowStart</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>varWindowEnd</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>varWindowEnd</leftValueReference>
-                <operator>LessThanOrEqualTo</operator>
-                <rightValue>
-                    <elementReference>varWindowStart</elementReference>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>varDoctorId</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>varSpecialty</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>assign_InvalidRequest</targetReference>
-            </connector>
-            <label>Invalid Inputs</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>decision_SearchType</name>
-        <label>Search Type</label>
-        <locationX>308</locationX>
-        <locationY>350</locationY>
-        <defaultConnector>
-            <targetReference>get_DoctorsBySpecialty</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>By Specialty</defaultConnectorLabel>
-        <rules>
-            <name>outcome_ByDoctorId</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>varDoctorId</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>get_DoctorById</targetReference>
-            </connector>
-            <label>By Doctor ID</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>decision_CheckDoctorsFound</name>
-        <label>Check Doctors Found</label>
-        <locationX>440</locationX>
-        <locationY>566</locationY>
-        <defaultConnector>
-            <targetReference>get_ExistingAppointments</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Doctors Found</defaultConnectorLabel>
-        <rules>
-            <name>outcome_NoDoctors</name>
-            <conditionLogic>or</conditionLogic>
-            <conditions>
-                <leftValueReference>get_DoctorById</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>get_DoctorsBySpecialty</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>assign_NoDoctorFound</targetReference>
-            </connector>
-            <label>No Doctors</label>
-        </rules>
-    </decisions>
     <recordLookups>
-        <name>get_DoctorById</name>
-        <label>Get Doctor By Id</label>
-        <locationX>176</locationX>
-        <locationY>458</locationY>
+        <name>get_Doctor</name>
+        <label>Get Doctor</label>
+        <locationX>300</locationX>
+        <locationY>242</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>decision_CheckDoctorsFound</targetReference>
+            <targetReference>decision_CheckDoctorFound</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -241,50 +191,16 @@
                 <elementReference>varDoctorId</elementReference>
             </value>
         </filters>
-        <filters>
-            <field>Is_Active__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Doctor__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>get_DoctorsBySpecialty</name>
-        <label>Get Doctors By Specialty</label>
-        <locationX>440</locationX>
-        <locationY>458</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>decision_CheckDoctorsFound</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Specialty__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>varSpecialty</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>Is_Active__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>false</getFirstRecordOnly>
-        <object>Doctor__c</object>
+        <queriedFields>Id</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
         <name>get_ExistingAppointments</name>
         <label>Get Existing Appointments</label>
-        <locationX>572</locationX>
-        <locationY>674</locationY>
+        <locationX>300</locationX>
+        <locationY>458</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>assign_AvailabilityMessage</targetReference>
@@ -304,81 +220,88 @@
                 <elementReference>varWindowStart</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>varDoctorId</elementReference>
+            </value>
+        </filters>
         <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>Event</object>
         <queriedFields>Id</queriedFields>
         <queriedFields>WhatId</queriedFields>
         <queriedFields>StartDateTime</queriedFields>
         <queriedFields>EndDateTime</queriedFields>
+        <queriedFields>WhoId</queriedFields>
         <sortField>StartDateTime</sortField>
         <sortOrder>Asc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <assignments>
-        <name>assign_InvalidRequest</name>
-        <label>Assign Invalid Request</label>
-        <locationX>50</locationX>
-        <locationY>242</locationY>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Invalid request: Provide either doctorId or specialty. Window start and end times are required, and end must be after start.</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varResultCount</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0.0</numberValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_NoDoctorFound</name>
-        <label>Assign No Doctor Found</label>
-        <locationX>308</locationX>
-        <locationY>674</locationY>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>No active doctor found matching the criteria.</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varResultCount</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0.0</numberValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_AvailabilityMessage</name>
-        <label>Assign Availability Message</label>
-        <locationX>572</locationX>
-        <locationY>782</locationY>
-        <assignmentItems>
-            <assignToReference>varAvailableSlots</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Implementation Note: This Flow requires Apex or additional loop logic to generate 30-minute slots within clinic hours (9 AM - 5 PM), check each slot against existing appointments, and return up to maxResults available slots with doctorId, doctorName, start, and end. The current metadata structure supports Get Records for doctors and appointments before slot iteration.</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Found matching doctors and retrieved existing appointments for the time window. Slot generation logic needed.</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varResultCount</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0.0</numberValue>
-            </value>
-        </assignmentItems>
-    </assignments>
+    <start>
+        <locationX>176</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>decision_ValidateInputs</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>varDoctorId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varFoundSlots</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <objectType>Event</objectType>
+    </variables>
+    <variables>
+        <name>varMaxResults</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>3.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <name>varMessage</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>varResultCount</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <name>varWindowEnd</name>
+        <dataType>DateTime</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varWindowStart</name>
+        <dataType>DateTime</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>

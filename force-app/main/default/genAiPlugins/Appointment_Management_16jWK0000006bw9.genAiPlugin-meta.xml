@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPlugin xmlns="http://soap.sforce.com/2006/04/metadata">
+    <canEscalate>false</canEscalate>
+    <description>This topic creates, modifies, and cancels appointments. If the patient does not exist in the system, it offers a simple sign-up flow and re-verifies the new contact before proceeding.</description>
+    <developerName>Appointment_Management_16jWK0000006bw9</developerName>
+    <genAiPluginInstructions>
+        <description>You are a Patient Support Assistant for a global healthcare provider.
+You help patients with questions about their insurance benefits, appointment scheduling, prescription refills, and patient portal access.
+Always respond with empathy and use plain, easy-to-understand language.
+Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.</description>
+        <developerName>instruction0_179WK000000XTzM</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction0_179WK000000XTzM</masterLabel>
+        <sortOrder>1</sortOrder>
+    </genAiPluginInstructions>
+    <language>en_US</language>
+    <localActionLinks>
+        <functionName>Register_New_Patient_179WK000000XTzM</functionName>
+    </localActionLinks>
+    <localActionLinks>
+        <functionName>Find_Doctor_Availability_179WK000000XTzM</functionName>
+    </localActionLinks>
+    <localActionLinks>
+        <functionName>Check_Doctor_Availability_179WK000000XTzM</functionName>
+    </localActionLinks>
+    <localActionLinks>
+        <functionName>Find_Doctor_179WK000000XTzM</functionName>
+    </localActionLinks>
+    <localActionLinks>
+        <functionName>Book_Appintment_179WK000000XTzM</functionName>
+    </localActionLinks>
+    <localActions>
+        <fullName>Find_Doctor_179WK000000XTzM</fullName>
+        <description>Searches for doctor records by name and/or specialty. Must be called before checking availability or booking an appointment to retrieve the doctor record. Returns a list of matching doctors, a status code, and a human-readable message.</description>
+        <developerName>Find_Doctor_179WK000000XTzM</developerName>
+        <invocationTarget>Find_Doctor</invocationTarget>
+        <invocationTargetType>flow</invocationTargetType>
+        <isConfirmationRequired>false</isConfirmationRequired>
+        <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+        <localDeveloperName>Find_Doctor</localDeveloperName>
+        <masterLabel>Find Doctor</masterLabel>
+        <progressIndicatorMessage>Searching for available doctors...</progressIndicatorMessage>
+    </localActions>
+    <localActions>
+        <fullName>Register_New_Patient_179WK000000XTzM</fullName>
+        <description>Creates a PersonAccount and an associated Contact for a new patient who does not yet exist in the system. Returns the Salesforce Contact ID of the newly created record.</description>
+        <developerName>Register_New_Patient_179WK000000XTzM</developerName>
+        <invocationTarget>Register_New_Patient_Flow</invocationTarget>
+        <invocationTargetType>flow</invocationTargetType>
+        <isConfirmationRequired>false</isConfirmationRequired>
+        <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+        <localDeveloperName>Register_New_Patient</localDeveloperName>
+        <masterLabel>Register New Patient</masterLabel>
+        <progressIndicatorMessage>Creating your patient profile...</progressIndicatorMessage>
+    </localActions>
+    <localActions>
+        <fullName>Book_Appintment_179WK000000XTzM</fullName>
+        <description>Creates a confirmed appointment on Salesforce for a verified patient with the selected doctor at the agreed start and end datetimes. Requires the doctor&apos;s ID (from @variables.SelectedDoctor), the verified patient&apos;s Contact ID, and the confirmed start and end datetimes. Returns a booking status, confirmation details, and the created event ID. Only call this action after the patient&apos;s identity is verified, a doctor is selected, and the desired time slot has been confirmed as available.</description>
+        <developerName>Book_Appintment_179WK000000XTzM</developerName>
+        <invocationTarget>Book_Appointment</invocationTarget>
+        <invocationTargetType>flow</invocationTargetType>
+        <isConfirmationRequired>false</isConfirmationRequired>
+        <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+        <localDeveloperName>Book_Appintment</localDeveloperName>
+        <masterLabel>Book Appintment</masterLabel>
+    </localActions>
+    <localActions>
+        <fullName>Check_Doctor_Availability_179WK000000XTzM</fullName>
+        <description>Validates whether a specific requested time slot is free on the selected doctor&apos;s calendar. Requires the doctor&apos;s ID (from @variables.SelectedDoctor), the patient&apos;s requested start datetime, and the patient&apos;s requested end datetime. Use this action when the patient already has a specific date and time in mind and wants to confirm it is available before booking.</description>
+        <developerName>Check_Doctor_Availability_179WK000000XTzM</developerName>
+        <invocationTarget>Check_Doctor_Availability</invocationTarget>
+        <invocationTargetType>flow</invocationTargetType>
+        <isConfirmationRequired>false</isConfirmationRequired>
+        <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+        <localDeveloperName>Check_Doctor_Availability</localDeveloperName>
+        <masterLabel>Check Doctor Availability</masterLabel>
+    </localActions>
+    <localActions>
+        <fullName>Find_Doctor_Availability_179WK000000XTzM</fullName>
+        <description>Queries the selected doctor&apos;s calendar within a specified time window and returns a list of available appointment slots. Requires the doctor&apos;s ID (from @variables.SelectedDoctor), a window start datetime, and a window end datetime. Optionally accepts a max-results limit. Use this action when the patient wants to browse open slots before choosing a time.</description>
+        <developerName>Find_Doctor_Availability_179WK000000XTzM</developerName>
+        <invocationTarget>Find_Doctor_Availability</invocationTarget>
+        <invocationTargetType>flow</invocationTargetType>
+        <isConfirmationRequired>false</isConfirmationRequired>
+        <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+        <localDeveloperName>Find_Doctor_Availability</localDeveloperName>
+        <masterLabel>Find Doctor Availability</masterLabel>
+    </localActions>
+    <localDeveloperName>Appointment_Management</localDeveloperName>
+    <masterLabel>Appointment Management</masterLabel>
+    <pluginType>Topic</pluginType>
+</GenAiPlugin>

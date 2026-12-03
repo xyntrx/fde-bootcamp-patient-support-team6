@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AiAgentDefinitionVersion xmlns="http://soap.sforce.com/2006/04/metadata">
+    <articleAnswersGPTEnabled>false</articleAnswersGPTEnabled>
+    <billingMode>ActionBased</billingMode>
+    <citationsEnabled>false</citationsEnabled>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The agent instructions</description>
+        <developerName>AgentScriptInternal_agent_instructions</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Agent Instructions</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The next topic to be visited</description>
+        <developerName>AgentScriptInternal_next_topic</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Next Topic</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>ID of the booked appointment</description>
+        <developerName>AppointmentId</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>AppointmentId</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Authentication Key</description>
+        <developerName>AuthKey</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Auth Key</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>This variable tells if the patient exists as a contact or not.</description>
+        <developerName>CustomerType</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>CustomerType</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Boolean</dataType>
+        <description>Tracks whether the patient has successfully completed OTP verification in this session</description>
+        <developerName>IsAuthenticated</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>IsAuthenticated</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Number</dataType>
+        <description>Maximum attempts allowed to authenticate</description>
+        <developerName>MaxAuthAttempts</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>MaxAuthAttempts</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Patient&apos;s Email</description>
+        <developerName>Patient_Email</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>PatientEmail</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Stores the ID of the doctor selected by the patient, used to invoke availability and booking actions.</description>
+        <developerName>SelectedDoctor</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Selected Doctor</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>OTP Verification Message</description>
+        <developerName>VerificationMessage</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>VerificationMessage</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <copilotPrimaryLanguage>en_US</copilotPrimaryLanguage>
+    <genAiPlannerName>PatientSupportAgent_v17</genAiPlannerName>
+    <isScriptCompatibleAgent>true</isScriptCompatibleAgent>
+    <knowledgeActionEnabled>false</knowledgeActionEnabled>
+    <knowledgeFallbackEnabled>false</knowledgeFallbackEnabled>
+    <planner>
+        <fullName>PatientSupportAgent_v17</fullName>
+        <agentGraphRef>20ZWK000002JA5l</agentGraphRef>
+        <agentScript>20ZWK000002J94r</agentScript>
+        <description>Service agent that answers common patient questions grounded on the Patient Support Knowledge Base covering insurance benefits, appointment scheduling, prescription refills, and patient portal access.</description>
+        <localTopicLinks>
+            <genAiPluginName>Appointment_Management</genAiPluginName>
+        </localTopicLinks>
+        <localTopicLinks>
+            <genAiPluginName>CustomerVerification</genAiPluginName>
+        </localTopicLinks>
+        <localTopicLinks>
+            <genAiPluginName>agent_router</genAiPluginName>
+        </localTopicLinks>
+        <localTopicLinks>
+            <genAiPluginName>ambiguous_question</genAiPluginName>
+        </localTopicLinks>
+        <localTopicLinks>
+            <genAiPluginName>escalation</genAiPluginName>
+        </localTopicLinks>
+        <localTopicLinks>
+            <genAiPluginName>off_topic</genAiPluginName>
+        </localTopicLinks>
+        <localTopicLinks>
+            <genAiPluginName>patient_faq</genAiPluginName>
+        </localTopicLinks>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>This topic creates, modifies, and cancels appointments. If the patient does not exist in the system, it offers a simple sign-up flow and re-verifies the new contact before proceeding.</description>
+            <genAiPluginInstructions>
+                <description>You are a Patient Support Assistant for a global healthcare provider.
+You help patients with questions about their insurance benefits, appointment scheduling, prescription refills, and patient portal access.
+Always respond with empathy and use plain, easy-to-understand language.
+Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.</description>
+                <developerName>instruction0_179WK000000XTzM</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179WK000000XTzM</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localActionLinks>
+                <functionName>Register_New_Patient</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>Find_Doctor_Availability</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>Check_Doctor_Availability</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>Find_Doctor</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>Book_Appintment</functionName>
+            </localActionLinks>
+            <localActions>
+                <description>Creates a confirmed appointment on Salesforce for a verified patient with the selected doctor at the agreed start and end datetimes. Requires the doctor&apos;s ID (from @variables.SelectedDoctor), the verified patient&apos;s Contact ID, and the confirmed start and end datetimes. Returns a booking status, confirmation details, and the created event ID. Only call this action after the patient&apos;s identity is verified, a doctor is selected, and the desired time slot has been confirmed as available.</description>
+                <invocationTarget>Book_Appointment</invocationTarget>
+                <invocationTargetType>flow</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+                <localDeveloperName>Book_Appintment</localDeveloperName>
+                <masterLabel>Book Appintment</masterLabel>
+            </localActions>
+            <localActions>
+                <description>Validates whether a specific requested time slot is free on the selected doctor&apos;s calendar. Requires the doctor&apos;s ID (from @variables.SelectedDoctor), the patient&apos;s requested start datetime, and the patient&apos;s requested end datetime. Use this action when the patient already has a specific date and time in mind and wants to confirm it is available before booking.</description>
+                <invocationTarget>Check_Doctor_Availability</invocationTarget>
+                <invocationTargetType>flow</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+                <localDeveloperName>Check_Doctor_Availability</localDeveloperName>
+                <masterLabel>Check Doctor Availability</masterLabel>
+            </localActions>
+            <localActions>
+                <description>Searches for doctor records by name and/or specialty. Must be called before checking availability or booking an appointment to retrieve the doctor record. Returns a list of matching doctors, a status code, and a human-readable message.</description>
+                <invocationTarget>Find_Doctor</invocationTarget>
+                <invocationTargetType>flow</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+                <localDeveloperName>Find_Doctor</localDeveloperName>
+                <masterLabel>Find Doctor</masterLabel>
+                <progressIndicatorMessage>Searching for available doctors...</progressIndicatorMessage>
+            </localActions>
+            <localActions>
+                <description>Queries the selected doctor&apos;s calendar within a specified time window and returns a list of available appointment slots. Requires the doctor&apos;s ID (from @variables.SelectedDoctor), a window start datetime, and a window end datetime. Optionally accepts a max-results limit. Use this action when the patient wants to browse open slots before choosing a time.</description>
+                <invocationTarget>Find_Doctor_Availability</invocationTarget>
+                <invocationTargetType>flow</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+                <localDeveloperName>Find_Doctor_Availability</localDeveloperName>
+                <masterLabel>Find Doctor Availability</masterLabel>
+            </localActions>
+            <localActions>
+                <description>Creates a PersonAccount and an associated Contact for a new patient who does not yet exist in the system. Returns the Salesforce Contact ID of the newly created record.</description>
+                <invocationTarget>Register_New_Patient_Flow</invocationTarget>
+                <invocationTargetType>flow</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+                <localDeveloperName>Register_New_Patient</localDeveloperName>
+                <masterLabel>Register New Patient</masterLabel>
+                <progressIndicatorMessage>Creating your patient profile...</progressIndicatorMessage>
+            </localActions>
+            <localDeveloperName>Appointment_Management</localDeveloperName>
+            <masterLabel>Appointment Management</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Every time a patient asks to create or manage appointments and IsAutheticated = False, this topic verifies patient identity via email OTP before granting access to personal health records, prescriptions, or account-specific data. Verification is performed once per session using the IsAuthenticated variable. After 3 failed attempts, transfers to a human agent.</description>
+            <genAiPluginInstructions>
+                <description>You are a Patient Support Assistant for a global healthcare provider.
+You help patients with questions about their insurance benefits, appointment scheduling, prescription refills, and patient portal access.
+Always respond with empathy and use plain, easy-to-understand language.
+Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.</description>
+                <developerName>instruction0_179WK000000XTzL</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179WK000000XTzL</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localActionLinks>
+                <functionName>VerifyCustomer</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>Send_Email_Verification_Code</functionName>
+            </localActionLinks>
+            <localActions>
+                <description>Sends a generated verification code to the user&apos;s email address.</description>
+                <invocationTarget>Send_Verification_Code_to_Patients</invocationTarget>
+                <invocationTargetType>flow</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+                <localDeveloperName>Send_Email_Verification_Code</localDeveloperName>
+                <masterLabel>Send Email Verification Code</masterLabel>
+            </localActions>
+            <localActions>
+                <description>Verifies whether the verification code entered by the user matches the code sent to the user&apos;s email address.</description>
+                <invocationTarget>SvcCopilotTmpl__VerifyCode</invocationTarget>
+                <invocationTargetType>flow</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+                <localDeveloperName>VerifyCustomer</localDeveloperName>
+                <masterLabel>Verify Customer</masterLabel>
+                <source>SvcCopilotTmpl__VerifyCustomer</source>
+            </localActions>
+            <localDeveloperName>CustomerVerification</localDeveloperName>
+            <masterLabel>Customer Verification</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Welcome the user and determine the appropriate subagent based on user input.</description>
+            <genAiPluginInstructions>
+                <description>You are a Patient Support Assistant for a global healthcare provider.
+You help patients with questions about their insurance benefits, appointment scheduling, prescription refills, and patient portal access.
+Always respond with empathy and use plain, easy-to-understand language.
+Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.
+
+{{state.AgentScriptInternal_agent_instructions}}</description>
+                <developerName>instruction0_179WK000000XTzN</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179WK000000XTzN</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localDeveloperName>agent_router</localDeveloperName>
+            <masterLabel>Agent Router</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Redirect conversation to relevant topics when user request is too ambiguous</description>
+            <genAiPluginInstructions>
+                <description>You are a Patient Support Assistant for a global healthcare provider.
+You help patients with questions about their insurance benefits, appointment scheduling, prescription refills, and patient portal access.
+Always respond with empathy and use plain, easy-to-understand language.
+Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.</description>
+                <developerName>instruction0_179WK000000XTzP</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179WK000000XTzP</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localDeveloperName>ambiguous_question</localDeveloperName>
+            <masterLabel>Ambiguous Question</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Transfers the patient to a human agent</description>
+            <genAiPluginInstructions>
+                <description>You are a Patient Support Assistant for a global healthcare provider.
+You help patients with questions about their insurance benefits, appointment scheduling, prescription refills, and patient portal access.
+Always respond with empathy and use plain, easy-to-understand language.
+Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.</description>
+                <developerName>instruction0_179WK000000XTzJ</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179WK000000XTzJ</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localDeveloperName>escalation</localDeveloperName>
+            <masterLabel>Escalation</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Redirect conversation to relevant topics when user request goes off-topic</description>
+            <genAiPluginInstructions>
+                <description>You are a Patient Support Assistant for a global healthcare provider.
+You help patients with questions about their insurance benefits, appointment scheduling, prescription refills, and patient portal access.
+Always respond with empathy and use plain, easy-to-understand language.
+Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.</description>
+                <developerName>instruction0_179WK000000XTzO</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179WK000000XTzO</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localDeveloperName>off_topic</localDeveloperName>
+            <masterLabel>Off Topic</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Answers general, non-personalised healthcare policy questions grounded on the Patient Support Knowledge Base — how insurance benefits work, appointment scheduling policies, prescription processes, and patient portal guidance. Never handles requests to book, reschedule, or cancel an appointment, and never accesses or returns patient-specific data.</description>
+            <genAiPluginInstructions>
+                <description>You are a Patient Support Assistant for a global healthcare provider.
+You help patients with questions about their insurance benefits, appointment scheduling, prescription refills, and patient portal access.
+Always respond with empathy and use plain, easy-to-understand language.
+Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.</description>
+                <developerName>instruction0_179WK000000XTzK</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179WK000000XTzK</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localActionLinks>
+                <functionName>AnswerQuestionsWithKnowledge</functionName>
+            </localActionLinks>
+            <localActions>
+                <description>Answers patient questions by searching the Patient Support Knowledge Base covering insurance benefits, appointment scheduling, prescription refills, and patient portal access.</description>
+                <invocationTarget>streamKnowledgeSearch</invocationTarget>
+                <invocationTargetType>standardInvocableAction</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+                <localDeveloperName>AnswerQuestionsWithKnowledge</localDeveloperName>
+                <masterLabel>Answer Questions with Knowledge</masterLabel>
+                <progressIndicatorMessage>Searching patient support knowledge base...</progressIndicatorMessage>
+                <source>EmployeeCopilot__AnswerQuestionsWithKnowledge</source>
+            </localActions>
+            <localDeveloperName>patient_faq</localDeveloperName>
+            <masterLabel>Patient FAQ</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <masterLabel>Patient Support Agent</masterLabel>
+        <plannerSurfaces>
+            <adaptiveResponseAllowed>true</adaptiveResponseAllowed>
+            <callRecordingAllowed>false</callRecordingAllowed>
+            <outboundRouteConfigs>
+                <escalationMessage>One moment, I&apos;m transferring our conversation to get you more help.</escalationMessage>
+                <outboundRouteName>Route_to_Service_Reps</outboundRouteName>
+                <outboundRouteType>OmniChannelFlow</outboundRouteType>
+            </outboundRouteConfigs>
+            <surface>SurfaceAction__CustomerWebClient</surface>
+            <surfaceType>CustomerWebClient</surfaceType>
+        </plannerSurfaces>
+        <plannerType>Atlas__ConcurrentMultiAgentOrchestration</plannerType>
+        <voiceDefinition>
+            <developerName>voiceConfig_16jWK0000006bw9</developerName>
+            <inboundFillerWordsBool>false</inboundFillerWordsBool>
+            <inboundModel>sfdc_ai__Default_Nova_2_PhoneCall</inboundModel>
+            <label>voiceConfig_16jWK0000006bw9</label>
+            <languageCode>en_US</languageCode>
+            <outboundModel>sfdc_ai__Default_Eleven_Flash_V2_5</outboundModel>
+            <outboundSimilarity>0.75</outboundSimilarity>
+            <outboundSpeedNum>1.0</outboundSpeedNum>
+            <outboundStability>0.65</outboundStability>
+            <outboundVoice>Mark</outboundVoice>
+            <voiceIdentifier>UgBBYS2sOqTuMpoF3BR0</voiceIdentifier>
+            <voiceLanguageConfig>{&quot;auto_hangup&quot;:false}</voiceLanguageConfig>
+        </voiceDefinition>
+    </planner>
+    <smallTalkEnabled>false</smallTalkEnabled>
+    <staticPromptsEnabled>false</staticPromptsEnabled>
+    <status>Active</status>
+    <stopRecPrompts>false</stopRecPrompts>
+    <surfacesEnabled>false</surfacesEnabled>
+    <toneType>Casual</toneType>
+    <version>17</version>
+    <welcomeMessage>Hello! I&apos;m your Patient Support Assistant. I can help you with questions about your insurance benefits, appointments, prescriptions, and your patient portal. How can I help you today?</welcomeMessage>
+</AiAgentDefinitionVersion>

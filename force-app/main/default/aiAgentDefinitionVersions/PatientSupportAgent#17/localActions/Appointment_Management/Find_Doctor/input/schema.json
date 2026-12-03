@@ -1,0 +1,21 @@
+{
+  "required" : [ "varDoctorName" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varDoctorName" : {
+      "title" : "varDoctorName",
+      "description" : "The full or partial name of the doctor the patient is looking for. Optional if varSpecialty is provided.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varSpecialty" : {
+      "title" : "varSpecialty",
+      "description" : "The medical specialty to filter by (e.g., Cardiology, Pediatrics, General Practice). Optional if varDoctorName is provided.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

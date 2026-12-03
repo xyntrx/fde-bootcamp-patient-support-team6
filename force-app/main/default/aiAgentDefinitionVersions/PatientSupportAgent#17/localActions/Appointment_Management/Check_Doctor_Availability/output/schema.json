@@ -1,0 +1,22 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varAvailabilityStatus" : {
+      "title" : "varAvailabilityStatus",
+      "description" : "Status indicating whether the requested time slot is free on the doctor's calendar (e.g. AVAILABLE or UNAVAILABLE).",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true
+    },
+    "varMessage" : {
+      "title" : "varMessage",
+      "description" : "Human-readable message describing the availability result, such as confirmation that the slot is free or an explanation of why it is unavailable.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

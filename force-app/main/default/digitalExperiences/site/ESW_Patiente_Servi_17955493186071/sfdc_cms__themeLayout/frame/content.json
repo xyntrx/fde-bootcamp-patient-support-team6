@@ -1,0 +1,13 @@
+{
+  "type" : "sfdc_cms__themeLayout",
+  "title" : "Frame",
+  "contentBody" : {
+    "component" : {
+      "attributes" : { },
+      "definition" : "embedded_service_iframe:iframeWrapper",
+      "id" : "5b4de7ed-b865-4b9b-a07c-0f781dc695f3",
+      "type" : "component"
+    }
+  },
+  "urlName" : "frame"
+}
