@@ -124,12 +124,12 @@
     <formulas>
         <name>fxDoctorNameFilter</name>
         <dataType>String</dataType>
-        <expression>IF(ISBLANK({!varDoctorName}), &quot;&quot;, {!varDoctorName})</expression>
+        <expression>IF(ISBLANK({!varDoctorName}), &quot;__NO_MATCH__&quot;, {!varDoctorName})</expression>
     </formulas>
     <formulas>
         <name>fxSpecialtyFilter</name>
         <dataType>String</dataType>
-        <expression>IF(ISBLANK({!varSpecialty}), &quot;&quot;, {!varSpecialty})</expression>
+        <expression>IF(ISBLANK({!varSpecialty}), &quot;__NO_MATCH__&quot;, {!varSpecialty})</expression>
     </formulas>
     <interviewLabel>Find Doctor {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Find Doctor</label>
@@ -161,9 +161,9 @@
         <connector>
             <targetReference>decision_CheckResults</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>(1 OR 2) AND 3</filterLogic>
         <filters>
-            <field>Name</field>
+            <field>Full_Name__c</field>
             <operator>Contains</operator>
             <value>
                 <elementReference>fxDoctorNameFilter</elementReference>
@@ -186,7 +186,7 @@
         <object>Doctor__c</object>
         <outputReference>varDoctorList</outputReference>
         <queriedFields>Id</queriedFields>
-        <queriedFields>Name</queriedFields>
+        <queriedFields>Full_Name__c</queriedFields>
         <queriedFields>Specialty__c</queriedFields>
         <queriedFields>Phone__c</queriedFields>
     </recordLookups>

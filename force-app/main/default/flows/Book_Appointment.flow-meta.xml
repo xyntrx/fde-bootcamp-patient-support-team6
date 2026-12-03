@@ -25,7 +25,7 @@
             <assignToReference>varConfirmationDetails</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Appointment confirmed with {!get_Doctor.Name} on {!varSelectedStart}. Event ID: {!varCreatedEventId}</stringValue>
+                <stringValue>Appointment confirmed with {!get_Doctor.Full_Name__c} on {!varSelectedStart}. Event ID: {!varCreatedEventId}</stringValue>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -435,7 +435,7 @@
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Doctor__c</object>
         <queriedFields>Id</queriedFields>
-        <queriedFields>Name</queriedFields>
+        <queriedFields>Full_Name__c</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
