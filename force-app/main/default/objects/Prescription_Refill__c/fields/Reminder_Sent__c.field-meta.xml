@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reminder_Sent__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Indicates whether a refill reminder has been sent to the patient.</description>
+    <inlineHelpText>Whether a reminder was sent.</inlineHelpText>
+    <label>Reminder Sent</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

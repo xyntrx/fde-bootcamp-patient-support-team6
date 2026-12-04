@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prescription__c</fullName>
+    <description>Parent prescription this refill belongs to.</description>
+    <inlineHelpText>Parent prescription.</inlineHelpText>
+    <label>Prescription</label>
+    <referenceTo>Prescription__c</referenceTo>
+    <relationshipLabel>Prescription Refills</relationshipLabel>
+    <relationshipName>Prescription_Refills</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

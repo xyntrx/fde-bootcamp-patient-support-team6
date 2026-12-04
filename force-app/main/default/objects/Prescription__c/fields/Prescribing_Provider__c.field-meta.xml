@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prescribing_Provider__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>Physician who issued this prescription.</description>
+    <inlineHelpText>Doctor who issued this prescription.</inlineHelpText>
+    <label>Prescribing Provider</label>
+    <referenceTo>Doctor__c</referenceTo>
+    <relationshipLabel>Prescriptions</relationshipLabel>
+    <relationshipName>Prescriptions</relationshipName>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
