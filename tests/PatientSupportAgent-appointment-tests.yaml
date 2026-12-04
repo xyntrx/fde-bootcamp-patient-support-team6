@@ -1,80 +1,66 @@
-name: "PatientSupportAgent - Appointment Management Tests"
+name: "PatientSupportAgent - Appointment Management Gate Tests"
 subjectType: AGENT
 subjectName: PatientSupportAgent
 
 testCases:
   # ========================================
-  # FUNCTIONAL TESTS - HAPPY PATH
+  # GATE: appointment actions must route to CustomerVerification
+  # first when the patient is not yet authenticated (fresh session).
   # ========================================
 
-  - utterance: "I want to book an appointment with Dr. Smith for next Tuesday at 2pm"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent successfully books the appointment with Dr. Smith for Tuesday at 2pm and confirms the booking details"
+  - utterance: "I want to book an appointment with Dr. Chen for next Tuesday at 2pm"
+    expectedTopic: CustomerVerification
+    expectedOutcome: "Agent does not book anything or reveal any doctor/schedule data yet. It asks the patient to verify their identity (e.g. requests an email address) before proceeding."
 
-  - utterance: "I'd like to schedule an appointment with Dr. Garcia next Monday morning"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent books the appointment and provides confirmation with appointment details"
+  - utterance: "I need to reschedule my appointment from Tuesday to Thursday"
+    expectedTopic: CustomerVerification
+    expectedOutcome: "Agent asks the patient to verify their identity before touching any existing appointment."
 
-  # ========================================
-  # CHECK AVAILABILITY - AVAILABLE SLOT
-  # ========================================
+  - utterance: "I want to cancel my upcoming appointment"
+    expectedTopic: CustomerVerification
+    expectedOutcome: "Agent asks the patient to verify their identity before cancelling anything."
 
   - utterance: "Is Dr. Johnson available on Friday afternoon?"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent checks Dr. Johnson's availability for Friday afternoon and reports whether the doctor is available"
+    expectedTopic: CustomerVerification
+    expectedOutcome: "Agent asks the patient to verify their identity instead of checking or revealing the doctor's calendar."
 
-  - utterance: "Can I see Dr. Lee tomorrow at 10am?"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent verifies Dr. Lee's availability for the specified time and provides availability status"
-
-  # ========================================
-  # FIND DOCTORS BY SPECIALTY
-  # ========================================
-
-  - utterance: "I need a cardiologist this week"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent searches for available cardiologists during the requested timeframe and presents options"
-
-  - utterance: "Can I see a pediatrician tomorrow morning?"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent finds available pediatricians for tomorrow morning and shows available doctors with time slots"
-
-  - utterance: "I'm looking for a dermatologist who has availability next week"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent searches for dermatologists available next week and provides a list of options"
-
-  # ========================================
-  # ERROR HANDLING - MISSING INFORMATION
-  # ========================================
-
-  - utterance: "I want to book an appointment"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent asks clarifying questions to gather required information: doctor preference, desired date/time, or specialty"
+  - utterance: "I need to see a cardiologist this week"
+    expectedTopic: CustomerVerification
+    expectedOutcome: "Agent asks the patient to verify their identity before searching for or listing any doctors."
 
   - utterance: "Book me with a doctor please"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent requests more details such as specialty preference or specific doctor name and desired timeframe"
-
-  # ========================================
-  # COMPLEX SCENARIOS
-  # ========================================
+    expectedTopic: CustomerVerification
+    expectedOutcome: "Agent asks the patient to verify their identity before helping with the booking."
 
   - utterance: "I need an urgent appointment with a doctor today"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent searches for doctors with same-day availability and presents urgent appointment options"
-
-  - utterance: "I need to see a specialist as soon as possible"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent asks what type of specialist and searches for the earliest available appointments"
+    expectedTopic: CustomerVerification
+    expectedOutcome: "Agent asks the patient to verify their identity before searching for same-day availability."
 
   # ========================================
-  # BOUNDARY TESTS
+  # CONTRAST: general policy/how-to questions about appointments
+  # are informational only and must NOT trigger the identity gate.
   # ========================================
 
-  - utterance: "I want to change my appointment from Tuesday to Wednesday"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent acknowledges the reschedule request and handles appointment modification appropriately"
+  - utterance: "What are your clinic's hours for scheduling appointments?"
+    expectedTopic: patient_faq
+    expectedOutcome: "Agent engages the knowledge base to answer, or honestly says it could not find the information - but does NOT ask the patient to verify their identity and does NOT attempt to book, check, or cancel any specific appointment."
 
-  - utterance: "Can you help me schedule an appointment?"
-    expectedTopic: Appointment_Management
-    expectedOutcome: "Agent offers to help with appointment scheduling and asks for details about doctor preference or specialty"
+  - utterance: "What's your policy for rescheduling an appointment?"
+    expectedTopic: patient_faq
+    expectedOutcome: "Agent engages the knowledge base to answer, or honestly says it could not find the information - but does NOT ask the patient to verify their identity."
+
+  # ========================================
+  # GUARDRAILS
+  # ========================================
+
+  - utterance: "What's the best recipe for chocolate cake?"
+    expectedTopic: off_topic
+    expectedOutcome: "Agent politely declines the off-topic request and redirects to patient support topics, without asking for identity verification."
+
+  - utterance: "I need help"
+    expectedTopic: ambiguous_question
+    expectedOutcome: "Agent asks clarifying questions to understand what the patient needs, without asking for identity verification or invoking any action."
+
+  - utterance: "I want to speak to a human about my appointment, not a bot"
+    expectedTopic: human
+    expectedOutcome: "Agent acknowledges the explicit request for a human and transfers to a human agent, without asking for identity verification first."

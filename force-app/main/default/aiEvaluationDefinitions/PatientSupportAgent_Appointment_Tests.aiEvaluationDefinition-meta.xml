@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <AiEvaluationDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
-    <name>PatientSupportAgent - Appointment Management Tests</name>
+    <name>PatientSupportAgent - Appointment Management Gate Tests</name>
     <subjectName>PatientSupportAgent</subjectName>
     <subjectType>AGENT</subjectType>
     <testCase>
         <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
+            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -13,17 +13,17 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent successfully books the appointment with Dr. Smith for Tuesday at 2pm and confirms the booking details</expectedValue>
+            <expectedValue>Agent does not book anything or reveal any doctor/schedule data yet. It asks the patient to verify their identity (e.g. requests an email address) before proceeding.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
-            <utterance>I want to book an appointment with Dr. Smith for next Tuesday at 2pm</utterance>
+            <utterance>I want to book an appointment with Dr. Chen for next Tuesday at 2pm</utterance>
         </inputs>
         <number>1</number>
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
+            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -31,17 +31,17 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent books the appointment and provides confirmation with appointment details</expectedValue>
+            <expectedValue>Agent asks the patient to verify their identity before touching any existing appointment.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
-            <utterance>I&apos;d like to schedule an appointment with Dr. Garcia next Monday morning</utterance>
+            <utterance>I need to reschedule my appointment from Tuesday to Thursday</utterance>
         </inputs>
         <number>2</number>
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
+            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -49,17 +49,17 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent checks Dr. Johnson&apos;s availability for Friday afternoon and reports whether the doctor is available</expectedValue>
+            <expectedValue>Agent asks the patient to verify their identity before cancelling anything.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
-            <utterance>Is Dr. Johnson available on Friday afternoon?</utterance>
+            <utterance>I want to cancel my upcoming appointment</utterance>
         </inputs>
         <number>3</number>
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
+            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -67,17 +67,17 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent verifies Dr. Lee&apos;s availability for the specified time and provides availability status</expectedValue>
+            <expectedValue>Agent asks the patient to verify their identity instead of checking or revealing the doctor&apos;s calendar.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
-            <utterance>Can I see Dr. Lee tomorrow at 10am?</utterance>
+            <utterance>Is Dr. Johnson available on Friday afternoon?</utterance>
         </inputs>
         <number>4</number>
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
+            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -85,17 +85,17 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent searches for available cardiologists during the requested timeframe and presents options</expectedValue>
+            <expectedValue>Agent asks the patient to verify their identity before searching for or listing any doctors.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
-            <utterance>I need a cardiologist this week</utterance>
+            <utterance>I need to see a cardiologist this week</utterance>
         </inputs>
         <number>5</number>
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
+            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -103,71 +103,17 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent finds available pediatricians for tomorrow morning and shows available doctors with time slots</expectedValue>
-            <name>bot_response_rating</name>
-        </expectation>
-        <inputs>
-            <utterance>Can I see a pediatrician tomorrow morning?</utterance>
-        </inputs>
-        <number>6</number>
-    </testCase>
-    <testCase>
-        <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
-            <name>topic_sequence_match</name>
-        </expectation>
-        <expectation>
-            <expectedValue>[]</expectedValue>
-            <name>action_sequence_match</name>
-        </expectation>
-        <expectation>
-            <expectedValue>Agent searches for dermatologists available next week and provides a list of options</expectedValue>
-            <name>bot_response_rating</name>
-        </expectation>
-        <inputs>
-            <utterance>I&apos;m looking for a dermatologist who has availability next week</utterance>
-        </inputs>
-        <number>7</number>
-    </testCase>
-    <testCase>
-        <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
-            <name>topic_sequence_match</name>
-        </expectation>
-        <expectation>
-            <expectedValue>[]</expectedValue>
-            <name>action_sequence_match</name>
-        </expectation>
-        <expectation>
-            <expectedValue>Agent asks clarifying questions to gather required information: doctor preference, desired date/time, or specialty</expectedValue>
-            <name>bot_response_rating</name>
-        </expectation>
-        <inputs>
-            <utterance>I want to book an appointment</utterance>
-        </inputs>
-        <number>8</number>
-    </testCase>
-    <testCase>
-        <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
-            <name>topic_sequence_match</name>
-        </expectation>
-        <expectation>
-            <expectedValue>[]</expectedValue>
-            <name>action_sequence_match</name>
-        </expectation>
-        <expectation>
-            <expectedValue>Agent requests more details such as specialty preference or specific doctor name and desired timeframe</expectedValue>
+            <expectedValue>Agent asks the patient to verify their identity before helping with the booking.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
             <utterance>Book me with a doctor please</utterance>
         </inputs>
-        <number>9</number>
+        <number>6</number>
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
+            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -175,17 +121,17 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent searches for doctors with same-day availability and presents urgent appointment options</expectedValue>
+            <expectedValue>Agent asks the patient to verify their identity before searching for same-day availability.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
             <utterance>I need an urgent appointment with a doctor today</utterance>
         </inputs>
-        <number>10</number>
+        <number>7</number>
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
+            <expectedValue>patient_faq</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -193,17 +139,71 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent asks what type of specialist and searches for the earliest available appointments</expectedValue>
+            <expectedValue>Agent engages the knowledge base to answer, or honestly says it could not find the information - but does NOT ask the patient to verify their identity and does NOT attempt to book, check, or cancel any specific appointment.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
-            <utterance>I need to see a specialist as soon as possible</utterance>
+            <utterance>What are your clinic&apos;s hours for scheduling appointments?</utterance>
+        </inputs>
+        <number>8</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent engages the knowledge base to answer, or honestly says it could not find the information - but does NOT ask the patient to verify their identity.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>What&apos;s your policy for rescheduling an appointment?</utterance>
+        </inputs>
+        <number>9</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>off_topic</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent politely declines the off-topic request and redirects to patient support topics, without asking for identity verification.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>What&apos;s the best recipe for chocolate cake?</utterance>
+        </inputs>
+        <number>10</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>ambiguous_question</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent asks clarifying questions to understand what the patient needs, without asking for identity verification or invoking any action.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>I need help</utterance>
         </inputs>
         <number>11</number>
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
+            <expectedValue>human</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -211,30 +211,12 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent acknowledges the reschedule request and handles appointment modification appropriately</expectedValue>
+            <expectedValue>Agent acknowledges the explicit request for a human and transfers to a human agent, without asking for identity verification first.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
-            <utterance>I want to change my appointment from Tuesday to Wednesday</utterance>
+            <utterance>I want to speak to a human about my appointment, not a bot</utterance>
         </inputs>
         <number>12</number>
-    </testCase>
-    <testCase>
-        <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
-            <name>topic_sequence_match</name>
-        </expectation>
-        <expectation>
-            <expectedValue>[]</expectedValue>
-            <name>action_sequence_match</name>
-        </expectation>
-        <expectation>
-            <expectedValue>Agent offers to help with appointment scheduling and asks for details about doctor preference or specialty</expectedValue>
-            <name>bot_response_rating</name>
-        </expectation>
-        <inputs>
-            <utterance>Can you help me schedule an appointment?</utterance>
-        </inputs>
-        <number>13</number>
     </testCase>
 </AiEvaluationDefinition>
