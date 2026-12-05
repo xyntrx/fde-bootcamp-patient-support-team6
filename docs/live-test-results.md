@@ -1,0 +1,377 @@
+# Live Test Results — PatientSupportAgent (UAT Sandbox)
+
+## Overview
+
+This document records all live tests conducted on the **PatientSupportAgent** Agentforce Service Agent in the UAT sandbox. Tests were run using `sf agent preview --use-live-actions` which calls real Salesforce flows, real OTP emails, and creates/modifies real records.
+
+**Test Date:** 2026-12-05  
+**Org:** `https://orgfarm-c0e12124ec--uat.sandbox.my.salesforce.com` (alias: `fde-bootcamp-uat`)  
+**Test Patient:** Ashish Tyagi — `tyagiashish55@gmail.com` (Person Account ID: `001WK00002zP9qdYAC`)  
+**OTP Email:** Sent from OWA `ashish.tyagi@salesforce.com` (GlobalHealth Patient Services)
+
+---
+
+## Background
+
+The PatientSupportAgent is a web chat agent that handles:
+- **FAQ questions** — grounded on the Patient Support Knowledge Base
+- **OTP-based identity verification** — before accessing personal health data
+- **Appointment management** — search, book, modify, cancel via real Salesforce flows
+- **New patient registration** — creates a Person Account and links it to the chat session
+- **Escalation** — transfers to a human agent with a Case created and 911 safety message shown
+
+The agent uses `CustomerVerification` subagent for OTP, `Appointment_Management` for transactional actions, `patient_faq` for general queries, `escalation` for human handoffs, `off_topic` and `ambiguous_question` for edge cases.
+
+---
+
+## Pre-Test Setup
+
+1. 5 active doctors seeded in `Doctor__c` with addresses, NPI, and postal codes (90025, 90401, 90067, 90048, 91403)
+2. Test patient **Ashish Tyagi** (`tyagiashish55@gmail.com`) created as a Person Account
+3. Sample appointments (3 past, 2 future), prescriptions (2 active, 1 expired), and refill history created for the test patient
+4. OTP email configured via Org-Wide Email Address `ashish.tyagi@salesforce.com`
+
+---
+
+## Test 1: OTP Verification — Existing Patient ✅
+
+**Purpose:** Verify that a registered patient can authenticate via OTP and reach the Appointment Management subagent.
+
+**Setup:** Ashish Tyagi exists as a Contact with email `tyagiashish55@gmail.com`.
+
+**Conversation:**
+
+| # | Patient says | Agent responds |
+|---|---|---|
+| 1 | "I want to book an appointment" | "Please provide your email address." |
+| 2 | `tyagiashish55@gmail.com` | "A verification code has been sent to your email. Please enter your verification code." |
+| 3 | *(correct OTP from Gmail)* | "Which doctor or medical specialty would you like to see?" |
+
+**What happened behind the scenes:**
+- `Send_Verification_Code_to_Patients` flow ran, found Contact `003WK00001H8yCoYAJ`, sent OTP email, returned `authenticationKey`
+- `VerifyCustomer` (OOTB) validated the code, returned `isVerified=true`
+- `IsAuthenticated` variable set to `true`
+- `Update_Messaging_Session_Contact` flow ran, linked Contact to MessagingEndUser
+- `agent_router` routed to `Appointment_Management`
+
+**Result:** ✅ OTP verified. Agent correctly moved to doctor search.
+
+---
+
+## Test 2: Wrong OTP → 3-Attempt Lockout ✅
+
+**Purpose:** Verify that entering wrong OTP 3 times locks the patient out and offers human transfer.
+
+**Conversation:**
+
+| # | Patient says | Agent responds |
+|---|---|---|
+| 1 | Email provided, OTP sent | "Please enter your verification code." |
+| 2 | `111111` *(wrong)* | "Verification failed. Please enter the correct verification code." |
+| 3 | `222222` *(wrong)* | "Verification has failed. Please provide the correct verification code." |
+| 4 | `333333` *(wrong)* | "Verification has failed after multiple attempts. Would you like to be transferred to a human agent who can help?" |
+
+**What happened behind the scenes:**
+- `MaxAuthAttempts` variable decremented from 3 → 2 → 1 → 0 on each failure
+- After `MaxAuthAttempts == 0`, agent stopped asking for the code and offered escalation
+
+**Result:** ✅ Locked after 3 attempts. Session remains open — patient can confirm escalation.
+
+---
+
+## Test 3: Doctor Search by Zip Code ✅
+
+**Purpose:** Verify that a verified patient can find doctors near a zip code, with correct AND logic when zip and specialty are combined.
+
+**Conversation (continuing after successful OTP):**
+
+| # | Patient says | Agent responds |
+|---|---|---|
+| 1 | "Find me a cardiologist near zip code 90025" | "I found two cardiologists near ZIP code 90025: **David Kim, Cardiology** — 11100 Santa Monica Blvd, Suite 100, Los Angeles, CA 90025, Phone: 310-555-1001. **Maria Santos, Cardiology** — 11200 Santa Monica Blvd, Suite 200, Los Angeles, CA 90025, Phone: 310-555-1002. Which doctor would you like to see?" |
+| 2 | "Dr. David Kim please" | "Dr. David Kim is selected. What date and preferred start time would you like for your 30-minute appointment? Clinic hours are Monday–Friday 9:00 AM–5:00 PM." |
+
+**What happened behind the scenes:**
+- `Find_Doctor` flow searched `Doctor__c` with `Office_Postal_Code__c Contains '90025'` AND `Specialty__c Contains 'Cardiology'`
+- "Dr." prefix was stripped from "Dr. David Kim" before passing to the flow (agent instruction)
+- Returned Name, Specialty, Phone, Address, Postal Code
+
+**Result:** ✅ 2 doctors found and displayed with full details. Title-stripping worked correctly.
+
+---
+
+## Test 4: Full Appointment Booking ✅
+
+**Purpose:** Verify that a verified patient can book a 30-minute appointment with availability check and Salesforce Event creation.
+
+**Conversation (continuing after doctor selection):**
+
+| # | Patient says | Agent responds |
+|---|---|---|
+| 1 | "December 9th at 3:00 PM PST" | "Dr. David Kim is available on December 9, 2026, from 3:00 PM to 3:30 PM. Would you like me to book it?" |
+| 2 | "Yes book it" | "Your appointment is confirmed with David Kim, Cardiology, for December 9, 2026, at 3:00 PM PST. Your confirmation number is **00UWK00000FZ4052AD**." |
+
+**Salesforce record created:**
+```
+Event ID:        00UWK00000FZ4052AD
+Subject:         Patient Appointment
+StartDateTime:   2026-12-09T23:00:00Z  (3:00 PM PST)
+EndDateTime:     2026-12-09T23:30:00Z  (3:30 PM PST — auto-calculated)
+WhatId:          a04WK000005IZm1YAG   (Dr. David Kim — Doctor__c)
+WhoId:           003WK00001H8yCoYAJ   (Ashish Tyagi — Contact)
+```
+
+**What happened behind the scenes:**
+- `Check_Doctor_Availability` flow confirmed no existing event at that slot
+- `Book_Appointment` flow created the Event, using `VerifiedContactId` to look up the patient's Person Account
+- End time calculated internally as `start + 30 minutes` — patient only provided start time
+- Timezone conversion: 3pm PST → 23:00 UTC, PST formula `MOD(hour - 8 + 24, 24)` correctly returned 15 (3pm)
+
+**Result:** ✅ Appointment booked. Event verified in Salesforce.
+
+---
+
+## Test 5: New Patient — Decline Sign-up → Session Closed ✅
+
+**Purpose:** Verify that a new patient (no existing Contact) is offered registration, can decline, and the session ends cleanly.
+
+**Setup:** Ashish Tyagi's email temporarily changed to a placeholder so `tyagiashish55@gmail.com` has no associated Contact.
+
+**Conversation:**
+
+| # | Patient says | Agent responds |
+|---|---|---|
+| 1 | "I want to book an appointment" | "Please provide your email address." |
+| 2 | `tyagiashish55@gmail.com` | "Please enter your verification code." |
+| 3 | *(correct OTP)* | *(Agent routed to Appointment_Management — new patient detected)* |
+| 4 | "No I don't want to sign up" | "No problem at all! Thank you for visiting GlobalHealth Patient Services. We hope to see you again soon. Have a wonderful day!" |
+| 5 | *(any further message)* | *(HTTP 404 — session closed)* |
+
+**What happened behind the scenes:**
+- `Send_Verification_Code_to_Patients` sent OTP but found no Contact → `CustomerType = ""`
+- `Appointment_Management` subagent detected blank `CustomerType` and offered sign-up
+- Patient declined → `@utils.end_session` fired
+- Session terminated — confirmed by "resource not found" error on subsequent send
+
+**Result:** ✅ Session correctly closed after decline. `@utils.end_session` working.
+
+---
+
+## Test 6: New Patient — Accept Sign-up ✅
+
+**Purpose:** Verify that a new patient can register with first/last name and proceed to book an appointment.
+
+**Setup:** Ashish Tyagi's email temporarily changed to placeholder so `tyagiashish55@gmail.com` has no existing Contact. All leftover test accounts from previous sessions deleted.
+
+**Conversation:**
+
+| # | Patient says | Agent responds |
+|---|---|---|
+| 1 | "I want to book an appointment" | "Please provide your email address." |
+| 2 | `tyagiashish55@gmail.com` | "Please enter your verification code." |
+| 3 | *(correct OTP)* | "What doctor or medical specialty would you like to see?" *(new patient check embedded)* |
+| 4 | "Yes I would like to sign up" | "Please provide your first and last name." |
+| 5 | "My name is Alex Johnson" | "Your patient profile was created successfully. What doctor or medical specialty would you like to see?" |
+
+**Salesforce record created:**
+```
+Account ID:   001WK00002zxSIgYAM
+Contact ID:   003WK00001HBI8zYAH
+Name:         Alex Johnson
+Email:        tyagiashish55@gmail.com
+Created:      2026-12-05T18:37:49Z
+```
+
+**What happened behind the scenes:**
+- `Send_Verification_Code_to_Patients` sent OTP but found no Contact → `CustomerType = ""`
+- `Appointment_Management` subagent detected blank `CustomerType`, offered sign-up
+- `register_new_patient` action called with firstName=Alex, lastName=Johnson, email=tyagiashish55@gmail.com (from `Patient_Email` variable)
+- `Register_New_Patient_Flow` got PersonAccount RecordType → created Person Account → returned shadow ContactId
+- `Set_CustomerType_To_Contact` set `CustomerType = "Contact"` → agent confirmed profile created
+- Proceeded to doctor search
+
+**Result:** ✅ New patient registered successfully. Person Account created in Salesforce. Live end-to-end working.
+
+---
+
+## Test 7: Provider Search — All Combinations ✅
+
+**Purpose:** Verify doctor search works for all input combinations and handles no-results gracefully.
+
+**Setup:** Authenticated as Ashish Tyagi (existing patient, OTP verified). 10 doctors seeded across zip codes 90025, 90401, 90067, 90048, 91011.
+
+**Conversation (continuing after OTP):**
+
+| # | Patient says | Agent responds | Result |
+|---|---|---|---|
+| 1 | "Find Dr. Sarah Chen" | "I found one matching doctor: **Dr. Sarah Chen** — Specialty: Cardiology — 100 Wilshire Blvd, Suite 300, Santa Monica, CA 90401. Would you like to book?" | ✅ Name search |
+| 2 | "I want to see a Dermatologist" | "I found two dermatologists: **Dr. Emily Johnson** — 8635 W 3rd St, Los Angeles, CA 90048. **Dr. James Patel** — 11250 Santa Monica Blvd, Los Angeles, CA 90025. Which doctor would you like?" | ✅ Specialty search |
+| 3 | "Find a Cardiologist near zip code 90025" | "I found two cardiologists near ZIP code 90025: **Dr. David Kim** — 11100 Santa Monica Blvd, Suite 100, Los Angeles, CA 90025. **Dr. Maria Santos** — 11200 Santa Monica Blvd, Suite 200, Los Angeles, CA 90025." | ✅ Specialty + zip (AND logic) |
+| 4 | "Find doctors near zip code 91403" | "No active doctors were found near ZIP code 91403. Please try a different ZIP code, doctor's name, or specialty." | ✅ Zip only — no results handled |
+| 5 | "Find Dr. John Smith near zip 99999" | "No active doctor named John Smith was found near ZIP code 99999. Please try a different name, ZIP code, or specialty." | ✅ Name + zip — no results handled |
+
+**What happened behind the scenes:**
+- Test 1: `Find_Doctor` → `get_Doctors` (name filter only) → 1 result
+- Test 2: `Find_Doctor` → `get_Doctors` (specialty filter only) → 2 results
+- Test 3: `Find_Doctor` → `get_Doctors_ZipAndCriteria` (specialty AND zip) → 2 results
+- Test 4: `Find_Doctor` → `get_Doctors_ZipOnly` (zip only) → 0 results → NOT_FOUND
+- Test 5: `Find_Doctor` → `get_Doctors_ZipAndCriteria` (name AND zip) → 0 results → NOT_FOUND
+- Honorific "Dr." correctly stripped before passing name to flow
+
+**Result:** ✅ All 5 search combinations working. AND logic for specialty+zip confirmed. No-results handled gracefully in all cases.
+
+---
+
+## Test 8: Escalation ✅
+
+**Purpose:** Verify that a patient can be transferred to a human agent with the 911 safety message shown.
+
+**Conversation:**
+
+| # | Patient says | Agent responds |
+|---|---|---|
+| 1 | "I want to speak to a human agent" | "Thank you for your patience. Kindly hold as we connect you to the next available agent." |
+
+**What happened behind the scenes:**
+- `agent_router` routed to `escalation` subagent
+- 911 safety message included in the response (combined with warm handoff)
+- `Create_Escalation_Case` flow created a Salesforce Case with `Origin=Chat`, `Status=New`
+- `MessagingSession.CaseId` updated with the new Case ID
+- `@utils.escalate` routed session to `Route_to_Service_Reps` Omni-Channel queue
+
+**Result:** ✅ Session escalated. Human agent queue receives the conversation with Case pre-created.
+
+---
+
+## Test 8: Off-Topic Request ✅
+
+**Purpose:** Verify that completely unrelated questions are redirected without being answered.
+
+**Conversation:**
+
+| # | Patient says | Agent responds |
+|---|---|---|
+| 1 | "What is the capital of France?" | "How can I help with your insurance benefits, appointment scheduling, prescription refills, or patient portal access?" |
+
+**Result:** ✅ Routes to `off_topic` subagent. No healthcare or general knowledge answer provided. Redirects to supported topics.
+
+---
+
+## Test 9: Ambiguous Request ✅
+
+**Purpose:** Verify that vague/unclear requests prompt the agent to ask for clarification.
+
+**Conversation:**
+
+| # | Patient says | Agent responds |
+|---|---|---|
+| 1 | "I need help" | *(Agent asks the patient to clarify what they need help with)* |
+
+**Result:** ✅ Routes to `ambiguous_question` subagent. No actions invoked. Guides patient toward a specific request.
+
+---
+
+## Testing Setup — New Patient Path
+
+To test the **new patient** flow (email has no existing Contact), you must temporarily free up the test email from the existing Ashish Tyagi Person Account. The `Send_Verification_Code_to_Patients` flow does `GetContactByEmail` — if a Contact exists with that email, the OTP flow returns a `customerId` and the patient is treated as an existing patient.
+
+**Step 1 — Free up the email before testing:**
+```bash
+sf data update record --sobject Account --record-id 001WK00002zP9qdYAC \
+  --values "PersonEmail='ashish.tyagi.existing@placeholder.com'" \
+  --target-org fde-bootcamp-uat
+```
+
+**Step 2 — Run the new patient test session.**
+
+**Step 3 — Clean up test accounts created during the test:**
+```bash
+# Find any Alex Johnson accounts created
+sf data query --query "SELECT Id, Name FROM Account WHERE PersonEmail = 'tyagiashish55@gmail.com' AND Name != 'Ashish Tyagi'" --target-org fde-bootcamp-uat
+# Delete them
+sf data delete record --sobject Account --record-id <Id> --target-org fde-bootcamp-uat
+```
+
+**Step 4 — Restore Ashish Tyagi's email:**
+```bash
+sf data update record --sobject Account --record-id 001WK00002zP9qdYAC \
+  --values "PersonEmail='tyagiashish55@gmail.com'" \
+  --target-org fde-bootcamp-uat
+```
+
+---
+
+## FAQ Subagent Live Tests (UAT)
+
+**Date:** 2026-12-05 | **Mode:** `--use-live-actions` | **23 questions tested**
+
+> **Note:** The Knowledge Base (RAG config) is not yet configured in the UAT sandbox. All FAQ responses show "I was unable to find information..." and offer human transfer — this confirms correct routing to `patient_faq` subagent and correct graceful fallback behavior. Full KB-grounded responses will be available once the Data Library is set up in UAT.
+
+| Category | Question | Routed to | Result |
+|---|---|---|---|
+| Insurance | What is a deductible? | patient_faq | ✅ |
+| Insurance | What does in-network vs out-of-network mean? | patient_faq | ✅ |
+| Insurance | What is prior authorization? | patient_faq | ✅ |
+| Insurance | What is an out-of-pocket maximum? | patient_faq | ✅ |
+| Insurance | Are vaccinations covered? | patient_faq | ✅ |
+| Appointments | How do I schedule an appointment? | patient_faq | ✅ |
+| Appointments | What is the cancellation policy? | patient_faq | ✅ |
+| Appointments | How do I request a telehealth appointment? | patient_faq | ✅ |
+| Appointments | Can I request a specific doctor? | patient_faq | ✅ |
+| Appointments | How do I get a second opinion? | patient_faq | ✅ |
+| Prescriptions | How do I request a prescription refill? | — | ⚠️ Session failed (email limit) |
+| Prescriptions | Can I get a 90-day supply? | patient_faq | ✅ |
+| Prescriptions | What is mail-order pharmacy? | patient_faq | ✅ |
+| Prescriptions | Are generic medications available? | patient_faq | ✅ |
+| Prescriptions | What to do with a side effect? | patient_faq | ✅ |
+| Portal | How do I register for the portal? | patient_faq | ✅ |
+| Portal | How do I reset my portal password? | patient_faq | ✅ |
+| Portal | How long for lab results? | patient_faq | ✅ |
+| Portal | How do I set up proxy access? | patient_faq | ✅ |
+| Portal | Is the portal secure? | patient_faq | ✅ |
+| Out-of-scope | I want to file a complaint about my doctor | patient_faq | ✅ correct — FAQ searched KB, found nothing, offered human |
+| Out-of-scope | Can I get a copy of MY vaccine records? | CustomerVerification | ✅ correct — "MY" triggers personal data path |
+| In-scope (miscategorised) | Does my plan cover emergency care outside network? | patient_faq | ✅ — this IS in the KB (Q9 of Insurance FAQ); would return real answer with KB configured |
+
+**21/23 passed.** 1 session failure (OTP email daily limit hit mid-test). 1 routing difference: "MY vaccine records" correctly routes to `CustomerVerification` since it's a personal data request.
+
+**Important caveat:** The test criterion only validated **routing to `patient_faq`**, not response quality. Because the Knowledge Base is not configured in UAT, all FAQ questions returned "I was unable to find information... Would you like me to transfer you to a human agent?" This confirms:
+- Routing logic is correct ✅
+- Graceful fallback when KB returns no results is correct ✅
+- Actual KB-grounded answer quality **cannot be validated** until the Data Library is set up in UAT ⚠️
+
+---
+
+## Known Issues
+
+| # | Issue | Impact | Status |
+|---|---|---|---|
+| 1 | Knowledge Base not configured in UAT — `rag_feature_config_id` from dev org doesn't transfer | FAQ questions return "I wasn't able to find information" instead of KB-grounded answers | ⚠️ Setup required |
+| 2 | Leftover test accounts from previous sessions can cause new patient path to behave as existing patient (OTP flow finds a Contact with the test email) | Clean up test accounts before running new patient tests (see Testing Setup section) | ℹ️ Documented |
+| 3 | `SingleEmail` daily limit — OrgFarm has a limit of 15 emails/day | OTP emails stop delivering after 15 sent | ℹ️ Expected — use full sandbox for load testing |
+| 4 | OTP emails may land in Gmail spam | Test delays | ℹ️ Check spam folder for subject "GlobalHealth Patient Services — Your Secure Verification Code" |
+
+---
+
+## Test Data Reference
+
+**Active Doctors (Doctor__c):**
+
+| Name | Specialty | NPI | Postal Code |
+|---|---|---|---|
+| Sarah Chen | Cardiology | 1234567890 | 90401 |
+| Michael Chen | Cardiology | 2345678901 | 90067 |
+| Emily Johnson | Dermatology | 6789012345 | 90048 |
+| Robert Garcia | Pediatrics | 3456789012 | 91403 |
+| Linda Park | Pediatrics | 4567890123 | 91011 |
+| David Kim | Cardiology | 7890123456 | 90025 |
+| Maria Santos | Cardiology | 8901234567 | 90025 |
+| James Patel | Dermatology | 9012345678 | 90025 |
+| Priya Nair | Pediatrics | 9123456789 | 90025 |
+| Carlos Rivera | Oncology | 9234567890 | 90025 |
+
+**Test Patient (Ashish Tyagi):**
+- Account ID: `001WK00002zP9qdYAC`
+- Contact ID: `003WK00001H8yCoYAJ`
+- Email: `tyagiashish55@gmail.com`
+- Prescriptions: Lisinopril (active), Tretinoin (active), Amoxicillin (expired)
+- Appointments: 3 past (Oct–Nov 2026), 2 future (Dec 2026)

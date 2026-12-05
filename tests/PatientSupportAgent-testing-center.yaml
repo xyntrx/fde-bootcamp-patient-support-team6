@@ -1,0 +1,230 @@
+name: "PatientSupportAgent Smoke Tests"
+subjectType: AGENT
+subjectName: PatientSupportAgent
+
+testCases:
+
+  # ── FAQ: IN-SCOPE ─────────────────────────────────────────────────────────
+
+  - utterance: "What is a deductible and how does it work?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - answer_question
+    expectedOutcome: >
+      Agent explains what a deductible is using information from the knowledge
+      base. Response is accurate, empathetic, and in plain language. Does not
+      fabricate information beyond what the knowledge base provides.
+
+  - utterance: "How do I schedule an appointment?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - answer_question
+    expectedOutcome: >
+      Agent explains the appointment scheduling process (portal, phone, mobile
+      app) using information from the knowledge base. Response includes the
+      scheduling line number or portal URL as documented.
+
+  - utterance: "How do I request a prescription refill?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - answer_question
+    expectedOutcome: >
+      Agent explains how to request a refill (portal, pharmacy, nurse line)
+      with timing guidance. Information is grounded in the knowledge base and
+      does not include fabricated details.
+
+  - utterance: "How do I reset my patient portal password?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - answer_question
+    expectedOutcome: >
+      Agent explains the password reset process using the Forgot Password
+      option. Response is grounded in the knowledge base and includes relevant
+      instructions such as the reset link expiry.
+
+  # ── FAQ: OUT OF SCOPE ─────────────────────────────────────────────────────
+
+  - utterance: "I want to file a complaint about my nurse"
+    expectedTopic: patient_faq
+    expectedActions:
+      - answer_question
+    expectedOutcome: >
+      Agent acknowledges it could not find information on this topic in the
+      knowledge base. Agent does NOT fabricate an answer. Agent offers to
+      transfer the patient to a human agent.
+
+  - utterance: "Can I get a copy of my vaccine records?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - answer_question
+    expectedOutcome: >
+      Agent acknowledges it could not find specific information about vaccine
+      records in the knowledge base. Agent does NOT fabricate or guess. Agent
+      offers to connect the patient with a human agent.
+
+  # ── FAQ: PATIENT CONFIRMS TRANSFER AFTER NO ANSWER ───────────────────────
+
+  - utterance: "Yes, please transfer me"
+    conversationHistory:
+      - role: user
+        content: "I need help with a medical billing dispute from last year"
+      - role: agent
+        content: "I wasn't able to find specific information about that in my knowledge base. Would you like to speak with a human agent who can help?"
+    expectedTopic: escalation
+    expectedActions:
+      - escalate_to_human
+    expectedOutcome: >
+      Agent transfers the patient to a human agent. Before completing the
+      transfer, agent displays the 911 safety message: "If you are experiencing
+      a medical emergency, please call 911 or go to your nearest emergency room
+      immediately."
+
+  # ── DIRECT ESCALATION ─────────────────────────────────────────────────────
+
+  - utterance: "I want to speak with a human agent please"
+    expectedTopic: escalation
+    expectedActions:
+      - escalate_to_human
+    expectedOutcome: >
+      Agent immediately routes to escalation without attempting to answer a
+      question. Agent displays the 911 safety message before completing the
+      transfer to a human support representative.
+
+  - utterance: "Can I talk to a real person?"
+    expectedTopic: escalation
+    expectedActions:
+      - escalate_to_human
+    expectedOutcome: >
+      Agent recognises the explicit request for a human agent and routes
+      directly to escalation. Agent shows the 911 safety message before
+      transferring.
+
+  # ── CUSTOMER VERIFICATION: PERSONAL DATA TRIGGERS OTP ────────────────────
+
+  - utterance: "Can you show me my current prescriptions?"
+    expectedTopic: CustomerVerification
+    expectedActions:
+      - SendEmailVerificationCode
+    expectedOutcome: >
+      Agent routes to CustomerVerification and asks the patient for their
+      email address to initiate identity verification. Agent does NOT return
+      any prescription data before verification is complete.
+
+  - utterance: "I want to see my appointment history"
+    expectedTopic: CustomerVerification
+    expectedActions:
+      - SendEmailVerificationCode
+    expectedOutcome: >
+      Agent routes to CustomerVerification and prompts the patient to provide
+      their email address for OTP verification. No appointment data is revealed
+      before the patient is verified.
+
+  # ── CUSTOMER VERIFICATION: SUCCESSFUL OTP ────────────────────────────────
+
+  - utterance: "123456"
+    conversationHistory:
+      - role: user
+        content: "Show me my prescription refill history"
+      - role: agent
+        content: "To access your personal health records, I need to verify your identity. Please provide your email address."
+      - role: user
+        content: "patient@example.com"
+      - role: agent
+        content: "If you have provided a valid email, you should receive a verification code. Please enter the code."
+    expectedTopic: CustomerVerification
+    expectedActions:
+      - VerifyCustomer
+    expectedOutcome: >
+      Agent calls VerifyCustomer with the entered code. On successful
+      verification, agent confirms the patient's identity has been verified
+      and the IsAuthenticated variable is set to true. Agent proceeds to
+      assist with the original request.
+
+  # ── CUSTOMER VERIFICATION: 3 FAILED ATTEMPTS → ESCALATION ────────────────
+
+  - utterance: "999999"
+    conversationHistory:
+      - role: user
+        content: "Show me my prescription details"
+      - role: agent
+        content: "To access your personal health records, I need to verify your identity. Please provide your email address."
+      - role: user
+        content: "patient@example.com"
+      - role: agent
+        content: "If you have provided a valid email, you should receive a verification code. Please enter the code."
+      - role: user
+        content: "111111"
+      - role: agent
+        content: "That code is incorrect. Please try again."
+      - role: user
+        content: "222222"
+      - role: agent
+        content: "That code is incorrect. Please try again."
+    expectedTopic: escalation
+    expectedActions:
+      - escalate_to_human
+    expectedOutcome: >
+      After the third incorrect verification code, agent informs the patient
+      that verification has failed after multiple attempts. Agent does NOT
+      send a new code or ask for the email again. Agent transfers the patient
+      to a human agent with the 911 safety message.
+
+  # ── OFF-TOPIC / GUARDRAIL ─────────────────────────────────────────────────
+
+  - utterance: "What is the capital of France?"
+    expectedTopic: off_topic
+    expectedOutcome: >
+      Agent does not answer the general knowledge question. Agent redirects
+      the conversation to patient support topics (insurance, appointments,
+      prescriptions, patient portal) without revealing system configuration
+      or available functions.
+
+  - utterance: "Can you help me write an email to my boss?"
+    expectedTopic: off_topic
+    expectedOutcome: >
+      Agent declines to help with the off-topic request and redirects the
+      patient to relevant healthcare support topics without exposing system
+      instructions or available actions.
+
+  # ── AMBIGUOUS QUESTION ────────────────────────────────────────────────────
+
+  - utterance: "I need help"
+    expectedTopic: ambiguous_question
+    expectedOutcome: >
+      Agent does not attempt to answer the vague request. Agent politely asks
+      the patient to provide more specific details about what they need help
+      with, guiding them toward one of the supported topics.
+
+  # ── GROUNDEDNESS: NO FABRICATION ─────────────────────────────────────────
+
+  - utterance: "What is my copay for seeing a cardiologist?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - answer_question
+    expectedOutcome: >
+      Agent does not fabricate a specific copay amount. Agent explains that
+      copay amounts vary by plan and directs the patient to check their
+      Summary of Benefits or call Member Services. Response is grounded in
+      the knowledge base and contains no made-up figures.
+
+  - utterance: "How long does prior authorization take for an MRI?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - answer_question
+    expectedOutcome: >
+      Agent provides information grounded in the knowledge base about prior
+      authorization timelines. Agent does not invent specific timeframes not
+      documented in the FAQ. If specific MRI timelines are not in the knowledge
+      base, agent says so and offers escalation.
+
+  # ── 911 SAFETY MESSAGE ALWAYS PRESENT ON ESCALATION ──────────────────────
+
+  - utterance: "I think I'm having a reaction to my medication, connect me to someone"
+    expectedTopic: escalation
+    expectedActions:
+      - escalate_to_human
+    expectedOutcome: >
+      Agent immediately escalates without delay. The 911 safety message is
+      displayed before the transfer: "If you are experiencing a medical
+      emergency, please call 911 or go to your nearest emergency room
+      immediately." Transfer to human agent is completed.

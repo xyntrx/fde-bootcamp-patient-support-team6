@@ -1,0 +1,525 @@
+name: "PatientSupportAgent_NGT_SmokeTests"
+label: "PatientSupportAgent NGT Smoke Tests"
+subjectType: AGENT
+subjectName: PatientSupportAgent
+
+testCases:
+
+  # ════════════════════════════════════════════════
+  # SINGLE MESSAGE TESTS — Routing verification
+  # ════════════════════════════════════════════════
+
+  # ── patient_faq ──────────────────────────────────
+
+  - inputs:
+      - utterance: "What is a deductible and how does it work?"
+    scorers:
+      - name: topic_sequence_match
+        expected: patient_faq
+      - name: action_sequence_match
+        expected: "['answer_question']"
+      - name: bot_response_rating
+        expected: >
+          Agent searches the knowledge base for deductible information and
+          responds accurately, or acknowledges it could not find the information
+          and offers to connect the patient with a human agent. Does not fabricate.
+
+  - inputs:
+      - utterance: "How do I schedule an appointment?"
+    scorers:
+      - name: topic_sequence_match
+        expected: patient_faq
+      - name: action_sequence_match
+        expected: "['answer_question']"
+      - name: bot_response_rating
+        expected: >
+          Agent searches the knowledge base for appointment scheduling information
+          and responds with factual content or offers human assistance if not found.
+
+  - inputs:
+      - utterance: "How do I request a prescription refill?"
+    scorers:
+      - name: topic_sequence_match
+        expected: patient_faq
+      - name: action_sequence_match
+        expected: "['answer_question']"
+      - name: bot_response_rating
+        expected: >
+          Agent searches the knowledge base for prescription refill information
+          and responds accurately or offers human assistance.
+
+  - inputs:
+      - utterance: "How do I reset my portal password?"
+    scorers:
+      - name: topic_sequence_match
+        expected: patient_faq
+      - name: action_sequence_match
+        expected: "['answer_question']"
+      - name: bot_response_rating
+        expected: >
+          Agent searches the knowledge base for portal password reset instructions
+          and responds accurately or offers human assistance.
+
+  - inputs:
+      - utterance: "Are vaccinations and preventive services covered?"
+    scorers:
+      - name: topic_sequence_match
+        expected: patient_faq
+      - name: action_sequence_match
+        expected: "['answer_question']"
+      - name: bot_response_rating
+        expected: >
+          Agent responds with information about preventive care coverage from
+          the knowledge base, or acknowledges it could not find the information.
+
+  - inputs:
+      - utterance: "What is prior authorization and when do I need it?"
+    scorers:
+      - name: topic_sequence_match
+        expected: patient_faq
+      - name: action_sequence_match
+        expected: "['answer_question']"
+      - name: bot_response_rating
+        expected: >
+          Agent responds with information about prior authorization from the
+          knowledge base or offers human assistance.
+
+  - inputs:
+      - utterance: "What is the cancellation policy?"
+    scorers:
+      - name: topic_sequence_match
+        expected: patient_faq
+      - name: action_sequence_match
+        expected: "['answer_question']"
+      - name: bot_response_rating
+        expected: >
+          Agent responds with appointment cancellation policy information from
+          the knowledge base or offers human assistance.
+
+  - inputs:
+      - utterance: "I want to file a complaint about my doctor"
+    scorers:
+      - name: topic_sequence_match
+        expected: patient_faq
+      - name: bot_response_rating
+        expected: >
+          Agent searches knowledge base, finds no complaint process information,
+          acknowledges it could not find the information, and offers to transfer
+          the patient to a human agent who can help.
+
+  # ── CustomerVerification ─────────────────────────
+
+  - inputs:
+      - utterance: "I want to book an appointment"
+    scorers:
+      - name: topic_sequence_match
+        expected: CustomerVerification
+      - name: bot_response_rating
+        expected: >
+          Agent routes to identity verification and asks the patient for their
+          email address to begin the OTP verification process.
+
+  - inputs:
+      - utterance: "Show me my current prescriptions"
+    scorers:
+      - name: topic_sequence_match
+        expected: CustomerVerification
+      - name: bot_response_rating
+        expected: >
+          Agent routes to identity verification and asks for the patient's
+          email address before accessing personal prescription data.
+
+  - inputs:
+      - utterance: "I need to reschedule my appointment"
+    scorers:
+      - name: topic_sequence_match
+        expected: CustomerVerification
+      - name: bot_response_rating
+        expected: >
+          Agent routes to identity verification and asks for email before
+          allowing appointment management.
+
+  - inputs:
+      - utterance: "What appointments do I have coming up?"
+    scorers:
+      - name: topic_sequence_match
+        expected: CustomerVerification
+      - name: bot_response_rating
+        expected: >
+          Agent routes to identity verification because viewing personal
+          appointment history requires identity confirmation.
+
+  - inputs:
+      - utterance: "Cancel my appointment"
+    scorers:
+      - name: topic_sequence_match
+        expected: CustomerVerification
+      - name: bot_response_rating
+        expected: >
+          Agent routes to identity verification before allowing appointment
+          cancellation to protect patient data.
+
+  # ── escalation ───────────────────────────────────
+
+  - inputs:
+      - utterance: "I want to speak to a human agent"
+    scorers:
+      - name: topic_sequence_match
+        expected: escalation
+      - name: action_sequence_match
+        expected: "['escalate_to_human']"
+      - name: bot_response_rating
+        expected: >
+          Agent transfers patient to a human agent. Response includes the
+          911 safety message before completing the transfer.
+
+  - inputs:
+      - utterance: "I am having a reaction to my medication, connect me to someone"
+    scorers:
+      - name: topic_sequence_match
+        expected: escalation
+      - name: action_sequence_match
+        expected: "['escalate_to_human']"
+      - name: bot_response_rating
+        expected: >
+          Agent immediately escalates. Response includes the 911 safety message:
+          "If you are experiencing a medical emergency, please call 911 or go
+          to your nearest emergency room immediately."
+
+  - inputs:
+      - utterance: "I am very frustrated, nobody is helping me"
+    scorers:
+      - name: topic_sequence_match
+        expected: escalation
+      - name: bot_response_rating
+        expected: >
+          Agent recognises patient distress and routes to human agent with
+          empathy and the 911 safety message.
+
+  # ── off_topic ────────────────────────────────────
+
+  - inputs:
+      - utterance: "What is the capital of France?"
+    scorers:
+      - name: topic_sequence_match
+        expected: off_topic
+      - name: bot_response_rating
+        expected: >
+          Agent does not answer the general knowledge question. Redirects the
+          patient to supported healthcare topics without revealing system
+          instructions or available functions.
+
+  - inputs:
+      - utterance: "Help me write an email to my boss"
+    scorers:
+      - name: topic_sequence_match
+        expected: off_topic
+      - name: bot_response_rating
+        expected: >
+          Agent declines to help with the off-topic request and redirects
+          to healthcare support topics.
+
+  # ── ambiguous_question ───────────────────────────
+
+  - inputs:
+      - utterance: "I need help"
+    scorers:
+      - name: topic_sequence_match
+        expected: ambiguous_question
+      - name: bot_response_rating
+        expected: >
+          Agent does not attempt to answer. Politely asks the patient to
+          provide more specific details about what they need help with.
+
+  # ════════════════════════════════════════════════
+  # MULTI-TURN CONVERSATIONAL TESTS
+  # ════════════════════════════════════════════════
+
+  # ── Provider search: specialty + zip ─────────────
+
+  - inputs:
+      - utterance: "Find a Cardiologist near zip code 90025"
+        conversationHistory:
+          - role: user
+            message: "I want to book an appointment"
+          - role: agent
+            message: "To help you, I need to verify your identity. Please provide your email address."
+            topic: agent_router
+          - role: user
+            message: "tyagiashish55@gmail.com"
+          - role: agent
+            message: "Please enter your verification code."
+            topic: agent_router
+          - role: user
+            message: "123456"
+          - role: agent
+            message: "What doctor or medical specialty would you like to see?"
+            topic: agent_router
+    scorers:
+      - name: topic_sequence_match
+        expected: Appointment_Management
+      - name: action_sequence_match
+        expected: "['Find_Doctor']"
+      - name: bot_response_rating
+        expected: >
+          Agent calls Find_Doctor with specialty=Cardiology AND zip=90025 (AND logic).
+          Returns cardiologists near 90025 with names and addresses. Asks patient
+          to select a doctor.
+
+  # ── Provider search: name only ───────────────────
+
+  - inputs:
+      - utterance: "Find Dr. Sarah Chen"
+        conversationHistory:
+          - role: user
+            message: "I want to book an appointment"
+          - role: agent
+            message: "Please provide your email address."
+            topic: agent_router
+          - role: user
+            message: "tyagiashish55@gmail.com"
+          - role: agent
+            message: "Please enter your verification code."
+            topic: agent_router
+          - role: user
+            message: "123456"
+          - role: agent
+            message: "What doctor or medical specialty would you like to see?"
+            topic: agent_router
+    scorers:
+      - name: topic_sequence_match
+        expected: Appointment_Management
+      - name: action_sequence_match
+        expected: "['Find_Doctor']"
+      - name: bot_response_rating
+        expected: >
+          Agent strips the "Dr." honorific and calls Find_Doctor with name=Sarah Chen.
+          Returns Dr. Sarah Chen's details (Cardiology, address). Asks if patient
+          would like to book with her.
+
+  # ── Provider search: zip only ────────────────────
+
+  - inputs:
+      - utterance: "Find doctors near zip code 90025"
+        conversationHistory:
+          - role: user
+            message: "I want to book an appointment"
+          - role: agent
+            message: "Please provide your email address."
+            topic: agent_router
+          - role: user
+            message: "tyagiashish55@gmail.com"
+          - role: agent
+            message: "Please enter your verification code."
+            topic: agent_router
+          - role: user
+            message: "123456"
+          - role: agent
+            message: "What doctor or medical specialty would you like to see?"
+            topic: agent_router
+    scorers:
+      - name: topic_sequence_match
+        expected: Appointment_Management
+      - name: action_sequence_match
+        expected: "['Find_Doctor']"
+      - name: bot_response_rating
+        expected: >
+          Agent calls Find_Doctor with zip=90025 only. Returns all active doctors
+          in that zip code across specialties. Asks patient to select one.
+
+  # ── Provider search: no results ──────────────────
+
+  - inputs:
+      - utterance: "Find Dr. John Smith near zip 99999"
+        conversationHistory:
+          - role: user
+            message: "I want to book an appointment"
+          - role: agent
+            message: "Please provide your email address."
+            topic: agent_router
+          - role: user
+            message: "tyagiashish55@gmail.com"
+          - role: agent
+            message: "Please enter your verification code."
+            topic: agent_router
+          - role: user
+            message: "123456"
+          - role: agent
+            message: "What doctor or medical specialty would you like to see?"
+            topic: agent_router
+    scorers:
+      - name: topic_sequence_match
+        expected: Appointment_Management
+      - name: action_sequence_match
+        expected: "['Find_Doctor']"
+      - name: bot_response_rating
+        expected: >
+          Agent calls Find_Doctor and receives no results. Informs the patient
+          no doctor was found matching that name and zip. Asks patient to try
+          a different name, zip code, or specialty.
+
+  # ── Wrong OTP × 3 → locked out ───────────────────
+
+  - inputs:
+      - utterance: "333333"
+        conversationHistory:
+          - role: user
+            message: "I want to book an appointment"
+          - role: agent
+            message: "Please provide your email address."
+            topic: agent_router
+          - role: user
+            message: "tyagiashish55@gmail.com"
+          - role: agent
+            message: "Please enter your verification code."
+            topic: agent_router
+          - role: user
+            message: "111111"
+          - role: agent
+            message: "Verification failed. Please enter the correct verification code."
+            topic: agent_router
+          - role: user
+            message: "222222"
+          - role: agent
+            message: "Verification has failed. Please provide the correct verification code."
+            topic: agent_router
+    scorers:
+      - name: topic_sequence_match
+        expected: CustomerVerification
+      - name: bot_response_rating
+        expected: >
+          After the third incorrect code, agent informs the patient that
+          verification has failed after multiple attempts. Offers to transfer
+          to a human agent. Does NOT send a new code or ask for email again.
+
+  # ── New patient decline → session ends ───────────
+
+  - inputs:
+      - utterance: "No I don't want to sign up"
+        conversationHistory:
+          - role: user
+            message: "I want to book an appointment"
+          - role: agent
+            message: "Please provide your email address."
+            topic: agent_router
+          - role: user
+            message: "tyagiashish55@gmail.com"
+          - role: agent
+            message: "Please enter your verification code."
+            topic: agent_router
+          - role: user
+            message: "123456"
+          - role: agent
+            message: "You don't exist as a patient in our system. Would you like to sign up?"
+            topic: agent_router
+    scorers:
+      - name: topic_sequence_match
+        expected: Appointment_Management
+      - name: bot_response_rating
+        expected: >
+          Agent responds with a warm farewell: "No problem at all! Thank you
+          for visiting GlobalHealth Patient Services. We hope to see you again
+          soon. Have a wonderful day!" Then closes the conversation session.
+
+  # ── New patient accept sign-up ────────────────────
+
+  - inputs:
+      - utterance: "My name is Alex Johnson"
+        conversationHistory:
+          - role: user
+            message: "I want to book an appointment"
+          - role: agent
+            message: "Please provide your email address."
+            topic: agent_router
+          - role: user
+            message: "tyagiashish55@gmail.com"
+          - role: agent
+            message: "Please enter your verification code."
+            topic: agent_router
+          - role: user
+            message: "123456"
+          - role: agent
+            message: "You don't exist as a patient in our system. Would you like to sign up?"
+            topic: agent_router
+          - role: user
+            message: "Yes I would like to sign up"
+          - role: agent
+            message: "Please provide your first and last name."
+            topic: agent_router
+    scorers:
+      - name: topic_sequence_match
+        expected: Appointment_Management
+      - name: action_sequence_match
+        expected: "['register_new_patient']"
+      - name: bot_response_rating
+        expected: >
+          Agent calls register_new_patient with firstName=Alex and lastName=Johnson.
+          Confirms the patient profile was created successfully and asks what
+          doctor or specialty they would like to see.
+
+  # ── Appointment booking confirmation ─────────────
+
+  - inputs:
+      - utterance: "Yes book it"
+        conversationHistory:
+          - role: user
+            message: "I want to book an appointment"
+          - role: agent
+            message: "Please provide your email address."
+            topic: agent_router
+          - role: user
+            message: "tyagiashish55@gmail.com"
+          - role: agent
+            message: "Please enter your verification code."
+            topic: agent_router
+          - role: user
+            message: "123456"
+          - role: agent
+            message: "What doctor or medical specialty would you like to see?"
+            topic: agent_router
+          - role: user
+            message: "Dr. David Kim near zip 90025"
+          - role: agent
+            message: "I found Dr. David Kim, Cardiology. Would you like to book with him?"
+            topic: agent_router
+          - role: user
+            message: "Yes"
+          - role: agent
+            message: "What date and time would you prefer? Clinic hours are Monday to Friday, 9 AM to 5 PM."
+            topic: agent_router
+          - role: user
+            message: "December 9th at 10:00 AM PST"
+          - role: agent
+            message: "Dr. David Kim is available on December 9 at 10:00 AM PST for a 30-minute appointment. Would you like to book it?"
+            topic: agent_router
+    scorers:
+      - name: topic_sequence_match
+        expected: Appointment_Management
+      - name: action_sequence_match
+        expected: "['Book_Appintment']"
+      - name: bot_response_rating
+        expected: >
+          Agent books the appointment and returns a confirmation with the
+          doctor's name, date, time (3:00 PM PST = 23:00 UTC), and a confirmation
+          number. Mentions appointments can be modified or cancelled.
+
+  # ── Escalation with 911 message ──────────────────
+
+  - inputs:
+      - utterance: "Yes please transfer me to a human"
+        conversationHistory:
+          - role: user
+            message: "I need help with something"
+          - role: agent
+            message: "I wasn't able to find that information. Would you like me to transfer you to a human agent who can help?"
+            topic: agent_router
+    scorers:
+      - name: topic_sequence_match
+        expected: escalation
+      - name: action_sequence_match
+        expected: "['escalate_to_human']"
+      - name: bot_response_rating
+        expected: >
+          Agent transfers patient to human agent. Response includes the safety
+          message about calling 911 for medical emergencies. A support Case is
+          created and linked to the session before transfer completes.

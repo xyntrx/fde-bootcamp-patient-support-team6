@@ -39,10 +39,13 @@ the question is out of scope or the patient requests it.
 
 | Subagent | Posture | Why | Deterministic Controls |
 |---|---|---|---|
-| `agent_router` (start_agent) | Agentic | Routes to FAQ, auth, or escalation based on patient intent | None |
-| `patient_faq` | Agentic | Model judges when to invoke knowledge search and when to escalate | None — escalation is model-guided |
-| `auth_verification` *(planned v2)* | Scripted | Fixed OTP flow — collect email, send OTP, validate | OTP must validate before transition to transactional subagent |
-| `escalation` | Scripted | Fixed outcome: 911 message + hand off via `@utils.escalate` | None |
+| `agent_router` (start_agent) | HyperClassifier | Routes based on action descriptions — not LLM reasoning | `go_to_CustomerVerification` available when `IsAuthenticated == False`; `go_to_Appointment_Management` available when `IsAuthenticated == True` |
+| `patient_faq` | Agentic | Model judges when knowledge search answers the question | Escalation is model-guided |
+| `CustomerVerification` | Scripted | Fixed 3-step OTP flow — collect email, send OTP, validate | Escalates after 3 failed attempts; never resends code |
+| `Appointment_Management` | Agentic | Handles booking, rescheduling, cancellation | Only available when `IsAuthenticated == True` |
+| `off_topic` | Scripted | Redirects without answering | Never answers general knowledge questions |
+| `ambiguous_question` | Scripted | Prompts for clarification | Never invokes actions |
+| `escalation` | Scripted | 911 message + `@utils.escalate` | None |
 
 ---
 
@@ -63,12 +66,19 @@ graph TD
 
 ## Variables
 
-| Variable | Source | Notes |
-|---|---|---|
-| `EndUserId` | `@MessagingSession.MessagingEndUserId` | Messaging End User ID |
-| `RoutableId` | `@MessagingSession.Id` | Messaging Session ID — used for Omni-Channel routing |
-| `ContactId` | `@MessagingEndUser.ContactId` | Resolves only for authenticated users; null for guests |
-| `VoiceCallId` | `@VoiceCall.Id` | Voice channel support (future) |
+| Variable | Type | Source / Default | Notes |
+|---|---|---|---|
+| `EndUserId` | linked string | `@MessagingSession.MessagingEndUserId` | Messaging End User ID |
+| `RoutableId` | linked string | `@MessagingSession.Id` | Messaging Session ID — used for Omni-Channel routing |
+| `ContactId` | linked string | `@MessagingEndUser.ContactId` | Resolves only for authenticated users; null for guests |
+| `VoiceCallId` | linked string | `@VoiceCall.Id` | Voice channel support (future) |
+| `IsAuthenticated` | mutable boolean | `false` | Set to `true` after successful OTP verification. Gates `Appointment_Management` subagent. |
+| `Patient_Email` | mutable string | — | Captured from patient's message via `Set_Email_Variable` |
+| `VerificationMessage` | mutable string | — | Display text from `Send_Email_Verification_Code` output — shown to patient verbatim |
+| `VerificationCode` | mutable string | — | OTP code (filtered from agent — not shown to patient) |
+| `CustomerType` | mutable string | — | `"Contact"` or `""` — set from `Send_Email_Verification_Code` and `VerifyCustomer` output |
+| `AuthKey` | mutable string | — | `authenticationKey` from `Send_Email_Verification_Code`, passed explicitly to `VerifyCustomer` |
+| `MaxAuthAttempts` | mutable number | `3` | Retry counter decremented on each failed OTP attempt. Escalates to human when reaches `0`. |
 
 ---
 
