@@ -73,13 +73,17 @@ Agentforce-based Patient Support Agent for a global healthcare provider. Handles
 ### ADR-006: OTP Authentication for Transactional Actions
 **Decision:** Transactional actions (create/edit/delete appointment, fetch prescription details) require OTP verification. The patient provides their email during the chat session; an OTP is sent to that email and must be verified before any transactional action is performed.
 **Rationale:** No Experience Cloud community user licenses are available in the org, so patients cannot be authenticated portal users. The agent is accessible to all users (guests). FAQ subagent is available without authentication. Transactional actions require identity verification via OTP to protect patient data.
-**Implications:**
-- A new `auth_verification` subagent is needed to handle the OTP flow
-- Patient identity is established mid-conversation via email + OTP, not at session start
-- After OTP verification, the patient's Person Account is looked up via `PersonEmail`
-- `ContactId` session variable will not resolve for guest users — identity is established post-OTP only
-**Date:** 2026-11-25
-**Status:** Decided — pending implementation ⏳
+**Implementation:**
+- `CustomerVerification` subagent handles the full OTP flow in 5 steps
+- Two OOTB flow-based actions: `Send_Email_Verification_Code` (flow: `Send_Verification_Code_to_Patients`) → `VerifyCustomer` (flow: `SvcCopilotTmpl__VerifyCode`)
+- Custom flow overrides `SvcCopilotTmpl__SendVerificationCode` and sends OTP via `emailSimple` using OWA `ashish.tyagi@salesforce.com` (`0D2g70000007aErCAI`) — required because agent service user has no mailbox
+- Retry tracking uses `MaxAuthAttempts: mutable number = 3` — decremented by `Decrement_Max_Auth_Attempts_Counter` on each failure (deterministic, not LLM-counted)
+- When `MaxAuthAttempts == 0` → patient offered human transfer; `go_to_escalation` fires on confirmation
+- `AuthKey` variable stores `authenticationKey` output from `Send_Email_Verification_Code` and is passed explicitly to `VerifyCustomer`
+- On success: `IsAuthenticated = true`, then `go_to_agent_router` routes patient back to `agent_router` which directs to the correct subagent (e.g. `Appointment_Management`)
+- Variables: `Patient_Email`, `VerificationMessage`, `VerificationCode`, `CustomerType`, `AuthKey`, `MaxAuthAttempts`, `IsAuthenticated`
+**Known Limitation:** OrgFarm org has a `SingleEmail` daily limit of 15. Testing should be done in a sandbox with higher limits.
+**Date:** 2026-11-25 — Finalized & Deployed 2026-12-03 ✅
 
 ---
 
@@ -95,8 +99,58 @@ Agentforce-based Patient Support Agent for a global healthcare provider. Handles
 
 ---
 
+### ADR-008: Agent Router — HyperClassifier Description-Based Routing
+**Decision:** `agent_router` uses `model://sfdc_ai__DefaultEinsteinHyperClassifier`. This model routes based on **action descriptions**, not reasoning instructions. All action descriptions must describe patient intent (what the patient wants), not system behaviour (what the action does).
+**Key lesson:** Using system-centric descriptions (e.g. "Verify patient identity via OTP") caused the HyperClassifier to route appointment booking requests to escalation. Descriptions must mirror patient language (e.g. "Book an appointment, schedule a check-up...").
+**Routing rules (enforced via descriptions):**
+- General policy/how-to questions → `go_to_patient_faq`
+- Booking, rescheduling, cancelling appointments; personal health data → `go_to_CustomerVerification` (when `IsAuthenticated == False`) or `go_to_Appointment_Management` (when `IsAuthenticated == True`)
+- Explicit human request or out-of-scope → `go_to_escalation`
+- Completely off-topic → `go_to_off_topic`
+- Vague/unclear → `go_to_ambiguous_question`
+**Date:** 2026-12-02
+**Status:** Deployed ✅
+
+---
+
+### ADR-009: Appointment Management Subagent
+**Decision:** `Appointment_Management` subagent handles booking, rescheduling, and cancelling appointments. Only available when `IsAuthenticated == True` (gated via `available when` condition).
+**Rationale:** Appointment management requires patient identity — the agent must know WHO the patient is before creating or modifying records. The `available when` condition ensures the subagent is never accessible before OTP verification.
+**Date:** 2026-12-02
+**Status:** Deployed ✅ — transactional actions (book/reschedule/cancel) pending implementation
+
+---
+
+### ADR-010: Appointment Booking — Timezone and Duration
+**Decision:** All appointment times are stored and passed in UTC ISO 8601 format with timezone offset (e.g. `2026-12-10T10:00:00-08:00` for 10 AM PST). All flows (`Book_Appointment`, `Check_Doctor_Availability`) convert UTC to PST using `MOD(UTC_hour - 8 + 24, 24)` before validating against clinic hours (9am–5pm). Appointment duration is fixed at 30 minutes — end time is calculated internally by the flow as `start + (30/1440)`, never passed as an input.
+**Rationale:** Clinic is in Los Angeles (PST/UTC-8). Storing UTC natively avoids daylight saving ambiguity. Auto-calculating end time removes an unnecessary patient interaction and prevents invalid end times.
+**Date:** 2026-12-05
+**Status:** Deployed ✅
+
+---
+
+### ADR-011: Escalation Case Creation
+**Decision:** When a patient is escalated to a human agent, `Create_Escalation_Case` flow runs before `@utils.escalate`. The flow: (1) creates a Salesforce `Case` with `Origin=Chat`, `Status=New`, linked to the patient's `ContactId` and `Description` from the conversation; (2) updates `MessagingSession.CaseId`; (3) `@utils.escalate` then routes to the Service Reps queue.
+**Rationale:** Human agents receive the Case pre-created with context, avoiding manual case creation during the handoff.
+**Date:** 2026-12-02
+**Status:** Deployed ✅
+
+---
+
+### ADR-012: Agent Permission Model
+**Decision:** Agent service user permissions are split across three permission sets:
+- `PatientSupportAgent845906879_Permissions` (Einstein Agent license) — Doctor__c read + field access, basic object access
+- `NextGen_1bYg7000000gcNREAY_Permissions` (no license) — Account/Contact read
+- `Patient_Agent_Activity_Permissions` (no license) — Event CRUD, Account Create/Edit, PersonAccount RecordType visibility
+**Rationale:** Einstein Agent license blocks standard object permissions (Event, Account Create). A separate unlicensed perm set assigned to the agent user bypasses the license restriction while maintaining least privilege.
+**Known Limitation:** `Prescription__c` and `Prescription_Refill__c` are read-only. `Account viewAllRecords` is blocked by Einstein Agent license — patient lookup relies on shared records.
+**Date:** 2026-12-05
+**Status:** Deployed ✅
+
+---
+
 ## Pending Decisions
-- `auth_verification` subagent design — OTP send/validate actions (Apex or Flow)
-- Transactional subagent design — appointment and prescription actions
-- Case creation on escalation (linked to PersonAccount + MessagingSession)
+- New patient registration in live mode — LLM not invoking `register_new_patient` despite tool being available; works in simulate mode
+- Prescription subagent — fetch prescription details, refill history (flows not yet built)
 - Compliance guardrails (what should the agent never do or say?)
+- Knowledge Base setup in UAT sandbox (RAG config ID differs from dev org)

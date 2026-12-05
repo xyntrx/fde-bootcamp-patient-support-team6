@@ -71,9 +71,9 @@ flowchart TD
 
 ---
 
-## OTP Authentication Flow (v2 — Transactional Actions)
+## OTP Authentication Flow (v2 — Deployed 2026-12-02)
 
-Planned for v2. Covers transactional requests (appointments, prescriptions) that require patient identity verification.
+Covers transactional requests (appointments, prescriptions) that require patient identity verification.
 
 ```mermaid
 flowchart TD
@@ -106,7 +106,12 @@ flowchart TD
 ```
 
 ### Notes
-- OTP auth subagent is **planned, not yet implemented**
-- Max retry attempts to be decided — recommend 3 before auto-escalating
-- Person Account lookup uses `PersonEmail` field to match the patient record
-- After verification, `ContactId` / `AccountId` is available for transactional actions
+- OTP auth uses `CustomerVerification` subagent — finalized and deployed 2026-12-03
+- Flows: `Send_Verification_Code_to_Patients` (custom, overrides OOTB) + `SvcCopilotTmpl__VerifyCode` (OOTB)
+- Email sent via `emailSimple` using OWA `ashish.tyagi@salesforce.com` (`0D2g70000007aErCAI`) — required because agent service user has no mailbox
+- Retry tracking: `MaxAuthAttempts` starts at 3, decremented deterministically by `Decrement_Max_Auth_Attempts_Counter` on each failure
+- When `MaxAuthAttempts == 0` → patient offered human transfer → escalation if confirmed
+- `AuthKey` stored from `Send_Email_Verification_Code` output and passed explicitly to `VerifyCustomer` — no slot fill
+- After successful verification: `go_to_agent_router` routes patient back to `agent_router` which directs to correct subagent
+- `IsAuthenticated == True` gates `Appointment_Management` via `available when`
+- OrgFarm `SingleEmail` daily limit is 15 — test in a sandbox for higher volumes
