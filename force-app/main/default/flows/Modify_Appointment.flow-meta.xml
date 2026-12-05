@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <assignments>
+        <name>assign_InvalidRequest</name>
+        <label>Assign Invalid Request</label>
+        <locationX>50</locationX>
+        <locationY>242</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>INVALID_REQUEST</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Invalid request: Event ID, new start time, and new end time are required. End must be after start and in the future.</stringValue></value>
+        </assignmentItems>
+    </assignments>
+
+    <assignments>
+        <name>assign_NotFound</name>
+        <label>Assign Not Found</label>
+        <locationX>400</locationX>
+        <locationY>458</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>NOT_FOUND</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Appointment not found or does not belong to this patient.</stringValue></value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_OutsideHours</name>
+        <label>Assign Outside Hours</label>
+        <locationX>400</locationX>
+        <locationY>566</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>OUTSIDE_OFFICE_HOURS</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>The requested time is outside clinic hours. Clinic hours are 9:00 AM to 5:00 PM.</stringValue></value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_SlotUnavailable</name>
+        <label>Assign Slot Unavailable</label>
+        <locationX>400</locationX>
+        <locationY>782</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>SLOT_UNAVAILABLE</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>That time slot is not available. The doctor has another appointment at that time. Please choose a different time.</stringValue></value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_Updated</name>
+        <label>Assign Updated</label>
+        <locationX>176</locationX>
+        <locationY>890</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>UPDATED</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Your appointment has been successfully updated.</stringValue></value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>decision_ValidateInputs</name>
+        <label>Validate Inputs</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <defaultConnector>
+            <targetReference>get_Event</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Valid</defaultConnectorLabel>
+        <rules>
+            <name>outcome_InvalidInputs</name>
+            <conditionLogic>1 OR 2 OR 3</conditionLogic>
+            <conditions>
+                <leftValueReference>varEventId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>varNewStart</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>varNewStart</leftValueReference>
+                <operator>LessThan</operator>
+                <rightValue><elementReference>$Flow.CurrentDateTime</elementReference></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>assign_InvalidRequest</targetReference>
+            </connector>
+            <label>Invalid Inputs</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>decision_EventFound</name>
+        <label>Event Found and Belongs to Patient?</label>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
+        <defaultConnector>
+            <targetReference>assign_NotFound</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Found</defaultConnectorLabel>
+        <rules>
+            <name>outcome_EventFound</name>
+            <conditionLogic>1 AND 2</conditionLogic>
+            <conditions>
+                <leftValueReference>get_Event</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>get_Event.WhoId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><elementReference>varVerifiedPatientId</elementReference></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>decision_ValidateOfficeHours</targetReference>
+            </connector>
+            <label>Found and Owned</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>decision_ValidateOfficeHours</name>
+        <label>Validate Office Hours</label>
+        <locationX>176</locationX>
+        <locationY>458</locationY>
+        <defaultConnector>
+            <targetReference>get_ConflictingEvent</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Within Hours</defaultConnectorLabel>
+        <rules>
+            <name>outcome_OutsideHours</name>
+            <conditionLogic>1 OR 2</conditionLogic>
+            <conditions>
+                <leftValueReference>fxNewStartHour</leftValueReference>
+                <operator>LessThan</operator>
+                <rightValue><elementReference>fxClinicStartHour</elementReference></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>fxNewEndHour</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue><elementReference>fxClinicEndHour</elementReference></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>assign_OutsideHours</targetReference>
+            </connector>
+            <label>Outside Hours</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>decision_CheckConflict</name>
+        <label>Slot Available?</label>
+        <locationX>176</locationX>
+        <locationY>674</locationY>
+        <defaultConnector>
+            <targetReference>update_Event</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Conflict</defaultConnectorLabel>
+        <rules>
+            <name>outcome_Conflict</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>get_ConflictingEvent</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>assign_SlotUnavailable</targetReference>
+            </connector>
+            <label>Has Conflict</label>
+        </rules>
+    </decisions>
+    <description>Modifies an existing patient appointment by updating its start and end times. Validates office hours, rechecks availability (excluding the current event), and verifies the appointment belongs to the verified patient.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>fxClinicStartHour</name>
+        <dataType>Number</dataType>
+        <expression>9</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>fxClinicEndHour</name>
+        <dataType>Number</dataType>
+        <expression>17</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>fxNewStartHour</name>
+        <dataType>Number</dataType>
+        <expression>({!varNewStart} - DATETIMEVALUE(DATEVALUE({!varNewStart}))) * 24</expression>
+        <scale>2</scale>
+    </formulas>
+    <formulas>
+        <name>fxNewEndHour</name>
+        <dataType>Number</dataType>
+        <expression>({!varNewEnd} - DATETIMEVALUE(DATEVALUE({!varNewEnd}))) * 24</expression>
+        <scale>2</scale>
+    </formulas>
+    <formulas>
+        <name>fxNewEnd</name>
+        <dataType>DateTime</dataType>
+        <expression>{!varNewStart} + (30 / 1440)</expression>
+    </formulas>
+    <interviewLabel>Modify Appointment {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Modify Appointment</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value><stringValue>LightningFlowBuilder</stringValue></value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value><stringValue>AUTO_LAYOUT_CANVAS</stringValue></value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value><stringValue>LightningFlowBuilder</stringValue></value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>get_Event</name>
+        <label>Get Appointment Event</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>decision_EventFound</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>varEventId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Event</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>WhoId</queriedFields>
+        <queriedFields>WhatId</queriedFields>
+        <queriedFields>StartDateTime</queriedFields>
+        <queriedFields>EndDateTime</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>get_ConflictingEvent</name>
+        <label>Get Conflicting Event</label>
+        <locationX>176</locationX>
+        <locationY>566</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>decision_CheckConflict</targetReference>
+        </connector>
+        <filterLogic>1 AND 2 AND 3 AND 4</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>get_Event.WhatId</elementReference></value>
+        </filters>
+        <filters>
+            <field>StartDateTime</field>
+            <operator>LessThan</operator>
+            <value><elementReference>fxNewEnd</elementReference></value>
+        </filters>
+        <filters>
+            <field>EndDateTime</field>
+            <operator>GreaterThan</operator>
+            <value><elementReference>varNewStart</elementReference></value>
+        </filters>
+        <filters>
+            <field>Id</field>
+            <operator>NotEqualTo</operator>
+            <value><elementReference>varEventId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Event</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>update_Event</name>
+        <label>Update Appointment</label>
+        <locationX>176</locationX>
+        <locationY>782</locationY>
+        <connector>
+            <targetReference>assign_Updated</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>varEventId</elementReference></value>
+        </filters>
+        <inputAssignments>
+            <field>StartDateTime</field>
+            <value><elementReference>varNewStart</elementReference></value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>EndDateTime</field>
+            <value><elementReference>fxNewEnd</elementReference></value>
+        </inputAssignments>
+        <object>Event</object>
+    </recordUpdates>
+    <start>
+        <locationX>176</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>decision_ValidateInputs</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>varEventId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varNewStart</name>
+        <dataType>DateTime</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varNewEnd</name>
+        <dataType>DateTime</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varVerifiedPatientId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varStatus</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>varMessage</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+</Flow>

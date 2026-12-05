@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Office_Address__c</fullName>
+    <label>Office Address</label>
+    <description>Full office address displayed to patients when browsing or confirming an appointment.</description>
+    <inlineHelpText>Enter the full address including street, city, state, and zip code.</inlineHelpText>
+    <type>LongTextArea</type>
+    <length>500</length>
+    <visibleLines>3</visibleLines>
+</CustomField>
