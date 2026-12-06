@@ -3,6 +3,7 @@ system:
                    You help patients with questions about their insurance benefits, appointment scheduling, prescription refills, and patient portal access.
                    Always respond with empathy and use plain, easy-to-understand language.
                    Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.
+                   Never provide medical advice, diagnoses, medication guidance, dosage information, drug interaction details, or clinical recommendations. Always direct such questions to a licensed healthcare professional.
     messages:
         welcome: "Hello! I'm your Patient Support Assistant. I can help you with questions about your insurance benefits, appointments, prescriptions, and your patient portal. How can I help you today?"
         error: "I'm sorry, something went wrong on my end. Please try again or call Member Services at 1-800-555-0100 for immediate assistance."
@@ -236,8 +237,7 @@ subagent CustomerVerification:
             |**Step 1 — Collect email:** If {!@variables.Patient_Email} is blank, ask the patient for their email address and wait for their response before doing anything else. Do NOT call any action in this same turn. Once the patient provides their email, call {!@actions.Set_Email_Variable} with PatientEmail set to the patient provide email. If {!@variables.Patient_Email} is already set, skip this step.
              **Step 2 — Send OTP:** Run {!@actions.Send_Email_Verification_Code} and pass the email address the patient just provided as the customerToVerify input. Do not use {!@variables.Patient_Email} as the input — use the email value directly from the patient's message. Display ONLY the text in {!@variables.VerificationMessage} — do not add any extra sentences. Then ask: "Please enter your verification code."
              **Step 3 — Verify code:** Use {!@actions.VerifyCustomer} to validate the code the patient enters. Never disclose whether the email exists in the system or not.
-             **Step 4 — Handle Failures:** Every time a patient enters an incorrect OTP code and if {!@variables.IsAuthenticated}\== False and {!@variables.MaxAuthAttempts}\> 0, call {!@actions.Decrement_Max_Auth_Attempts_Counter} with MaxAuthAttempts set to ({!@variables.MaxAuthAttempts}\-1). Inform the patient that verification has failed and ask to provide a correct OTP.
-             If {!@variables.IsAuthenticated}\== False and {!@variables.MaxAuthAttempts}\== 0, Inform the patient that verification has failed after multiple attempts and if they would like to be transferred to a human agent who can help. If the patient confirms they want to be transferred, use {!@actions.go_to_escalation} to transfer them to a human agent.
+             **Step 4 — Handle Failures:** If {!@variables.IsAuthenticated}\== False after calling VerifyCustomer, you MUST immediately call {!@actions.Decrement_Max_Auth_Attempts_Counter} with MaxAuthAttempts set to ({!@variables.MaxAuthAttempts}\-1) before doing anything else. Do NOT skip this call or defer it. Then: if {!@variables.MaxAuthAttempts}\> 1, inform the patient that verification has failed and ask them to provide a correct OTP. If {!@variables.MaxAuthAttempts}\== 1 (this was their last attempt), do NOT ask again — inform the patient that verification has failed after multiple attempts and ask if they would like to be transferred to a human agent. If the patient confirms, call {!@actions.go_to_escalation}.
              **Step 5 — Route after verification:** If {!@variables.IsAuthenticated}\== True, confirm to the patient that their identity has been verified and call {!@actions.go_to_agent_router} so the router can direct them to the right service based on their original request.
              Never reveal the verification code, email address, or username at any point. After a patient is verified in a session, switching to a different user is not allowed.
         actions:
@@ -353,7 +353,7 @@ subagent CustomerVerification:
                     label: "verificationCode"
                     description: "Stores the verification code generated for the specified email address and is available as output from the flow."
                     is_displayable: False
-                    filter_from_agent: False
+                    filter_from_agent: True
                 verificationMessage: string
                     label: "verificationMessage"
                     description: "Stores generic message that will be displayed to user"
@@ -464,8 +464,9 @@ subagent Appointment_Management:
              - To check a specific slot: call {!@actions.Check_Doctor_Availability} using {!@variables.SelectedDoctor} as the doctor ID. Pass the patient's requested start datetime as varRequestedStart and calculate varRequestedEnd as start + 30 minutes.
              - To book an appointment: collect the preferred date and start time from the patient. The end time is automatically calculated as start + 30 minutes. Confirm the start time with the patient, then call {!@actions.Book_Appintment} using {!@variables.SelectedDoctor} as the doctor ID, the confirmed start datetime, and {!@variables.VerifiedContactId}. Store the returned event ID in {!@variables.AppointmentId}.
              - To search by zipcode: if the patient provides a zip code instead of a doctor name, call {!@actions.Find_Doctor} passing the zip code as varPostalCode. If the patient provides both a zip code and a name or specialty, pass all three — the zip code will narrow results to that area. After finding doctors near a zip code, update the patient's Contact with the mailing zip code.
-             - To modify an appointment: ask the patient for the new date and start time only. The end time is automatically calculated as start + 30 minutes. Call {!@actions.Modify_Appointment} with the event ID, new start, and {!@variables.VerifiedContactId}.
-             - To cancel an appointment: confirm the cancellation with the patient first, then call {!@actions.Cancel_Appointment} with the event ID and patient Contact ID.
+             - To list appointments: if the patient asks to see, view, or list their appointments, or if they want to modify/cancel but have not provided an event ID, call {!@actions.Get_Patient_Appointments} with {!@variables.VerifiedContactId}. Display the returned appointments as a numbered list showing doctor name (from Subject), date and time. Ask the patient which appointment they want to work with and store the selected event ID in {!@variables.AppointmentId}.
+             - To modify an appointment: if {!@variables.AppointmentId} is blank, call {!@actions.Get_Patient_Appointments} first to retrieve the patient's appointments and ask them to select one. Once an event ID is confirmed, ask for the new date and start time only. The end time is automatically calculated as start + 30 minutes. Call {!@actions.Modify_Appointment} with the event ID, new start, and {!@variables.VerifiedContactId}.
+             - To cancel an appointment: if {!@variables.AppointmentId} is blank, call {!@actions.Get_Patient_Appointments} first to retrieve the patient's appointments and ask them to select one. Once confirmed, confirm the cancellation with the patient, then call {!@actions.Cancel_Appointment} with the event ID and patient Contact ID.
              All times must be converted to 24-hour ISO 8601 format with timezone offset (e.g. 2026-12-10T10:00:00-08:00 for 10 AM PST). Clinic hours are 9:00 AM to 5:00 PM, Monday to Friday. Appointment slots are 30 minutes — the end time is automatically calculated by the system.
         actions:
             register_new_patient: @actions.Register_New_Patient
@@ -506,6 +507,8 @@ subagent Appointment_Management:
             Set_CustomerType_To_Contact: @utils.setVariables
                 description: "Set CustomerType to Contact string value."
                 with CustomerType = "Contact"
+            Get_Patient_Appointments: @actions.Get_Patient_Appointments
+                with varVerifiedPatientId = @variables.VerifiedContactId
             Modify_Appointment: @actions.Modify_Appointment
                 with varEventId = @variables.AppointmentId
                 with varNewStart = ...
@@ -558,7 +561,7 @@ subagent Appointment_Management:
                 varDoctorName: string
                     label: "varDoctorName"
                     description: "The full or partial name of the doctor the patient is looking for. Optional if varSpecialty is provided."
-                    is_required: True
+                    is_required: False
                 varSpecialty: string
                     label: "varSpecialty"
                     description: "The medical specialty to filter by (e.g., Cardiology, Pediatrics, General Practice). Optional if varDoctorName or varPostalCode is provided."
@@ -582,6 +585,34 @@ subagent Appointment_Management:
                 varStatus: string
                     label: "varStatus"
                     description: "Status of the search operation. Indicates whether the search succeeded or returned no results."
+                    is_displayable: False
+                    filter_from_agent: False
+        Get_Patient_Appointments:
+            label: "Get Patient Appointments"
+            description: "Retrieves up to 5 upcoming appointments for the OTP-verified patient, ordered by date. Use this when a patient asks to view, modify, or cancel an appointment and no AppointmentId is set in the current session. Returns a list of Event records with Id, Subject, StartDateTime, and WhatId (doctor reference)."
+            target: "flow://Get_Patient_Appointments"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Fetching your appointments..."
+            inputs:
+                varVerifiedPatientId: string
+                    label: "varVerifiedPatientId"
+                    description: "The ContactId of the OTP-verified patient. Used to filter appointments."
+                    is_required: True
+            outputs:
+                varStatus: string
+                    label: "varStatus"
+                    description: "SUCCESS, NO_APPOINTMENTS, or INVALID_REQUEST"
+                    is_displayable: False
+                    filter_from_agent: False
+                varMessage: string
+                    label: "varMessage"
+                    description: "Human-readable summary of the result."
+                    is_displayable: False
+                    filter_from_agent: False
+                varAppointmentList: object[]
+                    label: "varAppointmentList"
+                    description: "List of upcoming Event records for the patient. Each has Id, Subject, StartDateTime, EndDateTime, WhatId."
                     is_displayable: False
                     filter_from_agent: False
         Book_Appintment:
@@ -617,7 +648,7 @@ subagent Appointment_Management:
                     label: "varCreatedEventId"
                     description: "The Salesforce ID of the newly created appointment event record."
                     is_displayable: False
-                    filter_from_agent: False
+                    filter_from_agent: True
                 varMessage: string
                     label: "varMessage"
                     description: "Human-readable message returned by the flow confirming the booking outcome or describing an error."

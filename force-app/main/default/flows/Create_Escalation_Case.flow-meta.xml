@@ -1,21 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <assignments>
-        <name>assign_InvalidRequest</name>
-        <label>Assign Invalid Request</label>
-        <locationX>50</locationX>
-        <locationY>242</locationY>
-        <assignmentItems>
-            <assignToReference>varStatus</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>INVALID_REQUEST</stringValue></value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>Invalid request: MessagingSession ID is required.</stringValue></value>
-        </assignmentItems>
-    </assignments>
+    <apiVersion>49.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <name>assign_CaseCreated</name>
         <label>Assign Case Created</label>
@@ -24,21 +10,63 @@
         <assignmentItems>
             <assignToReference>varCaseId</assignToReference>
             <operator>Assign</operator>
-            <value><elementReference>create_Case</elementReference></value>
+            <value>
+                <elementReference>create_Case</elementReference>
+            </value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>varStatus</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>CREATED</stringValue></value>
+            <value>
+                <stringValue>CREATED</stringValue>
+            </value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>varMessage</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>Case created and linked to the messaging session.</stringValue></value>
+            <value>
+                <stringValue>Case created and linked to the messaging session.</stringValue>
+            </value>
         </assignmentItems>
         <connector>
             <targetReference>update_MessagingSession</targetReference>
         </connector>
+    </assignments>
+    <assignments>
+        <name>assign_FlowFault</name>
+        <label>Assign Flow Fault</label>
+        <locationX>50</locationX>
+        <locationY>9999</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>FLOW_ERROR</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>An unexpected error occurred. Please try again or contact support.</stringValue></value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_InvalidRequest</name>
+        <label>Assign Invalid Request</label>
+        <locationX>50</locationX>
+        <locationY>242</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>INVALID_REQUEST</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Invalid request: MessagingSession ID is required.</stringValue>
+            </value>
+        </assignmentItems>
     </assignments>
     <decisions>
         <name>decision_ValidateInputs</name>
@@ -55,7 +83,9 @@
             <conditions>
                 <leftValueReference>varMessagingSessionId</leftValueReference>
                 <operator>IsNull</operator>
-                <rightValue><booleanValue>true</booleanValue></rightValue>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
             </conditions>
             <connector>
                 <targetReference>assign_InvalidRequest</targetReference>
@@ -64,25 +94,31 @@
         </rules>
     </decisions>
     <description>Creates a Salesforce Case when a patient chat session is escalated to a human agent, and links the Case to the MessagingSession record.</description>
+    <environments>Default</environments>
     <formulas>
         <name>fxCaseSubject</name>
         <dataType>String</dataType>
-        <expression>IF(ISBLANK({!varReason}), "Patient Support Chat — Escalated to Human Agent", "Patient Support Chat — " &amp; LEFT({!varReason}, 100))</expression>
+        <expression>IF(ISBLANK({!varReason}), &quot;Patient Support Chat — Escalated to Human Agent&quot;, &quot;Patient Support Chat — &quot; &amp; LEFT({!varReason}, 100))</expression>
     </formulas>
-    <environments>Default</environments>
     <interviewLabel>Create Escalation Case {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Create Escalation Case</label>
     <processMetadataValues>
         <name>BuilderType</name>
-        <value><stringValue>LightningFlowBuilder</stringValue></value>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
     </processMetadataValues>
     <processMetadataValues>
         <name>CanvasMode</name>
-        <value><stringValue>AUTO_LAYOUT_CANVAS</stringValue></value>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
     </processMetadataValues>
     <processMetadataValues>
         <name>OriginBuilderType</name>
-        <value><stringValue>LightningFlowBuilder</stringValue></value>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordCreates>
@@ -95,26 +131,39 @@
         </connector>
         <inputAssignments>
             <field>ContactId</field>
-            <value><elementReference>varContactId</elementReference></value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Origin</field>
-            <value><stringValue>Chat</stringValue></value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Status</field>
-            <value><stringValue>New</stringValue></value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Subject</field>
-            <value><elementReference>fxCaseSubject</elementReference></value>
+            <value>
+                <elementReference>varContactId</elementReference>
+            </value>
         </inputAssignments>
         <inputAssignments>
             <field>Description</field>
-            <value><elementReference>varReason</elementReference></value>
+            <value>
+                <elementReference>varReason</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Origin</field>
+            <value>
+                <stringValue>Chat</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>New</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>fxCaseSubject</elementReference>
+            </value>
         </inputAssignments>
         <object>Case</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
+        <faultConnector>
+            <targetReference>assign_FlowFault</targetReference>
+        </faultConnector>
     </recordCreates>
     <recordUpdates>
         <name>update_MessagingSession</name>
@@ -125,13 +174,20 @@
         <filters>
             <field>Id</field>
             <operator>EqualTo</operator>
-            <value><elementReference>varMessagingSessionId</elementReference></value>
+            <value>
+                <elementReference>varMessagingSessionId</elementReference>
+            </value>
         </filters>
         <inputAssignments>
             <field>CaseId</field>
-            <value><elementReference>varCaseId</elementReference></value>
+            <value>
+                <elementReference>varCaseId</elementReference>
+            </value>
         </inputAssignments>
         <object>MessagingSession</object>
+        <faultConnector>
+            <targetReference>assign_FlowFault</targetReference>
+        </faultConnector>
     </recordUpdates>
     <start>
         <locationX>176</locationX>
@@ -142,14 +198,28 @@
     </start>
     <status>Active</status>
     <variables>
-        <name>varMessagingSessionId</name>
+        <name>varCaseId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>varContactId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>
         <isOutput>false</isOutput>
     </variables>
     <variables>
-        <name>varContactId</name>
+        <name>varMessage</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>varMessagingSessionId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>
@@ -163,21 +233,7 @@
         <isOutput>false</isOutput>
     </variables>
     <variables>
-        <name>varCaseId</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>true</isOutput>
-    </variables>
-    <variables>
         <name>varStatus</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>true</isOutput>
-    </variables>
-    <variables>
-        <name>varMessage</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
