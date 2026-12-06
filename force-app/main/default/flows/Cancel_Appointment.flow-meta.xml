@@ -104,7 +104,7 @@
             <label>Found and Owned</label>
         </rules>
     </decisions>
-    <description>Cancels a patient appointment by deleting the Event record. Verifies the appointment exists and belongs to the verified patient before deleting.</description>
+    <description>Cancels a patient appointment by deleting the Event record. Security: verifies the appointment belongs to the OTP-authenticated patient (WhoId = varVerifiedPatientId) before deletion — a patient cannot cancel another patient's appointments. The flow only proceeds with deletion after ownership is confirmed.</description>
     <environments>Default</environments>
     <interviewLabel>Cancel Appointment {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Cancel Appointment</label>
@@ -121,6 +121,7 @@
         <value><stringValue>LightningFlowBuilder</stringValue></value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <recordDeletes>
         <name>delete_Event</name>
         <label>Cancel Appointment</label>

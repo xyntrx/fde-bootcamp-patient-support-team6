@@ -149,8 +149,25 @@ Agentforce-based Patient Support Agent for a global healthcare provider. Handles
 
 ---
 
+### ADR-013: Activity Sharing Model — Private
+**Decision:** Salesforce Activity (Event) sharing is set to **Private** in the UAT org.
+**Rationale:** The PatientSupportAgent is patient-facing only. With Private sharing, the agent service user (EinsteinServiceAgent User) owns Events it creates and has full edit/delete rights on them. The flow-level security check (`WhoId = varVerifiedPatientId`) ensures patients can only modify their own appointments — a patient cannot touch another patient's appointments.
+**When doctors become Salesforce Users:** Activity sharing can be revisited. "Controlled by Parent" via `WhatId = Doctor__c` would then give each doctor access only to their own appointments (correctly scoped). An additional Sharing Rule for the agent service user would be needed at that point.
+**Date:** 2026-12-05
+**Status:** Deployed ✅
+
+---
+
+### ADR-014: Modify/Cancel Flows — SystemModeWithoutSharing
+**Decision:** `Modify_Appointment` and `Cancel_Appointment` flows run in `SystemModeWithoutSharing`.
+**Rationale:** The Einstein Agent license does not support Event Edit/Delete object permissions. The flows have their own authorization logic (`WhoId = varVerifiedPatientId`) that ensures patients can only modify their own appointments. `SystemModeWithoutSharing` bypasses the license restriction while preserving the business-logic security check inside the flow.
+**Date:** 2026-12-05
+**Status:** Deployed ✅
+
+---
+
 ## Pending Decisions
-- New patient registration in live mode — LLM not invoking `register_new_patient` despite tool being available; works in simulate mode
 - Prescription subagent — fetch prescription details, refill history (flows not yet built)
 - Compliance guardrails (what should the agent never do or say?)
 - Knowledge Base setup in UAT sandbox (RAG config ID differs from dev org)
+- Doctor Salesforce User mapping — when doctors become users, Activity sharing and Doctor__c Sharing Rules will need to be revisited (see ADR-013)

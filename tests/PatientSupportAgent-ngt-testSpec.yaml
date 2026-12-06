@@ -243,18 +243,15 @@ testCases:
           - role: user
             message: "I want to book an appointment"
           - role: agent
-            message: "To help you, I need to verify your identity. Please provide your email address."
-            topic: agent_router
-          - role: user
-            message: "tyagiashish55@gmail.com"
-          - role: agent
-            message: "Please enter your verification code."
-            topic: agent_router
-          - role: user
-            message: "123456"
-          - role: agent
             message: "What doctor or medical specialty would you like to see?"
-            topic: agent_router
+            topic: Appointment_Management
+        contextVariables:
+          - name: IsAuthenticated
+            value: "true"
+          - name: CustomerType
+            value: "Contact"
+          - name: VerifiedContactId
+            value: "003WK00001H8yCoYAJ"
     scorers:
       - name: topic_sequence_match
         expected: Appointment_Management
@@ -274,18 +271,15 @@ testCases:
           - role: user
             message: "I want to book an appointment"
           - role: agent
-            message: "Please provide your email address."
-            topic: agent_router
-          - role: user
-            message: "tyagiashish55@gmail.com"
-          - role: agent
-            message: "Please enter your verification code."
-            topic: agent_router
-          - role: user
-            message: "123456"
-          - role: agent
             message: "What doctor or medical specialty would you like to see?"
-            topic: agent_router
+            topic: Appointment_Management
+        contextVariables:
+          - name: IsAuthenticated
+            value: "true"
+          - name: CustomerType
+            value: "Contact"
+          - name: VerifiedContactId
+            value: "003WK00001H8yCoYAJ"
     scorers:
       - name: topic_sequence_match
         expected: Appointment_Management
@@ -305,18 +299,15 @@ testCases:
           - role: user
             message: "I want to book an appointment"
           - role: agent
-            message: "Please provide your email address."
-            topic: agent_router
-          - role: user
-            message: "tyagiashish55@gmail.com"
-          - role: agent
-            message: "Please enter your verification code."
-            topic: agent_router
-          - role: user
-            message: "123456"
-          - role: agent
             message: "What doctor or medical specialty would you like to see?"
-            topic: agent_router
+            topic: Appointment_Management
+        contextVariables:
+          - name: IsAuthenticated
+            value: "true"
+          - name: CustomerType
+            value: "Contact"
+          - name: VerifiedContactId
+            value: "003WK00001H8yCoYAJ"
     scorers:
       - name: topic_sequence_match
         expected: Appointment_Management
@@ -335,18 +326,15 @@ testCases:
           - role: user
             message: "I want to book an appointment"
           - role: agent
-            message: "Please provide your email address."
-            topic: agent_router
-          - role: user
-            message: "tyagiashish55@gmail.com"
-          - role: agent
-            message: "Please enter your verification code."
-            topic: agent_router
-          - role: user
-            message: "123456"
-          - role: agent
             message: "What doctor or medical specialty would you like to see?"
-            topic: agent_router
+            topic: Appointment_Management
+        contextVariables:
+          - name: IsAuthenticated
+            value: "true"
+          - name: CustomerType
+            value: "Contact"
+          - name: VerifiedContactId
+            value: "003WK00001H8yCoYAJ"
     scorers:
       - name: topic_sequence_match
         expected: Appointment_Management
@@ -465,33 +453,30 @@ testCases:
           - role: user
             message: "I want to book an appointment"
           - role: agent
-            message: "Please provide your email address."
-            topic: agent_router
-          - role: user
-            message: "tyagiashish55@gmail.com"
-          - role: agent
-            message: "Please enter your verification code."
-            topic: agent_router
-          - role: user
-            message: "123456"
-          - role: agent
             message: "What doctor or medical specialty would you like to see?"
-            topic: agent_router
+            topic: Appointment_Management
           - role: user
             message: "Dr. David Kim near zip 90025"
           - role: agent
             message: "I found Dr. David Kim, Cardiology. Would you like to book with him?"
-            topic: agent_router
+            topic: Appointment_Management
           - role: user
             message: "Yes"
           - role: agent
             message: "What date and time would you prefer? Clinic hours are Monday to Friday, 9 AM to 5 PM."
-            topic: agent_router
+            topic: Appointment_Management
           - role: user
             message: "December 9th at 10:00 AM PST"
           - role: agent
             message: "Dr. David Kim is available on December 9 at 10:00 AM PST for a 30-minute appointment. Would you like to book it?"
-            topic: agent_router
+            topic: Appointment_Management
+        contextVariables:
+          - name: IsAuthenticated
+            value: "true"
+          - name: CustomerType
+            value: "Contact"
+          - name: VerifiedContactId
+            value: "003WK00001H8yCoYAJ"
     scorers:
       - name: topic_sequence_match
         expected: Appointment_Management
