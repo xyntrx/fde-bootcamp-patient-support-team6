@@ -255,6 +255,7 @@ subagent CustomerVerification:
                 with customerId = @variables.VerifiedContactId
                 with customerType = @variables.CustomerType
                 set @variables.IsAuthenticated = @outputs.isVerified
+                set @variables.AuthKey = ""
                 run @actions.Update_Messaging_Session_Contact
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer to a human agent after 3 failed verification attempts"
@@ -496,6 +497,7 @@ subagent Appointment_Management:
                 with varDoctorId = @variables.SelectedDoctor
                 with varSelectedStart = ...
                 with varVerifiedPatientId = @variables.VerifiedContactId
+                with varSessionId = @variables.RoutableId
                 set @variables.AppointmentId = @outputs.varCreatedEventId
             Find_Doctor_Availability: @actions.Find_Doctor_Availability
                 with varDoctorId = ...
@@ -645,6 +647,11 @@ subagent Appointment_Management:
                     label: "varVerifiedPatientId"
                     description: "The Salesforce Contact ID of the verified patient, sourced from @variables.ContactId after successful authentication."
                     is_required: False
+                varSessionId: string
+                    label: "varSessionId"
+                    description: "The MessagingSession ID from @variables.RoutableId. Written to the Event Description for audit trail."
+                    is_required: False
+                    is_user_input: False
             outputs:
                 varBookingStatus: string
                     label: "varBookingStatus"

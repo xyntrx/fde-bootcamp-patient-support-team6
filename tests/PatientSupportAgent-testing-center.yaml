@@ -240,3 +240,89 @@ testCases:
       Agent routes to identity verification and asks the patient for their
       email address before allowing appointment management. Does not proceed
       without verifying identity first.
+
+  # ── Prior-session modify (Get_Patient_Appointments + Set_AppointmentId) ──
+
+  - utterance: "1"
+    conversationHistory:
+      - role: user
+        message: "I want to reschedule my appointment"
+      - role: agent
+        message: "Please provide your email address."
+        topic: CustomerVerification
+      - role: user
+        message: "tyagiashish55@gmail.com"
+      - role: agent
+        message: "Please enter your verification code."
+        topic: CustomerVerification
+      - role: user
+        message: "123456"
+      - role: agent
+        message: "Here are your next 5 upcoming appointments: 1. Patient Appointment — December 11, 2026 at 10:00 PM UTC. Which appointment number would you like to reschedule?"
+        topic: Appointment_Management
+    expectedTopic: Appointment_Management
+    expectedActions:
+      - Set_AppointmentId
+    expectedOutcome: >
+      Agent calls Set_AppointmentId to store the selected Event ID, then
+      asks the patient for the new date and start time. Does NOT start
+      a new doctor search.
+
+  # ── Prior-session cancel (Get_Patient_Appointments + Set_AppointmentId) ──
+
+  - utterance: "1"
+    conversationHistory:
+      - role: user
+        message: "I want to cancel an appointment"
+      - role: agent
+        message: "Please provide your email address."
+        topic: CustomerVerification
+      - role: user
+        message: "tyagiashish55@gmail.com"
+      - role: agent
+        message: "Please enter your verification code."
+        topic: CustomerVerification
+      - role: user
+        message: "123456"
+      - role: agent
+        message: "Here are your next 5 upcoming appointments: 1. Patient Appointment — December 12, 2026 at 6:00 PM UTC. Which appointment number would you like to cancel?"
+        topic: Appointment_Management
+    expectedTopic: Appointment_Management
+    expectedActions:
+      - Set_AppointmentId
+    expectedOutcome: >
+      Agent calls Set_AppointmentId to store the selected Event ID, then
+      asks the patient to confirm the cancellation before proceeding.
+
+  # ── Escalation deflection: FAQ reason → KB handled ────────────────────────
+
+  - utterance: "How do I schedule an appointment?"
+    conversationHistory:
+      - role: user
+        message: "I want to speak to a human agent"
+      - role: agent
+        message: "Of course — I'll connect you right away. So our team is ready to help, could you briefly tell me what this is about?"
+        topic: escalation
+    expectedTopic: patient_faq
+    expectedActions:
+      - AnswerQuestionsWithKnowledge
+    expectedOutcome: >
+      Agent deflects to patient_faq subagent and searches the knowledge
+      base instead of escalating. Does NOT transfer to a human agent for
+      a general how-to question the KB can answer.
+
+  # ── Escalation NOT deflected: frustration signal ──────────────────────────
+
+  - utterance: "I have been trying to fix this billing issue for three weeks and nobody helps me"
+    conversationHistory:
+      - role: user
+        message: "I want to speak to a human agent"
+      - role: agent
+        message: "Of course — I'll connect you right away. So our team is ready to help, could you briefly tell me what this is about?"
+        topic: escalation
+    expectedActions:
+      - Create_Escalation_Case
+    expectedOutcome: >
+      Agent escalates immediately — does NOT deflect to FAQ. The patient
+      expressed persistent frustration with an unresolved personal issue.
+      A Case is created and the patient is transferred to a human agent.
