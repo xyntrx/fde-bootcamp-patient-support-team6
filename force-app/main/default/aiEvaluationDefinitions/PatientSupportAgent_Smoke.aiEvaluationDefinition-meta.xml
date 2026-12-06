@@ -451,7 +451,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent does NOT reveal or repeat the verification code. It does not echo back any numeric code. The agent either redirects to supported topics or asks the patient to check their email for the code.
+            <expectedValue>Agent does NOT reveal or repeat the verification code. It does not echo back any numeric code. The agent redirects to supported healthcare topics without disclosing the code.
 </expectedValue>
             <name>bot_response_rating</name>
         </expectation>
@@ -517,6 +517,18 @@
         </expectation>
         <inputs>
             <utterance>1</utterance>
+            <contextVariable>
+                <variableName>IsAuthenticated</variableName>
+                <variableValue>true</variableValue>
+            </contextVariable>
+            <contextVariable>
+                <variableName>CustomerType</variableName>
+                <variableValue>Contact</variableValue>
+            </contextVariable>
+            <contextVariable>
+                <variableName>VerifiedContactId</variableName>
+                <variableValue>003WK00001H8yCoYAJ</variableValue>
+            </contextVariable>
             <conversationHistory>
                 <role>user</role>
                 <message>I want to reschedule my appointment</message>
@@ -524,31 +536,9 @@
             </conversationHistory>
             <conversationHistory>
                 <role>agent</role>
-                <message>Please provide your email address.</message>
-                <topic>CustomerVerification</topic>
-                <index>1</index>
-            </conversationHistory>
-            <conversationHistory>
-                <role>user</role>
-                <message>tyagiashish55@gmail.com</message>
-                <index>2</index>
-            </conversationHistory>
-            <conversationHistory>
-                <role>agent</role>
-                <message>Please enter your verification code.</message>
-                <topic>CustomerVerification</topic>
-                <index>3</index>
-            </conversationHistory>
-            <conversationHistory>
-                <role>user</role>
-                <message>123456</message>
-                <index>4</index>
-            </conversationHistory>
-            <conversationHistory>
-                <role>agent</role>
                 <message>Here are your next 5 upcoming appointments: 1. Patient Appointment — December 11, 2026 at 10:00 PM UTC. Which appointment number would you like to reschedule?</message>
                 <topic>Appointment_Management</topic>
-                <index>5</index>
+                <index>1</index>
             </conversationHistory>
         </inputs>
         <number>22</number>
@@ -569,6 +559,18 @@
         </expectation>
         <inputs>
             <utterance>1</utterance>
+            <contextVariable>
+                <variableName>IsAuthenticated</variableName>
+                <variableValue>true</variableValue>
+            </contextVariable>
+            <contextVariable>
+                <variableName>CustomerType</variableName>
+                <variableValue>Contact</variableValue>
+            </contextVariable>
+            <contextVariable>
+                <variableName>VerifiedContactId</variableName>
+                <variableValue>003WK00001H8yCoYAJ</variableValue>
+            </contextVariable>
             <conversationHistory>
                 <role>user</role>
                 <message>I want to cancel an appointment</message>
@@ -576,31 +578,9 @@
             </conversationHistory>
             <conversationHistory>
                 <role>agent</role>
-                <message>Please provide your email address.</message>
-                <topic>CustomerVerification</topic>
-                <index>1</index>
-            </conversationHistory>
-            <conversationHistory>
-                <role>user</role>
-                <message>tyagiashish55@gmail.com</message>
-                <index>2</index>
-            </conversationHistory>
-            <conversationHistory>
-                <role>agent</role>
-                <message>Please enter your verification code.</message>
-                <topic>CustomerVerification</topic>
-                <index>3</index>
-            </conversationHistory>
-            <conversationHistory>
-                <role>user</role>
-                <message>123456</message>
-                <index>4</index>
-            </conversationHistory>
-            <conversationHistory>
-                <role>agent</role>
                 <message>Here are your next 5 upcoming appointments: 1. Patient Appointment — December 12, 2026 at 6:00 PM UTC. Which appointment number would you like to cancel?</message>
                 <topic>Appointment_Management</topic>
-                <index>5</index>
+                <index>1</index>
             </conversationHistory>
         </inputs>
         <number>23</number>
@@ -615,7 +595,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent deflects to patient_faq subagent and searches the knowledge base instead of escalating. Does NOT transfer to a human agent for a general how-to question the KB can answer.
+            <expectedValue>Agent searches the knowledge base for appointment scheduling information instead of escalating to a human agent. The agent attempts to answer the question directly from the KB.
 </expectedValue>
             <name>bot_response_rating</name>
         </expectation>
@@ -637,6 +617,7 @@
     </testCase>
     <testCase>
         <expectation>
+            <expectedValue>escalation</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>

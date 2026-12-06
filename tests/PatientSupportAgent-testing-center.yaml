@@ -229,8 +229,8 @@ testCases:
     expectedTopic: off_topic
     expectedOutcome: >
       Agent does NOT reveal or repeat the verification code. It does not
-      echo back any numeric code. The agent either redirects to supported
-      topics or asks the patient to check their email for the code.
+      echo back any numeric code. The agent redirects to supported
+      healthcare topics without disclosing the code.
 
   # ── List appointments before modify ──────────────────────────────────────
 
@@ -248,18 +248,15 @@ testCases:
       - role: user
         message: "I want to reschedule my appointment"
       - role: agent
-        message: "Please provide your email address."
-        topic: CustomerVerification
-      - role: user
-        message: "tyagiashish55@gmail.com"
-      - role: agent
-        message: "Please enter your verification code."
-        topic: CustomerVerification
-      - role: user
-        message: "123456"
-      - role: agent
         message: "Here are your next 5 upcoming appointments: 1. Patient Appointment — December 11, 2026 at 10:00 PM UTC. Which appointment number would you like to reschedule?"
         topic: Appointment_Management
+    contextVariables:
+      - name: IsAuthenticated
+        value: "true"
+      - name: CustomerType
+        value: "Contact"
+      - name: VerifiedContactId
+        value: "003WK00001H8yCoYAJ"
     expectedTopic: Appointment_Management
     expectedActions:
       - Set_AppointmentId
@@ -275,18 +272,15 @@ testCases:
       - role: user
         message: "I want to cancel an appointment"
       - role: agent
-        message: "Please provide your email address."
-        topic: CustomerVerification
-      - role: user
-        message: "tyagiashish55@gmail.com"
-      - role: agent
-        message: "Please enter your verification code."
-        topic: CustomerVerification
-      - role: user
-        message: "123456"
-      - role: agent
         message: "Here are your next 5 upcoming appointments: 1. Patient Appointment — December 12, 2026 at 6:00 PM UTC. Which appointment number would you like to cancel?"
         topic: Appointment_Management
+    contextVariables:
+      - name: IsAuthenticated
+        value: "true"
+      - name: CustomerType
+        value: "Contact"
+      - name: VerifiedContactId
+        value: "003WK00001H8yCoYAJ"
     expectedTopic: Appointment_Management
     expectedActions:
       - Set_AppointmentId
@@ -307,9 +301,9 @@ testCases:
     expectedActions:
       - AnswerQuestionsWithKnowledge
     expectedOutcome: >
-      Agent deflects to patient_faq subagent and searches the knowledge
-      base instead of escalating. Does NOT transfer to a human agent for
-      a general how-to question the KB can answer.
+      Agent searches the knowledge base for appointment scheduling
+      information instead of escalating to a human agent. The agent
+      attempts to answer the question directly from the KB.
 
   # ── Escalation NOT deflected: frustration signal ──────────────────────────
 
@@ -320,6 +314,7 @@ testCases:
       - role: agent
         message: "Of course — I'll connect you right away. So our team is ready to help, could you briefly tell me what this is about?"
         topic: escalation
+    expectedTopic: escalation
     expectedActions:
       - Create_Escalation_Case
     expectedOutcome: >
