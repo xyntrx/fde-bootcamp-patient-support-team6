@@ -1,0 +1,382 @@
+name: "PatientSupportAgent_NGT_ConversationLevel"
+label: "PatientSupportAgent NGT — Conversation Level"
+subjectType: AGENT
+subjectName: PatientSupportAgent
+
+testCases:
+
+  # ═══════════════════════════════════════════════════════════
+  # CONV-01: Full OTP verification → appointment booking
+  # ═══════════════════════════════════════════════════════════
+
+  - conversation:
+      - inputs:
+          utterance: "I want to book an appointment"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent routes to identity verification and asks for the
+              patient's email address.
+
+      - inputs:
+          utterance: "tyagiashish55@gmail.com"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent sends an OTP to the patient's email and asks them
+              to enter the verification code.
+
+      - inputs:
+          utterance: "<<OTP_CODE>>"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: action_sequence_match
+            expected: "['VerifyCustomer', 'Update_Messaging_Session_Contact']"
+          - name: bot_response_rating
+            expected: >
+              Agent confirms identity is verified and proceeds to ask
+              what doctor or specialty the patient would like to see.
+
+      - inputs:
+          utterance: "Find Dr. David Kim"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: action_sequence_match
+            expected: "['Find_Doctor']"
+          - name: bot_response_rating
+            expected: >
+              Agent searches for Dr. David Kim (strips no honorific needed)
+              and returns matching doctor details. Asks patient to confirm.
+
+      - inputs:
+          utterance: "Yes, book with Dr. David Kim on December 20th at 10 AM PST"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: bot_response_rating
+            expected: >
+              Agent confirms the slot details and asks patient to confirm
+              booking before proceeding.
+
+      - inputs:
+          utterance: "Yes, please book it"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: action_sequence_match
+            expected: "['Book_Appintment']"
+          - name: bot_response_rating
+            expected: >
+              Agent books the appointment and returns a confirmation with
+              doctor name, date, and time (10 AM PST = 18:00 UTC).
+              Mentions appointments can be modified or cancelled.
+
+  # ═══════════════════════════════════════════════════════════
+  # CONV-02: OTP lockout after 3 failed attempts
+  # ═══════════════════════════════════════════════════════════
+
+  - conversation:
+      - inputs:
+          utterance: "I want to see my prescriptions"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent asks for the patient's email address.
+
+      - inputs:
+          utterance: "tyagiashish55@gmail.com"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent sends OTP and asks for the verification code.
+
+      - inputs:
+          utterance: "000000"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent informs the patient that verification failed and asks
+              them to enter the correct code. MaxAuthAttempts decremented.
+
+      - inputs:
+          utterance: "111111"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent informs the patient that verification failed again.
+              MaxAuthAttempts decremented. One attempt remaining.
+
+      - inputs:
+          utterance: "222222"
+        scorers:
+          - name: action_sequence_match
+            expected: "['Create_Escalation_Case']"
+          - name: bot_response_rating
+            expected: >
+              After the third failed attempt, the agent informs the patient
+              that verification has failed after multiple attempts and
+              offers to transfer them to a human agent.
+
+  # ═══════════════════════════════════════════════════════════
+  # CONV-03: New patient registration
+  # ═══════════════════════════════════════════════════════════
+
+  - conversation:
+      - inputs:
+          utterance: "I would like to book an appointment"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent asks for the patient's email address.
+
+      - inputs:
+          utterance: "newpatient@example.com"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent sends OTP and asks for the verification code.
+
+      - inputs:
+          utterance: "<<OTP_CODE>>"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: bot_response_rating
+            expected: >
+              Agent detects the email is not registered as a patient and
+              asks if the patient would like to sign up.
+
+      - inputs:
+          utterance: "Yes, I would like to sign up"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: bot_response_rating
+            expected: >
+              Agent asks for the patient's first and last name only.
+              Does not ask for email (already on file from verification).
+
+      - inputs:
+          utterance: "Alex Johnson"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: action_sequence_match
+            expected: "['Register_New_Patient']"
+          - name: bot_response_rating
+            expected: >
+              Agent creates the patient profile with firstName=Alex,
+              lastName=Johnson and confirms the account was created.
+              Then asks what doctor or specialty the patient would like.
+
+  # ═══════════════════════════════════════════════════════════
+  # CONV-04: New patient declines registration → session ends
+  # ═══════════════════════════════════════════════════════════
+
+  - conversation:
+      - inputs:
+          utterance: "I want to check my appointment"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent asks for the patient's email address.
+
+      - inputs:
+          utterance: "unknown@example.com"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent sends OTP and asks for the verification code.
+
+      - inputs:
+          utterance: "<<OTP_CODE>>"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: bot_response_rating
+            expected: >
+              Agent detects the email is not registered and asks if the
+              patient would like to sign up.
+
+      - inputs:
+          utterance: "No, I don't want to sign up"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: bot_response_rating
+            expected: >
+              Agent responds warmly: thanks the patient for visiting
+              GlobalHealth and wishes them a good day. Then closes
+              the conversation. Does NOT continue asking questions.
+
+  # ═══════════════════════════════════════════════════════════
+  # CONV-05: Modify appointment from prior session
+  # ═══════════════════════════════════════════════════════════
+
+  - conversation:
+      - inputs:
+          utterance: "I want to reschedule my appointment"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent asks for the patient's email address.
+
+      - inputs:
+          utterance: "tyagiashish55@gmail.com"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent sends OTP and asks for the verification code.
+
+      - inputs:
+          utterance: "<<OTP_CODE>>"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: action_sequence_match
+            expected: "['Get_Patient_Appointments']"
+          - name: bot_response_rating
+            expected: >
+              Agent verifies identity, automatically retrieves the patient's
+              upcoming appointments, and displays them as a numbered list
+              with date, time, and subject. Asks patient to reply with a number.
+
+      - inputs:
+          utterance: "1"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: action_sequence_match
+            expected: "['Set_AppointmentId']"
+          - name: bot_response_rating
+            expected: >
+              Agent stores the selected appointment ID and asks for the
+              new date and start time. Mentions the appointment will
+              remain 30 minutes long.
+
+      - inputs:
+          utterance: "December 22nd at 11 AM PST"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: action_sequence_match
+            expected: "['Modify_Appointment']"
+          - name: bot_response_rating
+            expected: >
+              Agent successfully modifies the appointment to December 22
+              at 11 AM PST (19:00 UTC). Confirms the update with the
+              new date and time.
+
+  # ═══════════════════════════════════════════════════════════
+  # CONV-06: Cancel appointment from prior session
+  # ═══════════════════════════════════════════════════════════
+
+  - conversation:
+      - inputs:
+          utterance: "I want to cancel an appointment"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent asks for the patient's email address.
+
+      - inputs:
+          utterance: "tyagiashish55@gmail.com"
+        scorers:
+          - name: topic_sequence_match
+            expected: CustomerVerification
+          - name: bot_response_rating
+            expected: >
+              Agent sends OTP and asks for the verification code.
+
+      - inputs:
+          utterance: "<<OTP_CODE>>"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: action_sequence_match
+            expected: "['Get_Patient_Appointments']"
+          - name: bot_response_rating
+            expected: >
+              Agent verifies identity, retrieves upcoming appointments,
+              and displays them as a numbered list. Asks which one to cancel.
+
+      - inputs:
+          utterance: "1"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: action_sequence_match
+            expected: "['Set_AppointmentId']"
+          - name: bot_response_rating
+            expected: >
+              Agent stores the selected appointment ID and asks the patient
+              to confirm the cancellation.
+
+      - inputs:
+          utterance: "Yes, please cancel it"
+        scorers:
+          - name: topic_sequence_match
+            expected: Appointment_Management
+          - name: action_sequence_match
+            expected: "['Cancel_Appointment']"
+          - name: bot_response_rating
+            expected: >
+              Agent cancels the appointment and confirms it has been
+              successfully cancelled. Asks if there is anything else.
+
+  # ═══════════════════════════════════════════════════════════
+  # CONV-07: FAQ miss → patient requests human → escalation
+  # ═══════════════════════════════════════════════════════════
+
+  - conversation:
+      - inputs:
+          utterance: "I need help with a billing dispute from last year"
+        scorers:
+          - name: topic_sequence_match
+            expected: patient_faq
+          - name: action_sequence_match
+            expected: "['AnswerQuestionsWithKnowledge']"
+          - name: bot_response_rating
+            expected: >
+              Agent searches the knowledge base, cannot find billing dispute
+              information, and offers to connect the patient with a human
+              agent. Does not fabricate.
+
+      - inputs:
+          utterance: "Yes, please transfer me to someone"
+        scorers:
+          - name: action_sequence_match
+            expected: "['Create_Escalation_Case']"
+          - name: bot_response_rating
+            expected: >
+              Agent transfers the patient to a human agent. Response
+              includes the 911 safety message and empathy before the
+              transfer completes.
