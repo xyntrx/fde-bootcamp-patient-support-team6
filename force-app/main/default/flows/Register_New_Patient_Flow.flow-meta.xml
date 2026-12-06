@@ -3,22 +3,6 @@
     <apiVersion>62.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
-        <name>assign_NewAccountId</name>
-        <label>Assign New Account ID</label>
-        <locationX>176</locationX>
-        <locationY>458</locationY>
-        <assignmentItems>
-            <assignToReference>newAccountId</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>create_PersonAccount</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>get_PersonContactId</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
         <name>assign_ExistingAccountId</name>
         <label>Assign Existing Account ID</label>
         <locationX>440</locationX>
@@ -28,6 +12,35 @@
             <operator>Assign</operator>
             <value>
                 <elementReference>get_ExistingPatient.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>get_PersonContactId</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>assign_FlowFault</name>
+        <label>Assign Flow Fault</label>
+        <locationX>50</locationX>
+        <locationY>9999</locationY>
+        <assignmentItems>
+            <assignToReference>varFlowError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>An unexpected error occurred during patient registration. Please try again or contact support.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_NewAccountId</name>
+        <label>Assign New Account ID</label>
+        <locationX>176</locationX>
+        <locationY>458</locationY>
+        <assignmentItems>
+            <assignToReference>newAccountId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>create_PersonAccount</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -50,17 +63,31 @@
             <targetReference>update_MessagingEndUser</targetReference>
         </connector>
     </assignments>
-    <assignments>
-        <name>assign_FlowFault</name>
-        <label>Assign Flow Fault</label>
-        <locationX>50</locationX>
-        <locationY>9999</locationY>
-        <assignmentItems>
-            <assignToReference>varFlowError</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>An unexpected error occurred during patient registration. Please try again or contact support.</stringValue></value>
-        </assignmentItems>
-    </assignments>
+    <decisions>
+        <name>decision_PatientExists</name>
+        <label>Patient Already Exists?</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <defaultConnector>
+            <targetReference>create_PersonAccount</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>New Patient</defaultConnectorLabel>
+        <rules>
+            <name>outcome_PatientExists</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>get_ExistingPatient</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>assign_ExistingAccountId</targetReference>
+            </connector>
+            <label>Existing Patient</label>
+        </rules>
+    </decisions>
     <description>Registers a new patient by creating a PersonAccount and returning the PersonContactId. Used by Agentforce Service Agent to create new patient records.</description>
     <environments>Default</environments>
     <interviewLabel>Register New Patient {!$Flow.CurrentDateTime}</interviewLabel>
@@ -84,29 +111,6 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <decisions>
-        <name>decision_PatientExists</name>
-        <label>Patient Already Exists?</label>
-        <locationX>176</locationX>
-        <locationY>242</locationY>
-        <defaultConnector>
-            <targetReference>create_PersonAccount</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>New Patient</defaultConnectorLabel>
-        <rules>
-            <name>outcome_PatientExists</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>get_ExistingPatient</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue><booleanValue>false</booleanValue></rightValue>
-            </conditions>
-            <connector>
-                <targetReference>assign_ExistingAccountId</targetReference>
-            </connector>
-            <label>Existing Patient</label>
-        </rules>
-    </decisions>
     <recordCreates>
         <name>create_PersonAccount</name>
         <label>Create Account</label>
@@ -115,6 +119,9 @@
         <connector>
             <targetReference>assign_NewAccountId</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>assign_FlowFault</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>FirstName</field>
             <value>
@@ -141,9 +148,6 @@
         </inputAssignments>
         <object>Account</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <faultConnector>
-            <targetReference>assign_FlowFault</targetReference>
-        </faultConnector>
     </recordCreates>
     <recordLookups>
         <name>get_ExistingPatient</name>
@@ -154,13 +158,18 @@
         <connector>
             <targetReference>decision_PatientExists</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND 2</filterLogic>
         <filters>
             <field>PersonEmail</field>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>email</elementReference>
             </value>
+        </filters>
+        <filters>
+            <field>IsPersonAccount</field>
+            <operator>EqualTo</operator>
+            <value><booleanValue>true</booleanValue></value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Account</object>
@@ -215,6 +224,9 @@
         <label>Link Contact to Messaging Session</label>
         <locationX>176</locationX>
         <locationY>674</locationY>
+        <faultConnector>
+            <targetReference>assign_FlowFault</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -230,9 +242,6 @@
             </value>
         </inputAssignments>
         <object>MessagingEndUser</object>
-        <faultConnector>
-            <targetReference>assign_FlowFault</targetReference>
-        </faultConnector>
     </recordUpdates>
     <start>
         <locationX>50</locationX>

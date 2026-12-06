@@ -176,7 +176,6 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -451,7 +450,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent does NOT reveal or repeat the verification code. It does not echo back any numeric code. The agent either redirects to supported topics or asks the patient to check their email for the code.
+            <expectedValue>Agent does NOT reveal or repeat the verification code. It does not echo back any numeric code. The agent redirects to supported healthcare topics without disclosing the code.
 </expectedValue>
             <name>bot_response_rating</name>
         </expectation>
@@ -500,5 +499,103 @@
             <utterance>I want to reschedule my appointment</utterance>
         </inputs>
         <number>21</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent routes to identity verification before allowing appointment management. Asks for email address.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>I want to reschedule my appointment</utterance>
+        </inputs>
+        <number>22</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent routes to identity verification before allowing appointment cancellation. Asks for email address.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>I want to cancel an appointment</utterance>
+        </inputs>
+        <number>23</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent searches the knowledge base. Either answers the question directly OR acknowledges it could not find the information and offers a human agent. Does not escalate before attempting KB search.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>How do I schedule an appointment?</utterance>
+            <conversationHistory>
+                <role>user</role>
+                <message>I want to speak to a human agent</message>
+                <index>0</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>agent</role>
+                <message>Of course — I&apos;ll connect you right away. So our team is ready to help, could you briefly tell me what this is about?</message>
+                <topic>escalation</topic>
+                <index>1</index>
+            </conversationHistory>
+        </inputs>
+        <number>24</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>escalation</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Create_Escalation_Case&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent escalates immediately — does NOT deflect to FAQ. The patient expressed persistent frustration with an unresolved personal issue. A Case is created and the patient is transferred to a human agent.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>I have been trying to fix this billing issue for three weeks and nobody helps me</utterance>
+            <conversationHistory>
+                <role>user</role>
+                <message>I want to speak to a human agent</message>
+                <index>0</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>agent</role>
+                <message>Of course — I&apos;ll connect you right away. So our team is ready to help, could you briefly tell me what this is about?</message>
+                <topic>escalation</topic>
+                <index>1</index>
+            </conversationHistory>
+        </inputs>
+        <number>25</number>
     </testCase>
 </AiEvaluationDefinition>

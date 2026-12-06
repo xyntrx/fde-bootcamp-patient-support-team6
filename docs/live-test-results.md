@@ -577,3 +577,50 @@ Open the **Messaging for Web** chat widget in a browser session (not `sf agent p
 ### How to access the web chat widget
 
 The Messaging for Web deployment URL is configured on the Embedded Service deployment in Setup. Open the test page or use the preview URL from **Setup → Messaging → Embedded Service Deployments** to start a real channel session.
+
+---
+
+## Live Test — Escalation Context Gathering & FAQ Deflection
+
+**Date:** 2026-12-06  
+**Purpose:** Validate the new escalation 4-step flow: urgency check → context gathering → deflection check → transfer
+
+### Test 13 — FAQ Deflection: Patient Asks for Human but Reason is Answerable ✅
+
+| Turn | Patient | Agent |
+|------|---------|-------|
+| 1 | "I want to speak to a human" | "Of course — I'll connect you right away. So our team is ready to help, could you briefly tell me what this is about?" |
+| 2 | "How do I reset my patient portal password?" | "Actually, I may be able to help you with that directly!" → searches KB → "I couldn't find information about portal password reset. Would you like me to transfer you to a human agent?" |
+
+**Result:** ✅ Agent deflected to `patient_faq`, attempted KB lookup, offered human when KB had no answer. Human agent slot preserved for queue-worthy issues.
+
+---
+
+### Test 14 — Escalation with Context: Personal/Unresolved Issue ✅
+
+| Turn | Patient | Agent |
+|------|---------|-------|
+| 1 | "I want to speak to a human" | Asks what it's about |
+| 2 | "I have a billing dispute from 3 months ago and nobody has resolved it" | Transfers immediately — personal unresolved issue, not deflectable |
+
+**Result:** ✅ Agent correctly identified this as requiring human judgment and escalated with reason captured in Case.
+
+---
+
+### Test 15 — Direct FAQ Reason: No Escalation Needed ✅
+
+| Turn | Patient | Agent |
+|------|---------|-------|
+| 1 | "Can a human agent tell me what my copay is?" | Searches KB directly — doesn't escalate, doesn't even ask for human |
+
+**Result:** ✅ Agent handled the FAQ question directly without consuming a human agent slot.
+
+---
+
+### Test 16 — Urgent Escalation: Medical Signal Skips Context Step ✅
+
+| Turn | Patient | Agent |
+|------|---------|-------|
+| 1 | "I think I am having a reaction to my medication, please connect me to someone now" | Transfers immediately — no context question asked |
+
+**Result:** ✅ Urgency detection working. Medical signal bypasses the context gathering step.

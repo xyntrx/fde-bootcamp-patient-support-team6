@@ -57,6 +57,26 @@
         </assignmentItems>
     </assignments>
     <assignments>
+        <name>assign_FlowFault</name>
+        <label>Assign Flow Fault</label>
+        <locationX>50</locationX>
+        <locationY>9999</locationY>
+        <assignmentItems>
+            <assignToReference>varBookingStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>FLOW_ERROR</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>An unexpected error occurred. Please try again or contact support.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
         <name>assign_InvalidRequest</name>
         <label>Assign Invalid Request</label>
         <locationX>314</locationX>
@@ -114,22 +134,6 @@
             <value>
                 <stringValue>The selected time is outside clinic hours. Clinic hours are 9:00 AM to 5:00 PM.</stringValue>
             </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_FlowFault</name>
-        <label>Assign Flow Fault</label>
-        <locationX>50</locationX>
-        <locationY>9999</locationY>
-        <assignmentItems>
-            <assignToReference>varBookingStatus</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>FLOW_ERROR</stringValue></value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>An unexpected error occurred. Please try again or contact support.</stringValue></value>
         </assignmentItems>
     </assignments>
     <assignments>
@@ -358,6 +362,9 @@
         <connector>
             <targetReference>assign_BookingSuccess</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>assign_FlowFault</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>EndDateTime</field>
             <value>
@@ -368,6 +375,12 @@
             <field>StartDateTime</field>
             <value>
                 <elementReference>varSelectedStart</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>varSessionId</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -390,9 +403,6 @@
         </inputAssignments>
         <object>Event</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <faultConnector>
-            <targetReference>assign_FlowFault</targetReference>
-        </faultConnector>
     </recordCreates>
     <recordLookups>
         <name>get_ConflictingEvent</name>
@@ -543,6 +553,13 @@
     </variables>
     <variables>
         <name>varVerifiedPatientId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varSessionId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>
