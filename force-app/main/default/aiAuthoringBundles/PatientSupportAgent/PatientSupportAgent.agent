@@ -610,9 +610,9 @@ subagent Appointment_Management:
                     description: "Human-readable summary of the result."
                     is_displayable: False
                     filter_from_agent: False
-                varAppointmentList: string
+                varAppointmentList: string[]
                     label: "varAppointmentList"
-                    description: "JSON-serialised list of upcoming Event records for the patient. Each entry has Id, Subject, StartDateTime, EndDateTime, WhatId. Parse to display appointment details."
+                    description: "List of upcoming appointments for the patient. Each entry contains Id, Subject, StartDateTime, EndDateTime, and WhatId (doctor reference). Display as a numbered list for the patient to select from."
                     is_displayable: False
                     filter_from_agent: False
         Book_Appintment:
