@@ -158,9 +158,9 @@ Agentforce-based Patient Support Agent for a global healthcare provider. Handles
 
 ---
 
-### ADR-014: Modify/Cancel Flows — SystemModeWithoutSharing
-**Decision:** `Modify_Appointment` and `Cancel_Appointment` flows run in `SystemModeWithoutSharing`.
-**Rationale:** The Einstein Agent license does not support Event Edit/Delete object permissions. The flows have their own authorization logic (`WhoId = varVerifiedPatientId`) that ensures patients can only modify their own appointments. `SystemModeWithoutSharing` bypasses the license restriction while preserving the business-logic security check inside the flow.
+### ADR-014: Appointment Flows — SystemModeWithoutSharing
+**Decision:** `Modify_Appointment`, `Cancel_Appointment`, and `Book_Appointment` flows run in `SystemModeWithoutSharing`.
+**Rationale:** The Einstein Agent license does not support Event Create/Edit/Delete object permissions. `SystemModeWithoutSharing` bypasses the license restriction. Security is preserved at the flow level: Modify and Cancel verify `WhoId = varVerifiedPatientId` before any DML; Book_Appointment uses `VerifiedContactId` (set only after OTP verification) to link the event to the authenticated patient.
 **Date:** 2026-12-05
 **Status:** Deployed ✅
 
