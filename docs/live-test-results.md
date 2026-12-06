@@ -221,7 +221,50 @@ Created:      2026-12-05T18:37:49Z
 
 ---
 
-## Test 8: Escalation ✅
+## Test 8: Modify Appointment ✅
+
+**Purpose:** Verify that a verified patient can reschedule an existing appointment to a new time.
+
+**Setup:** Authenticated as Ashish Tyagi. Appointment booked with Dr. David Kim on Dec 17, 2026 at 10am PST (Event ID: `00UWK00000FZkqX2AT`).
+
+**Conversation:**
+
+| # | Patient says | Agent responds |
+|---|---|---|
+| 1 | "I need to reschedule to 2:00 PM PST on the same day" | "Your appointment has been successfully rescheduled to December 17, 2026, at 2:00 PM PST with Dr. David Kim. The appointment remains 30 minutes long." |
+
+**Salesforce verification:**
+```
+StartDateTime: 2026-12-17T22:00:00Z  (2:00 PM PST — updated ✅)
+EndDateTime:   2026-12-17T22:30:00Z  (auto-calculated)
+```
+
+**What happened:** `Modify_Appointment` flow ran in `SystemModeWithoutSharing`, verified `WhoId = verifiedPatientId`, checked office hours and slot availability (excluding current event), updated the Event record.
+
+**Result:** ✅ Appointment rescheduled. Salesforce Event updated.
+
+---
+
+## Test 9: Cancel Appointment ✅
+
+**Purpose:** Verify that a verified patient can cancel an existing appointment.
+
+**Conversation (continuing after modify):**
+
+| # | Patient says | Agent responds |
+|---|---|---|
+| 1 | "Actually cancel this appointment" | "Please confirm that you want to cancel your appointment with Dr. David Kim on December 17, 2026, at 2:00 PM PST." |
+| 2 | "Yes cancel it" | "Your appointment with Dr. David Kim on December 17, 2026, at 2:00 PM PST has been successfully canceled." |
+
+**Salesforce verification:** Event `00UWK00000FZkqX2AT` — `COUNT() = 0` (deleted) ✅
+
+**What happened:** `Cancel_Appointment` flow ran in `SystemModeWithoutSharing`, verified `WhoId = verifiedPatientId` to confirm patient ownership, then deleted the Event record.
+
+**Result:** ✅ Appointment cancelled. Event deleted from Salesforce.
+
+---
+
+## Test 10: Escalation ✅
 
 **Purpose:** Verify that a patient can be transferred to a human agent with the 911 safety message shown.
 

@@ -193,7 +193,7 @@
             <label>Has Conflict</label>
         </rules>
     </decisions>
-    <description>Modifies an existing patient appointment by updating its start and end times. Validates office hours, rechecks availability (excluding the current event), and verifies the appointment belongs to the verified patient.</description>
+    <description>Modifies an existing patient appointment by updating its start and end times. Security: verifies the appointment belongs to the OTP-authenticated patient (WhoId = varVerifiedPatientId) before any update — a patient cannot modify another patient's appointments. Also validates clinic office hours (9am-5pm PST) and rechecks slot availability (excluding the current event to avoid false conflicts).</description>
     <environments>Default</environments>
     <formulas>
         <name>fxClinicStartHour</name>
@@ -239,6 +239,7 @@
         <value><stringValue>LightningFlowBuilder</stringValue></value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <recordLookups>
         <name>get_Event</name>
         <label>Get Appointment Event</label>
