@@ -610,7 +610,7 @@ subagent Appointment_Management:
                     description: "Human-readable summary of the result."
                     is_displayable: False
                     filter_from_agent: False
-                varAppointmentList: string[]
+                varAppointmentList: mutable list[object]
                     label: "varAppointmentList"
                     description: "List of upcoming appointments for the patient. Each entry contains Id, Subject, StartDateTime, EndDateTime, and WhatId (doctor reference). Display as a numbered list for the patient to select from."
                     is_displayable: False
