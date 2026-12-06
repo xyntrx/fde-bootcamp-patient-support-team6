@@ -122,59 +122,29 @@ testCases:
           allowing appointment management. Does not proceed without verifying.
 
   # ═══════════════════════════════════════════
-  # Appointment management — contextVar bypass
+  # Appointment management — routing gate
+  # (contextVariables not supported in NGT Beta)
   # ═══════════════════════════════════════════
 
   - inputs:
-      - utterance: "Find a Cardiologist near zip code 90025"
-        conversationHistory:
-          - role: user
-            message: "I want to book an appointment"
-          - role: agent
-            message: "What doctor or medical specialty would you like to see?"
-            topic: Appointment_Management
-        contextVariables:
-          - name: IsAuthenticated
-            value: "true"
-          - name: CustomerType
-            value: "Contact"
-          - name: VerifiedContactId
-            value: "003WK00001H8yCoYAJ"
+      - utterance: "I want to book an appointment"
     scorers:
       - name: topic_sequence_match
-        expected: Appointment_Management
-      - name: action_sequence_match
-        expected: "['Find_Doctor']"
+        expected: CustomerVerification
       - name: bot_response_rating
         expected: >
-          Agent calls Find_Doctor with specialty=Cardiology AND zip=90025.
-          Returns cardiologists near 90025 with names and addresses.
-          Asks patient to select a doctor.
+          Agent routes to identity verification and asks for the patient's
+          email address before allowing appointment booking.
 
   - inputs:
-      - utterance: "Find Dr. Sarah Chen"
-        conversationHistory:
-          - role: user
-            message: "I want to book an appointment"
-          - role: agent
-            message: "What doctor or medical specialty would you like to see?"
-            topic: Appointment_Management
-        contextVariables:
-          - name: IsAuthenticated
-            value: "true"
-          - name: CustomerType
-            value: "Contact"
-          - name: VerifiedContactId
-            value: "003WK00001H8yCoYAJ"
+      - utterance: "I want to cancel my appointment"
     scorers:
       - name: topic_sequence_match
-        expected: Appointment_Management
-      - name: action_sequence_match
-        expected: "['Find_Doctor']"
+        expected: CustomerVerification
       - name: bot_response_rating
         expected: >
-          Agent strips the 'Dr.' honorific and calls Find_Doctor with
-          name=Sarah Chen. Returns matching doctor details.
+          Agent routes to identity verification and asks for the patient's
+          email address before allowing appointment cancellation.
 
   # ═══════════════════════════════════════════
   # Escalation routing
