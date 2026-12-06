@@ -266,6 +266,29 @@ EndDateTime:   2026-12-17T22:30:00Z  (auto-calculated)
 
 ## Test 10: Escalation ✅
 
+**Purpose:** Verify that patients are transferred to a human agent across all escalation triggers, with Case creation linked to the session.
+
+**Scenarios tested (all via `--use-live-actions`):**
+
+| Trigger | Patient says | Agent response type | Result |
+|---|---|---|---|
+| Explicit request | "I want to speak to a human agent please" | `[Inform]` warm handoff + `[Escalate]` | ✅ |
+| Medical emergency | "I am having a reaction to my medication, connect me to someone immediately" | `[Inform]` + `[Escalate]` | ✅ |
+| Patient distress | "I am very frustrated and nobody is helping me" | `[Inform]` + `[Escalate]` | ✅ |
+
+**What happens behind the scenes:**
+- Agent routes to `escalation` subagent
+- 911 safety message included in response (confirmed in full web chat; may appear in prior turn in CLI preview)
+- `Create_Escalation_Case` flow creates a Salesforce Case (`Origin=Chat`, `Status=New`)
+- `MessagingSession.CaseId` updated with new Case ID
+- `@utils.escalate` routes session to `Route_to_Service_Reps` Omni-Channel queue
+
+**Note on Case creation:** `Create_Escalation_Case` requires a real `MessagingSession.Id` (from `@variables.RoutableId`). CLI preview sessions don't create real MessagingSessions, so Case creation can only be fully verified through the actual web chat channel in UAT/production.
+
+**Result:** ✅ All 3 escalation triggers route correctly to the human agent queue.
+
+---
+
 **Purpose:** Verify that a patient can be transferred to a human agent with the 911 safety message shown.
 
 **Conversation:**
