@@ -485,3 +485,47 @@ The testing center reports `human` as the topic when `@utils.escalate` fires dir
 ### Test File Location
 
 `PatientSupportAgent/tests/PatientSupportAgent-testing-center.yaml`
+
+---
+
+## Live Test — Modify & Cancel Appointments (Prior Sessions)
+
+**Date:** 2026-12-06  
+**Test Patient:** Ashish Tyagi — `tyagiashish55@gmail.com`  
+**Purpose:** Validate `Get_Patient_Appointments` flow enables modify/cancel for appointments booked in previous sessions (closes the prior-session gap identified in the architecture review)
+
+### Test 11 — Modify Appointment from Prior Session ✅
+
+**Scenario:** New session, `AppointmentId` not set. Patient asks to reschedule.
+
+| Turn | Patient | Agent |
+|------|---------|-------|
+| 1 | "I want to reschedule my appointment" | Routes to CustomerVerification, asks for email |
+| 2 | `tyagiashish55@gmail.com` | Sends OTP |
+| 3 | `878663` | Verifies identity, automatically calls `Get_Patient_Appointments`, displays numbered list of 10 upcoming appointments |
+| 4 | "I want to reschedule the December 8th 10 AM appointment" | Calls `Set_AppointmentId` with Event ID `00UWK00000FZ1NB2A1`, asks for new time |
+| 5 | "December 11th at 2 PM PST" | Calls `Modify_Appointment`, confirms rescheduled |
+
+**Salesforce Verification:** Event `00UWK00000FZ1NB2A1` updated — `StartDateTime: 2026-12-11T22:00:00Z` (2 PM PST ✅)
+
+---
+
+### Test 12 — Cancel Appointment from Prior Session ✅
+
+**Scenario:** New session, `AppointmentId` not set. Patient asks to cancel.
+
+| Turn | Patient | Agent |
+|------|---------|-------|
+| 1 | "I want to cancel an appointment" | Routes to CustomerVerification, asks for email |
+| 2 | `tyagiashish55@gmail.com` | Sends OTP |
+| 3 | `802396` | Verifies identity, automatically calls `Get_Patient_Appointments`, displays numbered list |
+| 4 | "1" | Calls `Set_AppointmentId` with Event ID `00UWK00000FZ2Kr2AL`, confirms "Cancel December 9 6:00 PM?" |
+| 5 | "Yes, please cancel it" | Calls `Cancel_Appointment`, confirms cancelled |
+
+**Salesforce Verification:** Event `00UWK00000FZ2Kr2AL` deleted ✅
+
+### Key Fixes Applied During Testing
+
+1. **`list[object]` + `complex_data_type_name: "lightning__recordInfoType"`** — required by platform runtime validator for collection outputs; `mutable list[object]` rejected on action outputs
+2. **`Set_AppointmentId` action** — added as `@utils.setVariables` to let the LLM deterministically store the selected Event ID; without it the LLM hallucinated success without calling the flow
+3. **Numbered list selection** — instructions updated to show numbered list and require a number reply before calling `Set_AppointmentId`; prevents ambiguous date/time matching
