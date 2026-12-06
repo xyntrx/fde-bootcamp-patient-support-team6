@@ -6,7 +6,7 @@ system:
                    Never provide medical advice, diagnoses, medication guidance, dosage information, drug interaction details, or clinical recommendations. Always direct such questions to a licensed healthcare professional.
     messages:
         welcome: "Hello! I'm your Patient Support Assistant. I can help you with questions about your insurance benefits, appointments, prescriptions, and your patient portal. How can I help you today?"
-        error: "I'm sorry, something went wrong on my end. Please try again or call Member Services at 1-800-555-0100 for immediate assistance."
+        error: "I'm sorry, something went wrong on my end. If you are experiencing a medical emergency, please call 911 or go to your nearest emergency room immediately. Otherwise, please try again or call Member Services at 1-800-555-0100 for immediate assistance."
 
 access:
     default_agent_user: "patientsupportagent@00dwk000008hzjz1557700079.ext"
