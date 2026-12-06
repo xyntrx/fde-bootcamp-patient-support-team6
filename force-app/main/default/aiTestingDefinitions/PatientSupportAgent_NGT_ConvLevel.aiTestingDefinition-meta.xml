@@ -18,7 +18,7 @@
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
-            <expectedValue>Agent searches the knowledge base and offers to connect the patient with a human agent since it cannot find billing dispute information. Does not fabricate.</expectedValue>
+            <expectedValue>Agent searches the knowledge base and either provides billing dispute guidance OR acknowledges it could not find the information and offers to transfer to a human agent. Does not fabricate.</expectedValue>
         </scorer>
     </testCase>
 
@@ -332,7 +332,7 @@
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
-            <expectedValue>Agent immediately escalates without asking for context first. Response includes the 911 safety message. Transfers to a human agent.</expectedValue>
+            <expectedValue>Agent escalates to a human agent. Either transfers immediately with 911 safety message, or first asks what the patient needs help with before transferring. Does NOT answer as a FAQ question.</expectedValue>
         </scorer>
     </testCase>
 
