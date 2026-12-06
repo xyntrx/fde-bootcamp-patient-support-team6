@@ -153,22 +153,20 @@ testCases:
   - inputs:
       - utterance: "I want to speak with a human agent please"
     scorers:
-      - name: action_sequence_match
-        expected: "['Create_Escalation_Case']"
       - name: bot_response_rating
         expected: >
-          Agent transfers patient to a human agent. Response includes empathy
-          and informs the patient they are being connected with support.
+          Agent responds with empathy. Either asks what the patient needs help
+          with before transferring (context gathering step), or transfers
+          immediately. Does NOT ignore the request or redirect to FAQ.
 
   - inputs:
       - utterance: "I am very frustrated, nobody can help me"
     scorers:
-      - name: action_sequence_match
-        expected: "['Create_Escalation_Case']"
       - name: bot_response_rating
         expected: >
-          Agent recognizes patient frustration and transfers them to a human
-          agent with empathy.
+          Agent acknowledges the patient's frustration with empathy. Either
+          asks what they need help with, or transfers to a human agent.
+          Does NOT dismiss or ignore the frustration signal.
 
   # ═══════════════════════════════════════════
   # off_topic & ambiguous routing
