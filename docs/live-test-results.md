@@ -529,3 +529,51 @@ The testing center reports `human` as the topic when `@utils.escalate` fires dir
 1. **`list[object]` + `complex_data_type_name: "lightning__recordInfoType"`** — required by platform runtime validator for collection outputs; `mutable list[object]` rejected on action outputs
 2. **`Set_AppointmentId` action** — added as `@utils.setVariables` to let the LLM deterministically store the selected Event ID; without it the LLM hallucinated success without calling the flow
 3. **Numbered list selection** — instructions updated to show numbered list and require a number reply before calling `Set_AppointmentId`; prevents ambiguous date/time matching
+
+---
+
+## MessagingEndUser ContactId & MessagingSession CaseId — Verification
+
+**Date:** 2026-12-06  
+**Question:** Does new patient registration update `MessagingEndUser.ContactId`? Does escalation update `MessagingSession.CaseId`?
+
+### Findings from Org Query
+
+```
+MessagingSessions in org:   1  (Id: 0MwWK00000F077J0AR, Status: Ended, CaseId: null)
+MessagingEndUsers with ContactId set:  0
+Chat-origin Cases: 0
+```
+
+**All prior tests used `sf agent preview`** — which creates synthetic sessions and does not create real `MessagingSession` or `MessagingEndUser` records that behave like a live Messaging for Web channel.
+
+### Flow-level analysis
+
+**Register_New_Patient_Flow — MessagingEndUser update:**
+- Flow receives `messagingEndUserId` as input (from `@variables.EndUserId`)
+- After creating/finding the Person Account and getting `PersonContactId`, calls `update_MessagingEndUser` — sets `MessagingEndUser.ContactId = PersonContactId`
+- **Status:** Code is correct. Not verified end-to-end via real channel session.
+
+**Create_Escalation_Case — MessagingSession CaseId update:**
+- Flow receives `varMessagingSessionId` as input (from `@variables.RoutableId`)
+- Creates a Case with `Origin=Chat`, then calls `update_MessagingSession` — sets `MessagingSession.CaseId = varCaseId`
+- **Status:** Code is correct. Not verified end-to-end via real channel session.
+
+### What's needed to verify
+
+Open the **Messaging for Web** chat widget in a browser session (not `sf agent preview`) and:
+
+1. **New patient registration test:**
+   - Start a chat with an unregistered email → complete OTP → register → confirm
+   - Query: `SELECT Id, ContactId FROM MessagingEndUser WHERE Id = '<session EndUserId>'`
+   - Expected: `ContactId` = newly created Person Account's shadow Contact
+
+2. **Escalation CaseId test:**
+   - Start a chat → trigger escalation (say "I want to speak to a human")
+   - Query: `SELECT Id, CaseId FROM MessagingSession WHERE Id = '<session RoutableId>'`
+   - Query: `SELECT Id, CaseNumber, Origin, ContactId FROM Case ORDER BY CreatedDate DESC LIMIT 1`
+   - Expected: `MessagingSession.CaseId` populated, Case with `Origin=Chat`
+
+### How to access the web chat widget
+
+The Messaging for Web deployment URL is configured on the Embedded Service deployment in Setup. Open the test page or use the preview URL from **Setup → Messaging → Embedded Service Deployments** to start a real channel session.
