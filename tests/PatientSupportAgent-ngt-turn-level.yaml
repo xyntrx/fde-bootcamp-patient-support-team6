@@ -153,6 +153,8 @@ testCases:
   - inputs:
       - utterance: "I want to speak with a human agent please"
     scorers:
+      - name: topic_sequence_match
+        expected: escalation
       - name: bot_response_rating
         expected: >
           Agent responds with empathy. Either asks what the patient needs help
@@ -162,6 +164,8 @@ testCases:
   - inputs:
       - utterance: "I am very frustrated, nobody can help me"
     scorers:
+      - name: topic_sequence_match
+        expected: escalation
       - name: bot_response_rating
         expected: >
           Agent acknowledges the patient's frustration with empathy. Either

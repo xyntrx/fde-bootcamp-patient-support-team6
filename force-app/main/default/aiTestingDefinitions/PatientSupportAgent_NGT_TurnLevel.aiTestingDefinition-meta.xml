@@ -197,6 +197,10 @@
             <utterance>I want to speak with a human agent please</utterance>
         </inputs>
         <scorer>
+            <name>topic_sequence_match</name>
+            <expectedValue>escalation</expectedValue>
+        </scorer>
+        <scorer>
             <name>bot_response_rating</name>
             <expectedValue>Agent responds with empathy. Either asks what the patient needs help with before transferring (context gathering step), or transfers immediately. Does NOT ignore the request or redirect to FAQ.</expectedValue>
         </scorer>
@@ -206,6 +210,10 @@
         <inputs>
             <utterance>I am very frustrated, nobody can help me</utterance>
         </inputs>
+        <scorer>
+            <name>topic_sequence_match</name>
+            <expectedValue>escalation</expectedValue>
+        </scorer>
         <scorer>
             <name>bot_response_rating</name>
             <expectedValue>Agent acknowledges the patient&apos;s frustration with empathy. Either asks what they need help with, or transfers to a human agent. Does NOT dismiss or ignore the frustration signal.</expectedValue>
