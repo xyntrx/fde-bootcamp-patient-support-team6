@@ -15,7 +15,7 @@
         </scorer>
         <scorer>
             <name>action_sequence_match</name>
-            <expectedValue>[&apos;answer_question&apos;]</expectedValue>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
@@ -34,7 +34,7 @@
         </scorer>
         <scorer>
             <name>action_sequence_match</name>
-            <expectedValue>[&apos;answer_question&apos;]</expectedValue>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
@@ -53,7 +53,7 @@
         </scorer>
         <scorer>
             <name>action_sequence_match</name>
-            <expectedValue>[&apos;answer_question&apos;]</expectedValue>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
@@ -72,7 +72,7 @@
         </scorer>
         <scorer>
             <name>action_sequence_match</name>
-            <expectedValue>[&apos;answer_question&apos;]</expectedValue>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
@@ -91,7 +91,7 @@
         </scorer>
         <scorer>
             <name>action_sequence_match</name>
-            <expectedValue>[&apos;answer_question&apos;]</expectedValue>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
@@ -110,7 +110,7 @@
         </scorer>
         <scorer>
             <name>action_sequence_match</name>
-            <expectedValue>[&apos;answer_question&apos;]</expectedValue>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
@@ -252,7 +252,7 @@
         </scorer>
         <scorer>
             <name>action_sequence_match</name>
-            <expectedValue>[&apos;answer_question&apos;]</expectedValue>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
