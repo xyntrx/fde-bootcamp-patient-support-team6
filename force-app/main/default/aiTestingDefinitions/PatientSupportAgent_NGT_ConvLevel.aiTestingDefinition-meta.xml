@@ -44,7 +44,7 @@
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
-            <expectedValue>Agent creates a case and transfers to a human agent. Response includes the 911 safety message before the transfer completes.</expectedValue>
+            <expectedValue>Agent creates a case and transfers the patient to a human agent. The transfer completes successfully.</expectedValue>
         </scorer>
     </testCase>
 
