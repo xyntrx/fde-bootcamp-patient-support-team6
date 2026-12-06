@@ -171,3 +171,53 @@ Agentforce-based Patient Support Agent for a global healthcare provider. Handles
 - Compliance guardrails (what should the agent never do or say?)
 - Knowledge Base setup in UAT sandbox (RAG config ID differs from dev org)
 - Doctor Salesforce User mapping — when doctors become users, Activity sharing and Doctor__c Sharing Rules will need to be revisited (see ADR-013)
+
+### ADR-015: Appointment History — Get_Patient_Appointments Flow
+**Decision:** Add `Get_Patient_Appointments` flow and action to the `Appointment_Management` subagent. When `AppointmentId` is blank (new session), agent automatically retrieves up to 5 upcoming Events by `WhoId = VerifiedContactId`, displays them as a numbered list, and uses a `Set_AppointmentId` `@utils.setVariables` action to store the selected Event ID before calling Modify or Cancel.
+**Rationale:** Prior sessions do not carry `AppointmentId` forward. Without this flow, modify/cancel silently failed with `INVALID_REQUEST` for any appointment not booked in the current session — the most common real-world scenario.
+**Key details:**
+- Flow output type: `list[object]` + `complex_data_type_name: lightning__recordInfoType` (required by platform runtime validator)
+- Numbered list + `Set_AppointmentId` before Modify/Cancel prevents LLM hallucination of success
+- Returns up to 5 appointments ordered by `StartDateTime ASC`
+**Date:** 2026-12-06
+**Status:** Deployed ✅ — Live tested (modify Dec 8 → Dec 11, cancel Dec 9 6 PM)
+
+---
+
+### ADR-016: Security Hardening — filter_from_agent and Clinical Guardrail
+**Decision:** Two security improvements applied to the agent:
+1. `verificationCode` output on `Send_Email_Verification_Code` set to `filter_from_agent: True` — OTP code no longer appears in LLM context, preventing accidental echo-back
+2. `varCreatedEventId` on `Book_Appintment` set to `filter_from_agent: True` — raw Salesforce IDs hidden from LLM
+3. Clinical advice guardrail added to global `system: instructions:` — agent can never provide medical advice, diagnoses, medication guidance, dosage information, or drug interactions
+**Rationale:** Healthcare compliance requires that OTP codes and Salesforce IDs never appear in LLM-visible context. Clinical advice from a non-licensed AI is a liability risk in healthcare.
+**Date:** 2026-12-06
+**Status:** Deployed ✅
+
+---
+
+### ADR-017: Fault Tolerance — Flow Error Handlers
+**Decision:** All five DML-containing flows (`Book_Appointment`, `Modify_Appointment`, `Cancel_Appointment`, `Create_Escalation_Case`, `Register_New_Patient_Flow`) now have `faultConnector` → `assign_FlowFault` on every `recordCreates`, `recordUpdates`, and `recordDeletes` element.
+**Rationale:** Without fault handlers, governor limit errors, trigger failures, or validation rule violations throw unhandled exceptions. The LLM receives a generic platform error and may hallucinate a success response. Fault connectors return a `FLOW_ERROR` status with a user-friendly message.
+**Date:** 2026-12-06
+**Status:** Deployed ✅
+
+---
+
+### ADR-018: Duplicate Patient Prevention — Register_New_Patient_Flow
+**Decision:** `Register_New_Patient_Flow` now checks for an existing `Account` by `PersonEmail` before creating a new Person Account. If a match is found, the flow skips creation and returns the existing shadow `ContactId`.
+**Rationale:** Without this check, re-running the registration flow (e.g. if OTP returned empty `customerId` unexpectedly) created duplicate Person Accounts for the same email.
+**Date:** 2026-12-06
+**Status:** Deployed ✅
+
+---
+
+### ADR-019: Escalation — Context Gathering and FAQ Deflection
+**Decision:** The `escalation` subagent now follows a 4-step flow before transferring:
+1. **Urgency check** — if medical emergency/safety signal detected, skip to transfer immediately
+2. **Context gathering** — ask one question to understand what the patient needs (skip if reason already stated)
+3. **Deflection check** — if the stated reason is a general/how-to question the KB can answer, route to `patient_faq` instead of escalating; only escalate for personal data, complaints, unresolved issues, or matters requiring human judgment
+4. **Transfer** — include 911 safety message, pass reason as `varReason` to `Create_Escalation_Case` so `Case.Subject` and `Case.Description` are meaningful for the receiving human agent
+
+**Rationale:** Two problems solved: (1) human agents receiving chats had no context — `Case.Description` was always generic; (2) patients asking general questions were consuming human agent slots unnecessarily. The deflection check reduces queue volume while still guaranteeing patients can reach a human if the KB cannot help.
+**Date:** 2026-12-06
+**Status:** Deployed ✅
