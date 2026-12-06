@@ -74,7 +74,7 @@ variables:
         label: "Last Name"
 
 knowledge:
-    rag_feature_config_id: "ARFPC_1JDg7000006VyFlGAK"
+    rag_feature_config_id: "ARFPC_1JDWK0000003rm94AA"
     citations_enabled: True
     citations_url: ""
 
@@ -115,9 +115,9 @@ subagent patient_faq:
     description: "Answers general, non-personalised healthcare policy questions grounded on the Patient Support Knowledge Base — how insurance benefits work, appointment scheduling policies, prescription processes, and patient portal guidance. Never handles requests to book, reschedule, or cancel an appointment, and never accesses or returns patient-specific data."
     reasoning:
         instructions: ->
-            |For every patient question, call {!@actions.answer_question} before responding.
-             If the knowledge summary it returns addresses the question, use it as your answer. Keep responses empathetic, clear, and in plain language. Do not add any information beyond what {!@actions.answer_question} returns.
-             If the knowledge summary is empty or does not address the question, do NOT fabricate an answer. Instead, tell the patient honestly that you were unable to find that information, and ask if they would like to be transferred to a human agent who can help. If the patient confirms they want to be transferred, use {!@actions.go_to_escalation}.
+            |You MUST call {!@actions.answer_question} as your FIRST action on every patient question. Do NOT respond before calling it. Do NOT skip it. This is mandatory — there are no exceptions.
+             After {!@actions.answer_question} returns: if the knowledge summary addresses the question, use it as your answer. Keep responses empathetic, clear, and in plain language. Do not add any information beyond what the action returns.
+             Only after calling {!@actions.answer_question} and receiving an empty or unhelpful result: tell the patient honestly that you were unable to find that information, and ask if they would like to be transferred to a human agent who can help. If the patient confirms, use {!@actions.go_to_escalation}.
         actions:
             answer_question: @actions.AnswerQuestionsWithKnowledge
                 with query = ...
