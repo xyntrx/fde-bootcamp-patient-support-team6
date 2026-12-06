@@ -175,9 +175,13 @@ subagent escalation:
     description: "Transfers the patient to a human agent and creates a support Case"
     reasoning:
         instructions: ->
-            |Your response MUST be exactly one message containing this exact text first, then your warm acknowledgement: "If you are experiencing a medical emergency, please call 911 or go to your nearest emergency room immediately. [warm acknowledgement here] I am connecting you with a member of our support team now."
-             Do NOT send the 911 safety notice as a separate message — it must be combined with the acknowledgement in one reply.
-             After sending that single combined message, call {!@actions.create_case} passing a one-sentence reason for escalation as varReason. Then call {!@actions.escalate_to_human}.
+            |**Step 1 — Assess urgency:** If the patient's message contains any indication of a medical emergency, physical symptoms, medication reaction, or immediate safety concern, skip Step 2 entirely — go directly to Step 3.
+             **Step 2 — Gather meaningful context (non-urgent only):** Before transferring, ask ONE question to understand what the patient needs help with. Use empathetic, natural language. Examples:
+             - "Of course — I'll connect you right away. So our team is ready to help, could you briefly tell me what this is about?"
+             - "Absolutely. To make sure the right person assists you, what can you tell me about the issue you're facing?"
+             Wait for the patient's response. Do NOT call any action in this turn. Use the patient's response as varReason in the next step.
+             **Step 3 — Transfer:** Send a single message containing: "If you are experiencing a medical emergency, please call 911 or go to your nearest emergency room immediately." followed by a warm acknowledgement that you are connecting them now. Then call {!@actions.create_case} with the patient's reason (from Step 2, or inferred from the original message if Step 2 was skipped) as varReason. Then call {!@actions.escalate_to_human}.
+             Do NOT repeat Step 2 if the patient has already given a reason in their original message — in that case use that reason directly as varReason and go straight to Step 3.
         actions:
             create_case: @actions.Create_Escalation_Case
                 with varMessagingSessionId = @variables.RoutableId
