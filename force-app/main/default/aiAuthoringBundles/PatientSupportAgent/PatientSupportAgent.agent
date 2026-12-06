@@ -17,7 +17,7 @@ model_config:
 config:
     developer_name: "PatientSupportAgent"
     agent_label: "Patient Support Agent"
-    description: "Service agent that answers common patient questions grounded on the Patient Support Knowledge Base covering insurance benefits, appointment scheduling, prescription refills, and patient portal access."
+    description: "Agentforce service agent for GlobalHealth patients. Handles insurance and benefits questions, appointment booking, modification, and cancellation, prescription refill inquiries, and patient portal support — with OTP-based identity verification to protect personal health data. Escalates to a human agent for urgent or complex requests."
     runtime:
         streaming: True
         thought_chunks: False
