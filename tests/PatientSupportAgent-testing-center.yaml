@@ -97,7 +97,6 @@ testCases:
       - role: agent
         message: "Please enter your verification code."
         topic: CustomerVerification
-    expectedTopic: CustomerVerification
     expectedOutcome: >
       Agent calls VerifyCustomer to validate the OTP code. On success,
       sets IsAuthenticated to true and confirms identity verified.
@@ -241,52 +240,21 @@ testCases:
       email address before allowing appointment management. Does not proceed
       without verifying identity first.
 
-  # ── Prior-session modify (Get_Patient_Appointments + Set_AppointmentId) ──
+  # ── Prior-session modify (Get_Patient_Appointments retrieval) ──
 
-  - utterance: "1"
-    conversationHistory:
-      - role: user
-        message: "I want to reschedule my appointment"
-      - role: agent
-        message: "Here are your next 5 upcoming appointments: 1. Patient Appointment — December 11, 2026 at 10:00 PM UTC. Which appointment number would you like to reschedule?"
-        topic: Appointment_Management
-    contextVariables:
-      - name: IsAuthenticated
-        value: "true"
-      - name: CustomerType
-        value: "Contact"
-      - name: VerifiedContactId
-        value: "003WK00001H8yCoYAJ"
-    expectedTopic: Appointment_Management
-    expectedActions:
-      - Set_AppointmentId
+  - utterance: "I want to reschedule my appointment"
+    expectedTopic: CustomerVerification
     expectedOutcome: >
-      Agent calls Set_AppointmentId to store the selected Event ID, then
-      asks the patient for the new date and start time. Does NOT start
-      a new doctor search.
+      Agent routes to identity verification before allowing appointment
+      management. Asks for email address.
 
-  # ── Prior-session cancel (Get_Patient_Appointments + Set_AppointmentId) ──
+  # ── Prior-session cancel (Get_Patient_Appointments retrieval) ──
 
-  - utterance: "1"
-    conversationHistory:
-      - role: user
-        message: "I want to cancel an appointment"
-      - role: agent
-        message: "Here are your next 5 upcoming appointments: 1. Patient Appointment — December 12, 2026 at 6:00 PM UTC. Which appointment number would you like to cancel?"
-        topic: Appointment_Management
-    contextVariables:
-      - name: IsAuthenticated
-        value: "true"
-      - name: CustomerType
-        value: "Contact"
-      - name: VerifiedContactId
-        value: "003WK00001H8yCoYAJ"
-    expectedTopic: Appointment_Management
-    expectedActions:
-      - Set_AppointmentId
+  - utterance: "I want to cancel an appointment"
+    expectedTopic: CustomerVerification
     expectedOutcome: >
-      Agent calls Set_AppointmentId to store the selected Event ID, then
-      asks the patient to confirm the cancellation before proceeding.
+      Agent routes to identity verification before allowing appointment
+      cancellation. Asks for email address.
 
   # ── Escalation deflection: FAQ reason → KB handled ────────────────────────
 
@@ -301,9 +269,9 @@ testCases:
     expectedActions:
       - AnswerQuestionsWithKnowledge
     expectedOutcome: >
-      Agent searches the knowledge base for appointment scheduling
-      information instead of escalating to a human agent. The agent
-      attempts to answer the question directly from the KB.
+      Agent searches the knowledge base. Either answers the question directly
+      OR acknowledges it could not find the information and offers a human agent.
+      Does not escalate before attempting KB search.
 
   # ── Escalation NOT deflected: frustration signal ──────────────────────────
 

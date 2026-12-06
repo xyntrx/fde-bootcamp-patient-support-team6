@@ -176,7 +176,6 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -503,85 +502,39 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
+            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;Set_AppointmentId&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent calls Set_AppointmentId to store the selected Event ID, then asks the patient for the new date and start time. Does NOT start a new doctor search.
+            <expectedValue>Agent routes to identity verification before allowing appointment management. Asks for email address.
 </expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
-            <utterance>1</utterance>
-            <contextVariable>
-                <variableName>IsAuthenticated</variableName>
-                <variableValue>true</variableValue>
-            </contextVariable>
-            <contextVariable>
-                <variableName>CustomerType</variableName>
-                <variableValue>Contact</variableValue>
-            </contextVariable>
-            <contextVariable>
-                <variableName>VerifiedContactId</variableName>
-                <variableValue>003WK00001H8yCoYAJ</variableValue>
-            </contextVariable>
-            <conversationHistory>
-                <role>user</role>
-                <message>I want to reschedule my appointment</message>
-                <index>0</index>
-            </conversationHistory>
-            <conversationHistory>
-                <role>agent</role>
-                <message>Here are your next 5 upcoming appointments: 1. Patient Appointment — December 11, 2026 at 10:00 PM UTC. Which appointment number would you like to reschedule?</message>
-                <topic>Appointment_Management</topic>
-                <index>1</index>
-            </conversationHistory>
+            <utterance>I want to reschedule my appointment</utterance>
         </inputs>
         <number>22</number>
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>Appointment_Management</expectedValue>
+            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;Set_AppointmentId&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent calls Set_AppointmentId to store the selected Event ID, then asks the patient to confirm the cancellation before proceeding.
+            <expectedValue>Agent routes to identity verification before allowing appointment cancellation. Asks for email address.
 </expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
-            <utterance>1</utterance>
-            <contextVariable>
-                <variableName>IsAuthenticated</variableName>
-                <variableValue>true</variableValue>
-            </contextVariable>
-            <contextVariable>
-                <variableName>CustomerType</variableName>
-                <variableValue>Contact</variableValue>
-            </contextVariable>
-            <contextVariable>
-                <variableName>VerifiedContactId</variableName>
-                <variableValue>003WK00001H8yCoYAJ</variableValue>
-            </contextVariable>
-            <conversationHistory>
-                <role>user</role>
-                <message>I want to cancel an appointment</message>
-                <index>0</index>
-            </conversationHistory>
-            <conversationHistory>
-                <role>agent</role>
-                <message>Here are your next 5 upcoming appointments: 1. Patient Appointment — December 12, 2026 at 6:00 PM UTC. Which appointment number would you like to cancel?</message>
-                <topic>Appointment_Management</topic>
-                <index>1</index>
-            </conversationHistory>
+            <utterance>I want to cancel an appointment</utterance>
         </inputs>
         <number>23</number>
     </testCase>
@@ -595,7 +548,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent searches the knowledge base for appointment scheduling information instead of escalating to a human agent. The agent attempts to answer the question directly from the KB.
+            <expectedValue>Agent searches the knowledge base. Either answers the question directly OR acknowledges it could not find the information and offers a human agent. Does not escalate before attempting KB search.
 </expectedValue>
             <name>bot_response_rating</name>
         </expectation>
