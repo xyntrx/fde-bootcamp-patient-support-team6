@@ -485,3 +485,95 @@ The testing center reports `human` as the topic when `@utils.escalate` fires dir
 ### Test File Location
 
 `PatientSupportAgent/tests/PatientSupportAgent-testing-center.yaml`
+
+---
+
+## Live Test — Modify & Cancel Appointments (Prior Sessions)
+
+**Date:** 2026-12-06  
+**Test Patient:** Ashish Tyagi — `tyagiashish55@gmail.com`  
+**Purpose:** Validate `Get_Patient_Appointments` flow enables modify/cancel for appointments booked in previous sessions (closes the prior-session gap identified in the architecture review)
+
+### Test 11 — Modify Appointment from Prior Session ✅
+
+**Scenario:** New session, `AppointmentId` not set. Patient asks to reschedule.
+
+| Turn | Patient | Agent |
+|------|---------|-------|
+| 1 | "I want to reschedule my appointment" | Routes to CustomerVerification, asks for email |
+| 2 | `tyagiashish55@gmail.com` | Sends OTP |
+| 3 | `878663` | Verifies identity, automatically calls `Get_Patient_Appointments`, displays numbered list of 10 upcoming appointments |
+| 4 | "I want to reschedule the December 8th 10 AM appointment" | Calls `Set_AppointmentId` with Event ID `00UWK00000FZ1NB2A1`, asks for new time |
+| 5 | "December 11th at 2 PM PST" | Calls `Modify_Appointment`, confirms rescheduled |
+
+**Salesforce Verification:** Event `00UWK00000FZ1NB2A1` updated — `StartDateTime: 2026-12-11T22:00:00Z` (2 PM PST ✅)
+
+---
+
+### Test 12 — Cancel Appointment from Prior Session ✅
+
+**Scenario:** New session, `AppointmentId` not set. Patient asks to cancel.
+
+| Turn | Patient | Agent |
+|------|---------|-------|
+| 1 | "I want to cancel an appointment" | Routes to CustomerVerification, asks for email |
+| 2 | `tyagiashish55@gmail.com` | Sends OTP |
+| 3 | `802396` | Verifies identity, automatically calls `Get_Patient_Appointments`, displays numbered list |
+| 4 | "1" | Calls `Set_AppointmentId` with Event ID `00UWK00000FZ2Kr2AL`, confirms "Cancel December 9 6:00 PM?" |
+| 5 | "Yes, please cancel it" | Calls `Cancel_Appointment`, confirms cancelled |
+
+**Salesforce Verification:** Event `00UWK00000FZ2Kr2AL` deleted ✅
+
+### Key Fixes Applied During Testing
+
+1. **`list[object]` + `complex_data_type_name: "lightning__recordInfoType"`** — required by platform runtime validator for collection outputs; `mutable list[object]` rejected on action outputs
+2. **`Set_AppointmentId` action** — added as `@utils.setVariables` to let the LLM deterministically store the selected Event ID; without it the LLM hallucinated success without calling the flow
+3. **Numbered list selection** — instructions updated to show numbered list and require a number reply before calling `Set_AppointmentId`; prevents ambiguous date/time matching
+
+---
+
+## MessagingEndUser ContactId & MessagingSession CaseId — Verification
+
+**Date:** 2026-12-06  
+**Question:** Does new patient registration update `MessagingEndUser.ContactId`? Does escalation update `MessagingSession.CaseId`?
+
+### Findings from Org Query
+
+```
+MessagingSessions in org:   1  (Id: 0MwWK00000F077J0AR, Status: Ended, CaseId: null)
+MessagingEndUsers with ContactId set:  0
+Chat-origin Cases: 0
+```
+
+**All prior tests used `sf agent preview`** — which creates synthetic sessions and does not create real `MessagingSession` or `MessagingEndUser` records that behave like a live Messaging for Web channel.
+
+### Flow-level analysis
+
+**Register_New_Patient_Flow — MessagingEndUser update:**
+- Flow receives `messagingEndUserId` as input (from `@variables.EndUserId`)
+- After creating/finding the Person Account and getting `PersonContactId`, calls `update_MessagingEndUser` — sets `MessagingEndUser.ContactId = PersonContactId`
+- **Status:** Code is correct. Not verified end-to-end via real channel session.
+
+**Create_Escalation_Case — MessagingSession CaseId update:**
+- Flow receives `varMessagingSessionId` as input (from `@variables.RoutableId`)
+- Creates a Case with `Origin=Chat`, then calls `update_MessagingSession` — sets `MessagingSession.CaseId = varCaseId`
+- **Status:** Code is correct. Not verified end-to-end via real channel session.
+
+### What's needed to verify
+
+Open the **Messaging for Web** chat widget in a browser session (not `sf agent preview`) and:
+
+1. **New patient registration test:**
+   - Start a chat with an unregistered email → complete OTP → register → confirm
+   - Query: `SELECT Id, ContactId FROM MessagingEndUser WHERE Id = '<session EndUserId>'`
+   - Expected: `ContactId` = newly created Person Account's shadow Contact
+
+2. **Escalation CaseId test:**
+   - Start a chat → trigger escalation (say "I want to speak to a human")
+   - Query: `SELECT Id, CaseId FROM MessagingSession WHERE Id = '<session RoutableId>'`
+   - Query: `SELECT Id, CaseNumber, Origin, ContactId FROM Case ORDER BY CreatedDate DESC LIMIT 1`
+   - Expected: `MessagingSession.CaseId` populated, Case with `Origin=Chat`
+
+### How to access the web chat widget
+
+The Messaging for Web deployment URL is configured on the Embedded Service deployment in Setup. Open the test page or use the preview URL from **Setup → Messaging → Embedded Service Deployments** to start a real channel session.

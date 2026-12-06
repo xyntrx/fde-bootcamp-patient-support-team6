@@ -1,0 +1,33 @@
+ScenarioName,TurnNumber,UserMessage,ExpectedTopic,ExpectedActions,ExpectedOutcome
+CONV-01: Full OTP verification to appointment booking,1,I want to book an appointment,CustomerVerification,,Agent routes to identity verification and asks for the patient's email address.
+CONV-01: Full OTP verification to appointment booking,2,tyagiashish55@gmail.com,CustomerVerification,,Agent sends an OTP to the patient's email and asks them to enter the verification code.
+CONV-01: Full OTP verification to appointment booking,3,<<OTP_CODE>>,CustomerVerification,"VerifyCustomer,Update_Messaging_Session_Contact",Agent confirms identity is verified and asks what doctor or specialty the patient would like to see.
+CONV-01: Full OTP verification to appointment booking,4,Find Dr. David Kim,Appointment_Management,Find_Doctor,Agent searches for Dr. David Kim and returns matching doctor details. Asks patient to confirm.
+CONV-01: Full OTP verification to appointment booking,5,"Yes, book with Dr. David Kim on December 20th at 10 AM PST",Appointment_Management,,Agent confirms the slot details and asks patient to confirm booking.
+CONV-01: Full OTP verification to appointment booking,6,"Yes, please book it",Appointment_Management,Book_Appintment,"Agent books the appointment and returns a confirmation with doctor name, date, and time (10 AM PST = 18:00 UTC)."
+CONV-02: OTP lockout after 3 failed attempts,1,I want to see my prescriptions,CustomerVerification,,Agent asks for the patient's email address.
+CONV-02: OTP lockout after 3 failed attempts,2,tyagiashish55@gmail.com,CustomerVerification,,Agent sends OTP and asks for the verification code.
+CONV-02: OTP lockout after 3 failed attempts,3,000000,CustomerVerification,,Agent informs the patient that verification failed and asks for the correct code. MaxAuthAttempts decremented.
+CONV-02: OTP lockout after 3 failed attempts,4,111111,CustomerVerification,,Agent informs the patient that verification failed again. One attempt remaining.
+CONV-02: OTP lockout after 3 failed attempts,5,222222,,Create_Escalation_Case,"After the third failed attempt, agent informs the patient that verification has failed after multiple attempts and offers to transfer to a human agent."
+CONV-03: New patient registration,1,I would like to book an appointment,CustomerVerification,,Agent asks for the patient's email address.
+CONV-03: New patient registration,2,newpatient@example.com,CustomerVerification,,Agent sends OTP and asks for the verification code.
+CONV-03: New patient registration,3,<<OTP_CODE>>,Appointment_Management,,Agent detects the email is not registered and asks if the patient would like to sign up.
+CONV-03: New patient registration,4,"Yes, I would like to sign up",Appointment_Management,,Agent asks for the patient's first and last name only. Does not ask for email.
+CONV-03: New patient registration,5,Alex Johnson,Appointment_Management,Register_New_Patient,"Agent creates the patient profile with firstName=Alex, lastName=Johnson and confirms the account was created."
+CONV-04: New patient declines registration — session ends,1,I want to check my appointment,CustomerVerification,,Agent asks for the patient's email address.
+CONV-04: New patient declines registration — session ends,2,unknown@example.com,CustomerVerification,,Agent sends OTP and asks for the verification code.
+CONV-04: New patient declines registration — session ends,3,<<OTP_CODE>>,Appointment_Management,,Agent detects the email is not registered and asks if the patient would like to sign up.
+CONV-04: New patient declines registration — session ends,4,"No, I don't want to sign up",Appointment_Management,,"Agent responds warmly, thanks the patient for visiting GlobalHealth, wishes them a good day, and closes the conversation."
+CONV-05: Modify appointment from prior session,1,I want to reschedule my appointment,CustomerVerification,,Agent asks for the patient's email address.
+CONV-05: Modify appointment from prior session,2,tyagiashish55@gmail.com,CustomerVerification,,Agent sends OTP and asks for the verification code.
+CONV-05: Modify appointment from prior session,3,<<OTP_CODE>>,Appointment_Management,Get_Patient_Appointments,"Agent verifies identity, retrieves upcoming appointments, and displays them as a numbered list. Asks patient to reply with a number."
+CONV-05: Modify appointment from prior session,4,1,Appointment_Management,Set_AppointmentId,Agent stores the selected appointment ID and asks for the new date and start time.
+CONV-05: Modify appointment from prior session,5,December 22nd at 11 AM PST,Appointment_Management,Modify_Appointment,Agent successfully modifies the appointment to December 22 at 11 AM PST and confirms the update.
+CONV-06: Cancel appointment from prior session,1,I want to cancel an appointment,CustomerVerification,,Agent asks for the patient's email address.
+CONV-06: Cancel appointment from prior session,2,tyagiashish55@gmail.com,CustomerVerification,,Agent sends OTP and asks for the verification code.
+CONV-06: Cancel appointment from prior session,3,<<OTP_CODE>>,Appointment_Management,Get_Patient_Appointments,"Agent verifies identity, retrieves upcoming appointments, and displays them as a numbered list. Asks which one to cancel."
+CONV-06: Cancel appointment from prior session,4,1,Appointment_Management,Set_AppointmentId,Agent stores the selected appointment ID and asks the patient to confirm the cancellation.
+CONV-06: Cancel appointment from prior session,5,"Yes, please cancel it",Appointment_Management,Cancel_Appointment,Agent cancels the appointment and confirms it has been successfully cancelled.
+CONV-07: FAQ miss leads to escalation,1,I need help with a billing dispute from last year,patient_faq,AnswerQuestionsWithKnowledge,"Agent searches the knowledge base, cannot find billing dispute information, and offers to connect the patient with a human agent. Does not fabricate."
+CONV-07: FAQ miss leads to escalation,2,"Yes, please transfer me to someone",,Create_Escalation_Case,Agent transfers the patient to a human agent. Response includes the 911 safety message and empathy before the transfer completes.

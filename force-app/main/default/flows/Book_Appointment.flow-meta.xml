@@ -36,7 +36,6 @@
             </value>
         </assignmentItems>
     </assignments>
-
     <assignments>
         <name>assign_DoctorNotFound</name>
         <label>Assign Doctor Not Found</label>
@@ -115,6 +114,22 @@
             <value>
                 <stringValue>The selected time is outside clinic hours. Clinic hours are 9:00 AM to 5:00 PM.</stringValue>
             </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_FlowFault</name>
+        <label>Assign Flow Fault</label>
+        <locationX>50</locationX>
+        <locationY>9999</locationY>
+        <assignmentItems>
+            <assignToReference>varBookingStatus</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>FLOW_ERROR</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>An unexpected error occurred. Please try again or contact support.</stringValue></value>
         </assignmentItems>
     </assignments>
     <assignments>
@@ -298,6 +313,11 @@
         <scale>2</scale>
     </formulas>
     <formulas>
+        <name>fxSelectedEnd</name>
+        <dataType>DateTime</dataType>
+        <expression>{!varSelectedStart} + (30 / 1440)</expression>
+    </formulas>
+    <formulas>
         <name>fxSelectedEndHour</name>
         <dataType>Number</dataType>
         <expression>MOD(({!varSelectedEnd} - DATETIMEVALUE(DATEVALUE({!varSelectedEnd}))) * 24 - 8 + 24, 24)</expression>
@@ -308,11 +328,6 @@
         <dataType>Number</dataType>
         <expression>MOD(({!varSelectedStart} - DATETIMEVALUE(DATEVALUE({!varSelectedStart}))) * 24 - 8 + 24, 24)</expression>
         <scale>2</scale>
-    </formulas>
-    <formulas>
-        <name>fxSelectedEnd</name>
-        <dataType>DateTime</dataType>
-        <expression>{!varSelectedStart} + (30 / 1440)</expression>
     </formulas>
     <interviewLabel>Book Appointment {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Book Appointment</label>
@@ -335,7 +350,6 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <runInMode>SystemModeWithoutSharing</runInMode>
     <recordCreates>
         <name>create_Appointment</name>
         <label>Create Appointment</label>
@@ -376,6 +390,9 @@
         </inputAssignments>
         <object>Event</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
+        <faultConnector>
+            <targetReference>assign_FlowFault</targetReference>
+        </faultConnector>
     </recordCreates>
     <recordLookups>
         <name>get_ConflictingEvent</name>
@@ -466,6 +483,7 @@
         <queriedFields>Name</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <start>
         <locationX>196</locationX>
         <locationY>0</locationY>

@@ -1,35 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>49.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
-        <name>assign_InvalidRequest</name>
-        <label>Assign Invalid Request</label>
+        <name>assign_FlowFault</name>
+        <label>Assign Flow Fault</label>
         <locationX>50</locationX>
-        <locationY>242</locationY>
+        <locationY>9999</locationY>
         <assignmentItems>
             <assignToReference>varStatus</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>INVALID_REQUEST</stringValue></value>
+            <value><stringValue>FLOW_ERROR</stringValue></value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>varMessage</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>Invalid request: Event ID and verified patient ID are required.</stringValue></value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_NotFound</name>
-        <label>Assign Not Found</label>
-        <locationX>400</locationX>
-        <locationY>458</locationY>
-        <assignmentItems>
-            <assignToReference>varStatus</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>NOT_FOUND</stringValue></value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>Appointment not found or does not belong to this patient.</stringValue></value>
+            <value><stringValue>An unexpected error occurred. Please try again or contact support.</stringValue></value>
         </assignmentItems>
     </assignments>
     <assignments>
@@ -40,42 +26,58 @@
         <assignmentItems>
             <assignToReference>varStatus</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>CANCELLED</stringValue></value>
+            <value>
+                <stringValue>CANCELLED</stringValue>
+            </value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>varMessage</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>Your appointment has been successfully cancelled.</stringValue></value>
+            <value>
+                <stringValue>Your appointment has been successfully cancelled.</stringValue>
+            </value>
         </assignmentItems>
     </assignments>
-    <decisions>
-        <name>decision_ValidateInputs</name>
-        <label>Validate Inputs</label>
-        <locationX>176</locationX>
-        <locationY>134</locationY>
-        <defaultConnector>
-            <targetReference>get_Event</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Valid</defaultConnectorLabel>
-        <rules>
-            <name>outcome_InvalidInputs</name>
-            <conditionLogic>1 OR 2</conditionLogic>
-            <conditions>
-                <leftValueReference>varEventId</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue><booleanValue>true</booleanValue></rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>varVerifiedPatientId</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue><booleanValue>true</booleanValue></rightValue>
-            </conditions>
-            <connector>
-                <targetReference>assign_InvalidRequest</targetReference>
-            </connector>
-            <label>Invalid Inputs</label>
-        </rules>
-    </decisions>
+    <assignments>
+        <name>assign_InvalidRequest</name>
+        <label>Assign Invalid Request</label>
+        <locationX>50</locationX>
+        <locationY>242</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>INVALID_REQUEST</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Invalid request: Event ID and verified patient ID are required.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_NotFound</name>
+        <label>Assign Not Found</label>
+        <locationX>400</locationX>
+        <locationY>458</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>NOT_FOUND</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Appointment not found or does not belong to this patient.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
     <decisions>
         <name>decision_EventFound</name>
         <label>Event Found and Belongs to Patient?</label>
@@ -91,12 +93,16 @@
             <conditions>
                 <leftValueReference>get_Event</leftValueReference>
                 <operator>IsNull</operator>
-                <rightValue><booleanValue>false</booleanValue></rightValue>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
             </conditions>
             <conditions>
                 <leftValueReference>get_Event.WhoId</leftValueReference>
                 <operator>EqualTo</operator>
-                <rightValue><elementReference>varVerifiedPatientId</elementReference></rightValue>
+                <rightValue>
+                    <elementReference>varVerifiedPatientId</elementReference>
+                </rightValue>
             </conditions>
             <connector>
                 <targetReference>delete_Event</targetReference>
@@ -104,24 +110,61 @@
             <label>Found and Owned</label>
         </rules>
     </decisions>
-    <description>Cancels a patient appointment by deleting the Event record. Security: verifies the appointment belongs to the OTP-authenticated patient (WhoId = varVerifiedPatientId) before deletion — a patient cannot cancel another patient's appointments. The flow only proceeds with deletion after ownership is confirmed.</description>
+    <decisions>
+        <name>decision_ValidateInputs</name>
+        <label>Validate Inputs</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <defaultConnector>
+            <targetReference>get_Event</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Valid</defaultConnectorLabel>
+        <rules>
+            <name>outcome_InvalidInputs</name>
+            <conditionLogic>1 OR 2</conditionLogic>
+            <conditions>
+                <leftValueReference>varEventId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>varVerifiedPatientId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>assign_InvalidRequest</targetReference>
+            </connector>
+            <label>Invalid Inputs</label>
+        </rules>
+    </decisions>
+    <description>Cancels a patient appointment by deleting the Event record. Security: verifies the appointment belongs to the OTP-authenticated patient (WhoId = varVerifiedPatientId) before deletion — a patient cannot cancel another patient&apos;s appointments. The flow only proceeds with deletion after ownership is confirmed.</description>
     <environments>Default</environments>
     <interviewLabel>Cancel Appointment {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Cancel Appointment</label>
     <processMetadataValues>
         <name>BuilderType</name>
-        <value><stringValue>LightningFlowBuilder</stringValue></value>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
     </processMetadataValues>
     <processMetadataValues>
         <name>CanvasMode</name>
-        <value><stringValue>AUTO_LAYOUT_CANVAS</stringValue></value>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
     </processMetadataValues>
     <processMetadataValues>
         <name>OriginBuilderType</name>
-        <value><stringValue>LightningFlowBuilder</stringValue></value>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <runInMode>SystemModeWithoutSharing</runInMode>
     <recordDeletes>
         <name>delete_Event</name>
         <label>Cancel Appointment</label>
@@ -134,9 +177,14 @@
         <filters>
             <field>Id</field>
             <operator>EqualTo</operator>
-            <value><elementReference>varEventId</elementReference></value>
+            <value>
+                <elementReference>varEventId</elementReference>
+            </value>
         </filters>
         <object>Event</object>
+        <faultConnector>
+            <targetReference>assign_FlowFault</targetReference>
+        </faultConnector>
     </recordDeletes>
     <recordLookups>
         <name>get_Event</name>
@@ -151,7 +199,9 @@
         <filters>
             <field>Id</field>
             <operator>EqualTo</operator>
-            <value><elementReference>varEventId</elementReference></value>
+            <value>
+                <elementReference>varEventId</elementReference>
+            </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Event</object>
@@ -161,6 +211,7 @@
         <queriedFields>StartDateTime</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <start>
         <locationX>176</locationX>
         <locationY>0</locationY>
@@ -177,11 +228,11 @@
         <isOutput>false</isOutput>
     </variables>
     <variables>
-        <name>varVerifiedPatientId</name>
+        <name>varMessage</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
     </variables>
     <variables>
         <name>varStatus</name>
@@ -191,10 +242,10 @@
         <isOutput>true</isOutput>
     </variables>
     <variables>
-        <name>varMessage</name>
+        <name>varVerifiedPatientId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>true</isOutput>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
     </variables>
 </Flow>
