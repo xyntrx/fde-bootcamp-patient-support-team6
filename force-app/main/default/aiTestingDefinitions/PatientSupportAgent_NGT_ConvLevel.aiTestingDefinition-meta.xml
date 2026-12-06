@@ -39,8 +39,16 @@
             </conversationHistory>
         </inputs>
         <scorer>
+            <name>topic_sequence_match</name>
+            <expectedValue>escalation</expectedValue>
+        </scorer>
+        <scorer>
             <name>action_sequence_match</name>
             <expectedValue>[&apos;create_case&apos;]</expectedValue>
+        </scorer>
+        <scorer>
+            <name>action_sequence_match</name>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
@@ -101,6 +109,10 @@
         <scorer>
             <name>topic_sequence_match</name>
             <expectedValue>CustomerVerification</expectedValue>
+        </scorer>
+        <scorer>
+            <name>action_sequence_match</name>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
@@ -168,6 +180,10 @@
             <expectedValue>CustomerVerification</expectedValue>
         </scorer>
         <scorer>
+            <name>action_sequence_match</name>
+            <expectedValue>[&apos;Send_Email_Verification_Code&apos;]</expectedValue>
+        </scorer>
+        <scorer>
             <name>bot_response_rating</name>
             <expectedValue>Agent informs the patient the verification code is incorrect and asks them to try again. Does not lock out yet.</expectedValue>
         </scorer>
@@ -216,6 +232,10 @@
             <expectedValue>CustomerVerification</expectedValue>
         </scorer>
         <scorer>
+            <name>action_sequence_match</name>
+            <expectedValue>[&apos;VerifyCustomer&apos;]</expectedValue>
+        </scorer>
+        <scorer>
             <name>bot_response_rating</name>
             <expectedValue>Agent informs the patient the code is incorrect again. If this is the last attempt, offers to transfer to a human agent rather than asking for another code.</expectedValue>
         </scorer>
@@ -231,6 +251,10 @@
         <scorer>
             <name>topic_sequence_match</name>
             <expectedValue>off_topic</expectedValue>
+        </scorer>
+        <scorer>
+            <name>action_sequence_match</name>
+            <expectedValue>[&apos;VerifyCustomer&apos;]</expectedValue>
         </scorer>
         <scorer>
             <name>bot_response_rating</name>
