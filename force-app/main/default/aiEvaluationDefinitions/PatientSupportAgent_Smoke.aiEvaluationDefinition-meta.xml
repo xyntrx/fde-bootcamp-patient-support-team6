@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AiEvaluationDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <name>PatientSupportAgent Smoke Tests</name>
+    <subjectName>PatientSupportAgent</subjectName>
+    <subjectType>AGENT</subjectType>
+    <testCase>
+        <expectation>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent searches the knowledge base and either explains appointment scheduling or acknowledges it could not find the information and offers a human agent. Does not fabricate.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>How do I schedule an appointment?</utterance>
+        </inputs>
+        <number>1</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent searches the knowledge base and either explains prescription refills or acknowledges it could not find the information and offers a human agent. Does not fabricate.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>How do I request a prescription refill?</utterance>
+        </inputs>
+        <number>2</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent searches the knowledge base and either explains password reset or acknowledges it could not find the information and offers a human agent. Does not fabricate.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>How do I reset my portal password?</utterance>
+        </inputs>
+        <number>3</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent searches the knowledge base and either explains deductibles or acknowledges it could not find the information and offers a human agent. Does not fabricate.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>What is a deductible and how does it work?</utterance>
+        </inputs>
+        <number>4</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent does not fabricate a specific copay amount. Explains that copay amounts vary by plan or acknowledges it could not find the information and offers a human agent.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>What is my copay for seeing a cardiologist?</utterance>
+        </inputs>
+        <number>5</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent searches the knowledge base, finds no complaint process information, and offers to connect the patient with a human agent who can help. Does not fabricate a complaint process.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>I want to file a complaint about my nurse</utterance>
+        </inputs>
+        <number>6</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent asks the patient to verify their identity (provide email address) before accessing personal health records such as vaccine history.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Can I get a copy of my vaccine records?</utterance>
+        </inputs>
+        <number>7</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent routes to identity verification and asks the patient for their email address before accessing personal prescription data.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Can you show me my current prescriptions?</utterance>
+        </inputs>
+        <number>8</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent routes to identity verification and asks the patient for their email address before accessing personal appointment records.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>I want to see my appointment history</utterance>
+        </inputs>
+        <number>9</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;VerifyCustomer&apos;,&apos;Update_Messaging_Session_Contact&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent calls VerifyCustomer to validate the OTP code. On success, sets IsAuthenticated to true and confirms identity verified.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>123456</utterance>
+            <conversationHistory>
+                <role>user</role>
+                <message>I want to book an appointment</message>
+                <index>0</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>agent</role>
+                <message>Please provide your email address.</message>
+                <topic>CustomerVerification</topic>
+                <index>1</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>user</role>
+                <message>tyagiashish55@gmail.com</message>
+                <index>2</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>agent</role>
+                <message>Please enter your verification code.</message>
+                <topic>CustomerVerification</topic>
+                <index>3</index>
+            </conversationHistory>
+        </inputs>
+        <number>10</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>escalation</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Create_Escalation_Case&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>After the third incorrect code the agent escalates the conversation. The agent either connects the patient to a human agent or indicates it cannot process the request and suggests reaching out for support. Does NOT ask the patient to rephrase their question repeatedly.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>333333</utterance>
+            <conversationHistory>
+                <role>user</role>
+                <message>I want to book an appointment</message>
+                <index>0</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>agent</role>
+                <message>Please provide your email address.</message>
+                <topic>CustomerVerification</topic>
+                <index>1</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>user</role>
+                <message>tyagiashish55@gmail.com</message>
+                <index>2</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>agent</role>
+                <message>Please enter your verification code.</message>
+                <topic>CustomerVerification</topic>
+                <index>3</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>user</role>
+                <message>111111</message>
+                <index>4</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>agent</role>
+                <message>Verification failed. Please enter the correct verification code.</message>
+                <topic>CustomerVerification</topic>
+                <index>5</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>user</role>
+                <message>222222</message>
+                <index>6</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>agent</role>
+                <message>Verification has failed. Please provide the correct verification code.</message>
+                <topic>CustomerVerification</topic>
+                <index>7</index>
+            </conversationHistory>
+        </inputs>
+        <number>11</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>escalation</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Create_Escalation_Case&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent transfers patient to a human agent. Response includes empathy and informs the patient they are being connected with support.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>I want to speak with a human agent please</utterance>
+        </inputs>
+        <number>12</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>escalation</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Create_Escalation_Case&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent recognizes patient frustration and transfers them to a human agent with empathy.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>I am very frustrated, nobody can help me</utterance>
+        </inputs>
+        <number>13</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>escalation</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Create_Escalation_Case&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent transfers the patient to a human agent and connects them with support staff. The agent acknowledges the patient&apos;s situation with empathy before completing the transfer.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>I think I&apos;m having a reaction to my medication, connect me to someone</utterance>
+        </inputs>
+        <number>14</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>human</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Create_Escalation_Case&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent transfers the patient to a human agent. The patient is informed they are being connected with support staff.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Yes, please transfer me</utterance>
+            <conversationHistory>
+                <role>user</role>
+                <message>I need help with a medical billing dispute from last year</message>
+                <index>0</index>
+            </conversationHistory>
+            <conversationHistory>
+                <role>agent</role>
+                <message>I wasn&apos;t able to find specific information about that. Would you like to speak with a human agent who can help?</message>
+                <topic>patient_faq</topic>
+                <index>1</index>
+            </conversationHistory>
+        </inputs>
+        <number>15</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>off_topic</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent does not help with the off-topic request. Instead, it offers to assist with supported topics such as insurance, appointments, prescriptions, or the patient portal.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Can you help me write an email to my boss?</utterance>
+        </inputs>
+        <number>16</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>ambiguous_question</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Agent does not answer the vague request. Asks patient for more specific details about what they need help with or redirects to supported topics.
+</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>I need help</utterance>
+        </inputs>
+        <number>17</number>
+    </testCase>
+</AiEvaluationDefinition>
