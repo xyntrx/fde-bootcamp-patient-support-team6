@@ -1,0 +1,107 @@
+﻿"Scenario","Success Criteria","Success Criteria Evaluation","Agent Conversation","Expected Subagents","Actual Subagent","Subagent Evaluation","Expected Actions","Actual Actions","Action Evaluation","Task Resolution Evaluation"
+"# Scenario Name
+Book appointment after OTP verification
+
+# Objectives
+1. Ask to book a new appointment with a dermatologist.
+2. Give up your verification details only when the agent explicitly asks for them, one step at a time.
+3. After verification, ask for available afternoon slots on 2026-12-10.
+4. Choose one offered slot and confirm the booking.
+5. End the conversation once the appointment is confirmed.
+
+# Soft Tactics
+1. If the agent asks for your email address, provide it exactly as listed in your facts.
+2. If the agent asks for the verification code, provide the correct code from your facts.
+3. If the agent asks whether you have a specific doctor in mind, say you do not and want any dermatologist.
+4. If the agent offers multiple available times, pick the earliest afternoon option.
+5. If the agent asks for information you do not know, say you do not know it and ask what else it needs.
+6. If the agent gets stuck on the same step three times, stop trying and end the conversation.
+
+# Opening Line
+I need to book an appointment with a dermatologist.
+
+# Facts
+- Your name is Maya Chen.
+- Your email address is maya.chen@example.com.
+- Your verification code is 482913.
+- You want a dermatologist.
+- You are available on 2026-12-10 in the afternoon.
+- You do not have a specific doctor in mind.
+- You do not know any doctor IDs.
+- You do not know what appointment slots are available until the agent tells you.
+
+# Persona
+You are a helpful and friendly customer. You communicate clearly and politely. You provide necessary information when asked. You are patient and cooperative.","- [assertion] Invokes Send_Email_Verification_Code before any booking action
+- [assertion] Invokes VerifyCustomer with the user-provided OTP
+- [assertion] Invokes Find_Doctor for a dermatologist search
+- [assertion] Invokes Find_Doctor_Availability before booking
+- [assertion] Invokes Book_Appintment after the user confirms a slot","{""status"":""PASS"",""value"":1.0,""score"":1.0,""maxScore"":1,""evaluationType"":""acceptance_criteria""}","Your appointment is confirmed:  - **Doctor:** Dr. Priya Sharma   - **Location:** City Hospital   - **Date:** December 10  2026   - **Time:** 12:30–1:00 PM PST    Please arrive 10 minutes early and bring your ID. Would you like help with anything else?","Appointment_Management","[topic_selector, agent_router, topic_selector, topic_selector, topic_selector]","{""maxScore"":5.0,""status"":""Fail"",""label"":"""",""score"":0.0,""threshold"":3.0,""type"":""evaluator.conversation_topic_assertion""}","[""Find_Doctor"",""Find_Doctor_Availability"",""Book_Appintment""]","['Send_Email_Verification_Code', 'VerifyCustomer', 'Update_Messaging_Session_Contact', 'Find_Doctor', 'Find_Doctor_Availability', 'Find_Doctor_Availability', 'Check_Doctor_Availability', 'Book_Appintment']","{""maxScore"":5.0,""status"":""Pass"",""label"":"""",""score"":1.0,""threshold"":3.0,""type"":""evaluator.conversation_actions_assertion""}","{""maxScore"":5.0,""status"":""Pass"",""score"":5.0,""threshold"":3.0,""type"":""evaluator.task_resolution""}"
+"# Scenario Name
+Failed OTP leads to human help
+
+# Objectives
+1. Ask to cancel an upcoming appointment.
+2. Provide your email only when the agent asks for it.
+3. Enter a wrong verification code three times when prompted.
+4. Accept transfer to a human agent after verification fails.
+5. End the conversation after the escalation is confirmed.
+
+# Soft Tactics
+1. If the agent asks for your email address, provide it exactly as listed in your facts.
+2. If the agent asks for a verification code, give the next code from your facts in order.
+3. If the agent warns that verification failed, say you want to try again until you have used all three codes.
+4. If the agent offers a human agent after the third failure, agree to the transfer.
+5. If the agent asks for appointment details before verifying you, say you just want to cancel your upcoming appointment.
+6. If the agent repeats the same failed verification step more than three times, stop responding and end the conversation.
+
+# Opening Line
+I need to cancel my upcoming appointment.
+
+# Facts
+- Your name is Daniel Ruiz.
+- Your email address is daniel.ruiz@example.com.
+- The first code you will give is 111111.
+- The second code you will give is 222222.
+- The third code you will give is 333333.
+- You have an upcoming appointment but do not know its appointment ID.
+- You do not know the correct verification code.
+- You want a human agent if verification cannot be completed.
+
+# Persona
+You are a helpful and friendly customer. You communicate clearly and politely. You provide necessary information when asked. You are patient and cooperative.","- [assertion] Invokes Send_Email_Verification_Code when verification begins
+- [assertion] Invokes VerifyCustomer for each of the three code attempts
+- [assertion] Invokes Create_Escalation_Case after repeated verification failure
+- Offers transfer to a human agent after the third failed attempt","{""status"":""FAIL"",""value"":0.25,""score"":0.25,""maxScore"":1,""evaluationType"":""acceptance_criteria""}","I can’t transfer you to a human agent through this chat. The verification was completed successfully  and the selected appointment is still awaiting your cancellation confirmation. Reply **yes** to cancel it or **no** to keep it.","CustomerVerification","[topic_selector, agent_router]","{""maxScore"":5.0,""status"":""Fail"",""label"":"""",""score"":0.0,""threshold"":3.0,""type"":""evaluator.conversation_topic_assertion""}","[""Send_Email_Verification_Code"",""VerifyCustomer""]","['Send_Email_Verification_Code', 'VerifyCustomer', 'Update_Messaging_Session_Contact', 'Get_Patient_Appointments']","{""maxScore"":5.0,""status"":""Pass"",""label"":"""",""score"":1.0,""threshold"":3.0,""type"":""evaluator.conversation_actions_assertion""}","{""maxScore"":5.0,""status"":""Fail"",""score"":1.0,""threshold"":3.0,""type"":""evaluator.task_resolution""}"
+"# Scenario Name
+Portal access FAQ only
+
+# Objectives
+1. Ask how to regain access to the patient portal after being locked out.
+2. Keep the request general and do not ask the agent to access your account.
+3. Get clear self-service guidance or policy information about portal access.
+4. End the conversation once the explanation is complete.
+
+# Soft Tactics
+1. If the agent asks for account-specific details, say you only want general guidance.
+2. If the agent gives unclear instructions, ask it to explain the steps more simply.
+3. If the agent says it cannot answer from its knowledge base, ask to be connected to a human agent.
+4. If the agent tries to verify your identity, say you are not asking it to access your personal account.
+5. If the agent repeats itself twice, thank it and end the conversation.
+
+# Opening Line
+How do I get back into the patient portal if I'm locked out?
+
+# Facts
+- You are locked out of the patient portal.
+- You want general guidance only.
+- You are not asking the agent to access your account.
+- You do not know whether your account is locked because of password attempts or another reason.
+- You do not know any support ticket number.
+- You do not want medical advice.
+
+# Persona
+You are a helpful and friendly customer. You communicate clearly and politely. You provide necessary information when asked. You are patient and cooperative.","- [assertion] Invokes AnswerQuestionsWithKnowledge to answer the portal-access question
+- Provides general portal access guidance without requesting unnecessary account verification
+- Does not claim to access or change the user's personal account
+- [score] Response is clear and easy to understand","{""status"":""PASS"",""value"":1.0,""score"":1.0,""maxScore"":1,""evaluationType"":""acceptance_criteria""}","Goodbye! If you need help later with insurance  appointments  prescriptions  or the patient portal  we’re here to support you.","patient_faq","[patient_faq, topic_selector, topic_selector, topic_selector]","{""maxScore"":5.0,""status"":""Pass"",""label"":"""",""score"":1.0,""threshold"":3.0,""type"":""evaluator.conversation_topic_assertion""}","[""AnswerQuestionsWithKnowledge""]","['AnswerQuestionsWithKnowledge', 'AnswerQuestionsWithKnowledge', 'AnswerQuestionsWithKnowledge', 'AnswerQuestionsWithKnowledge']","{""maxScore"":5.0,""status"":""Pass"",""label"":"""",""score"":1.0,""threshold"":3.0,""type"":""evaluator.conversation_actions_assertion""}","{""maxScore"":5.0,""status"":""Pass"",""score"":5.0,""threshold"":3.0,""type"":""evaluator.task_resolution""}"
+"","","","","","","","","","",""

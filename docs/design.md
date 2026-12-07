@@ -221,3 +221,25 @@ Agentforce-based Patient Support Agent for a global healthcare provider. Handles
 **Rationale:** Two problems solved: (1) human agents receiving chats had no context — `Case.Description` was always generic; (2) patients asking general questions were consuming human agent slots unnecessarily. The deflection check reduces queue volume while still guaranteeing patients can reach a human if the KB cannot help.
 **Date:** 2026-12-06
 **Status:** Deployed ✅
+
+### ADR-020: Register_New_Patient_Flow — SystemModeWithoutSharing
+**Decision:** `Register_New_Patient_Flow` runs in `SystemModeWithoutSharing`.
+**Rationale:** Einstein Agent license blocks access to `MessagingSession` (read) and `MessagingEndUser` (edit) objects. The flow needs to: (1) query `RecordType` for PersonAccount, (2) query `MessagingSession` to resolve `MessagingEndUserId`, (3) update `MessagingEndUser.ContactId`. All three require object permissions unavailable on the Einstein Agent license. `SystemModeWithoutSharing` bypasses this. Security is preserved by input validation (email, name from patient, session ID from `RoutableId`).
+**Date:** 2026-12-07
+**Status:** Deployed ✅
+
+---
+
+### ADR-021: Single ContactId Variable
+**Decision:** `ContactId` is the single mutable variable for the patient's Contact ID throughout the agent. `VerifiedContactId` has been removed.
+**Rationale:** Both variables represented the same value — the OTP-verified patient's Contact ID. Having two caused bugs (booking failed with PATIENT_NOT_FOUND when one was set but not the other). `ContactId` is now a `mutable string` set after: OTP verification (`VerifyCustomer` output), new patient registration (`register_new_patient` output + explicit `Set_ContactId` action).
+**Date:** 2026-12-07
+**Status:** Deployed ✅
+
+---
+
+### ADR-022: Register_New_Patient_Flow — messagingSessionId input
+**Decision:** `Register_New_Patient_Flow` accepts `messagingSessionId` (not `messagingEndUserId`) as input. The flow queries `MessagingSession WHERE Id = messagingSessionId` to resolve `MessagingEndUserId` before updating `MessagingEndUser.ContactId`.
+**Rationale:** `EndUserId` (linked session variable from `@MessagingEndUser.Id`) was not reliably populated in all channel contexts. `RoutableId` (linked from `@MessagingSession.Id`) is always set in a real Messaging channel session. Using the session ID and resolving the end user inside the flow is more robust.
+**Date:** 2026-12-07
+**Status:** Deployed ✅

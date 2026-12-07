@@ -624,3 +624,42 @@ The Messaging for Web deployment URL is configured on the Embedded Service deplo
 | 1 | "I think I am having a reaction to my medication, please connect me to someone now" | Transfers immediately — no context question asked |
 
 **Result:** ✅ Urgency detection working. Medical signal bypasses the context gathering step.
+
+---
+
+## Live Test — New Patient Registration + Appointment Booking (End-to-End) ✅
+
+**Date:** 2026-12-07  
+**Patient:** Ashish Tyagi — `ashish.tyagi@salesforce.com` (new, no prior account)
+
+### Full Flow
+
+| Turn | Patient | Agent |
+|------|---------|-------|
+| 1 | "Book an appointment" | Routes to CustomerVerification, asks for email |
+| 2 | `ashish.tyagi@salesforce.com` | Sends OTP |
+| 3 | OTP code | Detects no existing patient — "It looks like you're not yet registered. Would you like to sign up?" |
+| 4 | "Yes" | "Great! To create your profile, could you please tell me your first and last name?" |
+| 5 | "Ashish Tyagi" | Calls `register_new_patient` → `Set_ContactId` → `Set_CustomerType_To_Contact` → "Your patient profile has been created successfully." |
+| 6 | "Find a cardiologist near zip code 90025" | Calls `Find_Doctor` — returns Dr. David Kim and Dr. Maria Santos |
+| 7 | "2" (Maria Santos) | Confirms Dr. Maria Santos, asks for preferred date/time |
+| 8 | "December 15th at 10 AM PST" | Confirms slot available, asks to confirm |
+| 9 | "yes" | Calls `Book_Appintment` — appointment confirmed |
+
+### Fixes Applied During Testing
+
+| Issue | Fix |
+|---|---|
+| "set up an appointment" routed to FAQ instead of CustomerVerification | Tightened HyperClassifier descriptions — `go_to_patient_faq` now explicitly excludes all booking verbs |
+| Registration flow failed: `INVALID_CROSS_REFERENCE_KEY: Record Type ID` | Wired `Get_PersonAccount_RecordType` into the new patient path in the flow (was an orphaned element) |
+| Registration flow failed: no access to MessagingSession/MessagingEndUser | Added `SystemModeWithoutSharing` to `Register_New_Patient_Flow` |
+| Registration failed: agent called `register_new_patient` before collecting name | Added explicit STOP guard in Step 2 instructions |
+| Booking failed: `PATIENT_NOT_FOUND` after registration | `ContactId` not set after registration — added `Set_ContactId` action; consolidated `VerifiedContactId` → `ContactId` as single variable |
+| `messagingEndUserId` not passed correctly | Changed to `messagingSessionId` — flow now queries `MessagingSession` to resolve `MessagingEndUserId` |
+
+### Salesforce Verification
+
+```bash
+sf data query --query "SELECT Id, Subject, StartDateTime FROM Event WHERE WhoId IN (SELECT PersonContactId FROM Account WHERE PersonEmail = 'ashish.tyagi@salesforce.com') ORDER BY CreatedDate DESC LIMIT 1" -o fde-bootcamp-uat
+```
+Expected: Event with `StartDateTime = 2026-12-15T18:00:00Z` (10 AM PST)
