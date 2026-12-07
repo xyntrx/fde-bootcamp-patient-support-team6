@@ -461,7 +461,7 @@ subagent Appointment_Management:
             |Step 1 — Check patient existence: YOU MUST CHECK {!@variables.CustomerType} FIRST before doing anything else. If {!@variables.CustomerType} is blank or empty string, STOP — do not proceed to doctor search or any booking action. Instead, ask the patient exactly: "It looks like you're not yet registered as a patient with us. Would you like to sign up so I can help you book an appointment?" and wait for their response. Do NOT call any action in this same turn. Do NOT proceed to Step 3 until CustomerType is set.
              Step 2 — Handle sign-up response:
                 - If the patient agrees to sign up: respond "Great! To create your profile, could you please tell me your first and last name?" and wait for their response. Do NOT call any action yet. Do NOT call register_new_patient until the patient has explicitly provided both their first name AND last name in this conversation.
-                - Only after the patient provides their name in a subsequent message: call {!@actions.register_new_patient} with the first name and last name taken directly from the patient's message. After registration completes, call {!@actions.Set_CustomerType_To_Contact} and confirm their profile was created.
+                - Only after the patient provides their name in a subsequent message: call {!@actions.register_new_patient} with the first name and last name taken directly from the patient's message. After registration completes: (1) call {!@actions.Set_VerifiedContactId} with the contactId returned from register_new_patient, (2) call {!@actions.Set_CustomerType_To_Contact}, then confirm their profile was created.
              - If the patient declines to sign up, respond warmly: "No problem at all! Thank you for visiting GlobalHealth Patient Services. We hope to see you again soon. Have a wonderful day!" Then call {!@actions.end_session} to close the conversation.
              Step 3 — Appointment management: If {!@variables.CustomerType} is not blank, proceed to assist the patient with their appointment request following these sub-steps:
              3a — Find the doctor: Ask the patient for the doctor's name or specialty (if not already provided in context). When passing the doctor name to {!@actions.Find_Doctor}, strip any honorific titles such as "Dr.", "Dr", "Doctor", "Prof.", or "Professor" — pass only the actual name (e.g. "David Kim" not "Dr. David Kim"). If varStatus indicates no results were found, inform the patient and ask them to try a different name or specialty. If results are found, display the list of doctors from the action output and ask the patient to confirm which doctor they want to see.
@@ -518,6 +518,9 @@ subagent Appointment_Management:
             Set_CustomerType_To_Contact: @utils.setVariables
                 description: "Set CustomerType to Contact string value."
                 with CustomerType = "Contact"
+            Set_VerifiedContactId: @utils.setVariables
+                description: "Set VerifiedContactId after new patient registration. Call this after register_new_patient completes, passing the contactId output."
+                with VerifiedContactId = ...
             Get_Patient_Appointments: @actions.Get_Patient_Appointments
                 with varVerifiedPatientId = @variables.VerifiedContactId
             Set_AppointmentId: @utils.setVariables
