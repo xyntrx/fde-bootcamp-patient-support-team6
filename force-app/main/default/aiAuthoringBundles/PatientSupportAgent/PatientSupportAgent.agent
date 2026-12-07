@@ -60,9 +60,6 @@ variables:
     AppointmentId: mutable string
         description: "ID of the booked appointment"
         label: "AppointmentId"
-    SessionId: mutable string
-        description: "MessagingSession ID captured at the start of OTP verification. Passed to Register_New_Patient_Flow to link the new patient Contact to the session."
-        label: "SessionId"
     VerifiedContactId: mutable string
         description: "Salesforce Contact ID of the verified patient, returned by the OTP send flow and confirmed by VerifyCustomer. Used for booking, modifying, and cancelling appointments."
         label: "Verified Contact Id"
@@ -271,7 +268,6 @@ subagent CustomerVerification:
                 with customerToVerify = ...
                 set @variables.AuthKey = @outputs.authenticationKey
                 set @variables.CustomerType = @outputs.customerType
-                set @variables.SessionId = @variables.RoutableId
                 set @variables.VerifiedContactId = @outputs.customerId
             Decrement_Max_Auth_Attempts_Counter: @utils.setVariables
                 description: "Decreases the value of @variables.MaxAuthAttempts by 1"
@@ -486,7 +482,7 @@ subagent Appointment_Management:
                 with email = @variables.Patient_Email
                 with firstName = ...
                 with lastName = ...
-                with messagingSessionId = @variables.SessionId
+                with messagingSessionId = @variables.RoutableId
                 set @variables.ContactId = @outputs.contactId
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
                 description: "Transfer back to Patient Verification to verify the newly registered patient's Contact"
