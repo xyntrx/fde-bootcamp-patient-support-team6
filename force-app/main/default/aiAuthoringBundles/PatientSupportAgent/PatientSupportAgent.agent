@@ -482,7 +482,7 @@ subagent Appointment_Management:
                 with email = @variables.Patient_Email
                 with firstName = ...
                 with lastName = ...
-                with messagingEndUserId = @variables.EndUserId
+                with messagingSessionId = @variables.RoutableId
                 set @variables.ContactId = @outputs.contactId
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
                 description: "Transfer back to Patient Verification to verify the newly registered patient's Contact"
@@ -552,9 +552,9 @@ subagent Appointment_Management:
                     label: "lastName"
                     description: "The patient last name"
                     is_required: True
-                messagingEndUserId: string
-                    label: "messagingEndUserId"
-                    description: "The MessagingEndUser record ID for the current chat session. Used to link the new patient Contact to the session."
+                messagingSessionId: string
+                    label: "messagingSessionId"
+                    description: "The MessagingSession ID from @variables.RoutableId. Used to look up the MessagingEndUserId and link the new patient Contact to the session."
                     is_required: False
                     is_user_input: False
             outputs:
