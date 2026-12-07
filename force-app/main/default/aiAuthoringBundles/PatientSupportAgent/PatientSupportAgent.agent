@@ -96,11 +96,11 @@ start_agent agent_router:
              3. Use {!@actions.go_to_escalation} when the patient explicitly asks to speak with a human agent or the request is clearly outside the scope of patient support.
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
-                description: "General informational questions about healthcare policies and procedures: how does insurance work, what is a deductible, what are the general steps to schedule an appointment, how do I refill a prescription in general, how does the patient portal work, general service questions."
+                description: "General informational questions about policies only — no intent to actually do anything: how does insurance work, what is a deductible, what is a copay, how does the prescription refill process work, how does the patient portal work. Do NOT use this for any patient who wants to book, schedule, set up, make, create, cancel, change, modify, reschedule, or manage an appointment."
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer to a human agent when the patient explicitly asks to speak with a person or expresses urgent distress."
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
-                description: "Patient wants to perform a personal transaction on THEIR OWN data: book MY appointment, see MY upcoming appointments, cancel MY appointment, reschedule MY appointment, view MY prescriptions, check MY refill history, access MY personal health records."
+                description: "Patient wants to actually DO something — book, schedule, set up, make, create, cancel, change, modify, or reschedule an appointment. Also for: see MY upcoming appointments, view MY prescriptions, check MY refill history, access MY personal health records. Any phrasing that indicates the patient wants to take an action on their own account."
                 available when @variables.IsAuthenticated == False
             go_to_off_topic: @utils.transition to @subagent.off_topic
                 description: "Redirect when the patient's request is completely unrelated to healthcare, insurance, appointments, prescriptions, or patient portal."
