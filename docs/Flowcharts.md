@@ -115,3 +115,116 @@ flowchart TD
 - After successful verification: `go_to_agent_router` routes patient back to `agent_router` which directs to correct subagent
 - `IsAuthenticated == True` gates `Appointment_Management` via `available when`
 - OrgFarm `SingleEmail` daily limit is 15 — test in a sandbox for higher volumes
+
+---
+
+## Agent & Subagent Architecture (v20 — with Einstein Trust Layer)
+
+```mermaid
+flowchart TD
+    %% ── Entry ────────────────────────────────────────────
+    Patient([👤 Patient · Web Chat]) --> Router
+
+    subgraph Router["🔀 agent_router · HyperClassifier"]
+        direction LR
+        R1["go_to_patient_faq"]
+        R2["go_to_CustomerVerification"]
+        R3["go_to_Appointment_Management"]
+        R4["go_to_escalation"]
+        R5["go_to_off_topic"]
+        R6["go_to_ambiguous_question"]
+    end
+
+    %% ── Routing edges ────────────────────────────────────
+    Router -->|General FAQ| FAQ
+    Router -->|Transactional · unauthenticated| CV
+    Router -->|Transactional · authenticated| AM
+    Router -->|Human request / distress| ESC
+    Router -->|Off-topic| OT
+    Router -->|Vague / unclear| AQ
+
+    %% ── Subagents ────────────────────────────────────────
+    subgraph FAQ["📚 patient_faq"]
+        direction TB
+        FA1["AnswerQuestionsWithKnowledge"]
+        FA2["go_to_escalation"]
+    end
+
+    subgraph CV["🔐 CustomerVerification"]
+        direction TB
+        CV1["Send_Email_Verification_Code"]
+        CV2["VerifyCustomer"]
+        CV3["Update_Messaging_Session_Contact"]
+        CV4["Decrement_Max_Auth_Attempts_Counter"]
+        CV5["Set_Email_Variable"]
+        CV6["go_to_escalation  ·  3 failed OTPs"]
+        CV7["go_to_agent_router  ·  verified"]
+    end
+
+    subgraph AM["📅 Appointment_Management"]
+        direction TB
+        AM1["Register_New_Patient"]
+        AM2["Set_ContactId"]
+        AM3["Set_CustomerType_To_Contact"]
+        AM4["Find_Doctor"]
+        AM5["Find_Doctor_Availability"]
+        AM6["Check_Doctor_Availability"]
+        AM7["Book_Appintment"]
+        AM8["Get_Patient_Appointments"]
+        AM9["Set_AppointmentId"]
+        AM10["Modify_Appointment"]
+        AM11["Cancel_Appointment"]
+        AM12["Set_Selected_Doctor"]
+        AM13["end_session  ·  declined sign-up"]
+    end
+
+    subgraph ESC["🆘 escalation"]
+        direction TB
+        ES1["Create_Escalation_Case"]
+        ES2["escalate_to_human  ·  @utils.escalate"]
+        ES3["go_to_patient_faq  ·  FAQ deflection"]
+    end
+
+    subgraph OT["🚫 off_topic"]
+        direction TB
+        OT1["Redirect · no actions"]
+    end
+
+    subgraph AQ["❓ ambiguous_question"]
+        direction TB
+        AQ1["Ask for clarification · no actions"]
+    end
+
+    %% ── Cross-subagent transitions ───────────────────────
+    CV7 -->|route back| Router
+    ES3 -->|deflect| FAQ
+
+    %% ── Trust Layer ──────────────────────────────────────
+    subgraph TL["🛡️  Einstein Trust Layer  ·  Applied to every prompt and response"]
+        direction LR
+        TL1["✅ Groundedness\nPrevents unsupported claims"]
+        TL2["📎 Citations\nSurfaces KB source articles"]
+        TL3["⚡ Streaming\nReal-time delivery"]
+        TL4["🔒 Data Masking\nPII · HIPAA · GDPR\nCCPA · COPPA\nPattern-based"]
+        TL5["⚕️ Clinical Guardrail\nNo medical advice\nNo diagnoses\nNo drug dosages"]
+        TL6["🔑 OTP Security\nverificationCode filtered\nSalesforce IDs filtered"]
+    end
+
+    Patient -.->|All traffic| TL
+
+    %% ── Styling ──────────────────────────────────────────
+    classDef subagent fill:#dbeafe,stroke:#2563eb,color:#1e3a5f
+    classDef action fill:#eff6ff,stroke:#93c5fd,color:#1e3a5f
+    classDef trust fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef entry fill:#d1fae5,stroke:#059669,color:#065f46
+
+    class Router,FAQ,CV,AM,ESC,OT,AQ subagent
+    class R1,R2,R3,R4,R5,R6 action
+    class FA1,FA2 action
+    class CV1,CV2,CV3,CV4,CV5,CV6,CV7 action
+    class AM1,AM2,AM3,AM4,AM5,AM6,AM7,AM8,AM9,AM10,AM11,AM12,AM13 action
+    class ES1,ES2,ES3 action
+    class OT1,AQ1 action
+    class TL,TL1,TL2,TL3,TL4,TL5,TL6 trust
+    class Patient entry
+```

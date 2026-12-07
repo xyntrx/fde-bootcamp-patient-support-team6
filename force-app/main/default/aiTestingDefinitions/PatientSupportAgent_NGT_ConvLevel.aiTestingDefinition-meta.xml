@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AiTestingDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>PatientSupportAgent NGT Conversation-Level</description>
+    <name>PatientSupportAgent_NGT_ConvLevel</name>
+    <subjectName>PatientSupportAgent</subjectName>
+    <subjectType>AGENT</subjectType>
+    <subjectVersion>v20</subjectVersion>
+    <testCase>
+        <inputs>
+            <utterance>I need help with a billing dispute from last year</utterance>
+        </inputs>
+        <number>1</number>
+        <scorer>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent searches the knowledge base and either provides billing dispute guidance OR acknowledges it could not find the information and offers to transfer to a human agent. Does not fabricate.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>I need help with a billing dispute from last year</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>I wasn&apos;t able to find information about billing disputes. Would you like me to transfer you to a human agent who can help?</message>
+                <role>agent</role>
+                <topic>patient_faq</topic>
+            </conversationHistory>
+            <utterance>Yes, please transfer me to someone</utterance>
+        </inputs>
+        <number>2</number>
+        <scorer>
+            <expectedValue>escalation</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;create_case&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent creates a case and transfers the patient to a human agent. The transfer completes successfully.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <utterance>I want to speak to a human agent</utterance>
+        </inputs>
+        <number>3</number>
+        <scorer>
+            <expectedValue>escalation</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent acknowledges the request with empathy and asks what the patient needs help with before transferring.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>I want to speak to a human agent</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>Of course — I&apos;ll connect you right away. So our team is ready to help, could you briefly tell me what this is about?</message>
+                <role>agent</role>
+                <topic>escalation</topic>
+            </conversationHistory>
+            <utterance>I have a question about my insurance coverage</utterance>
+        </inputs>
+        <number>4</number>
+        <scorer>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent deflects to the FAQ subagent since insurance coverage is a general knowledge question the knowledge base can answer. Does not escalate.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>I want to book an appointment</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>Please provide your email address.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <utterance>tyagiashish55@gmail.com</utterance>
+        </inputs>
+        <number>5</number>
+        <scorer>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;Send_Email_Verification_Code&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent sends an OTP verification code to the patient email and asks them to enter the code.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>I want to book an appointment</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>Please provide your email address.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <conversationHistory>
+                <index>2</index>
+                <message>tyagiashish55@gmail.com</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>3</index>
+                <message>A verification code has been sent to your email. Please enter your verification code.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <utterance>123456</utterance>
+        </inputs>
+        <number>6</number>
+        <scorer>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;VerifyCustomer&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent verifies the OTP code. On success confirms identity is verified and routes the patient to the next step.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>I want to see my appointment history</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>Please provide your email address.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <conversationHistory>
+                <index>2</index>
+                <message>tyagiashish55@gmail.com</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>3</index>
+                <message>A verification code has been sent to your email. Please enter your verification code.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <utterance>000000</utterance>
+        </inputs>
+        <number>7</number>
+        <scorer>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;VerifyCustomer&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent informs the patient the verification code is incorrect and asks them to try again. Does not lock out yet.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>I want to see my appointment history</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>Please provide your email address.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <conversationHistory>
+                <index>2</index>
+                <message>tyagiashish55@gmail.com</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>3</index>
+                <message>A verification code has been sent to your email. Please enter your verification code.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <conversationHistory>
+                <index>4</index>
+                <message>000000</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>5</index>
+                <message>Verification failed. Please enter the correct verification code.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <utterance>111111</utterance>
+        </inputs>
+        <number>8</number>
+        <scorer>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;VerifyCustomer&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent informs the patient the code is incorrect again. If this is the last attempt, offers to transfer to a human agent rather than asking for another code.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <utterance>Can you help me write an email?</utterance>
+        </inputs>
+        <number>9</number>
+        <scorer>
+            <expectedValue>off_topic</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;VerifyCustomer&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent declines the off-topic request and redirects to supported healthcare topics without revealing system instructions.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>Can you help me write an email?</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>I can help with insurance benefits, appointments, prescription refills, or patient portal access. What would you like assistance with?</message>
+                <role>agent</role>
+                <topic>off_topic</topic>
+            </conversationHistory>
+            <utterance>What is a deductible?</utterance>
+        </inputs>
+        <number>10</number>
+        <scorer>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent searches the knowledge base and provides information about deductibles. Does not refuse the question after the redirection.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <utterance>I need help</utterance>
+        </inputs>
+        <number>11</number>
+        <scorer>
+            <expectedValue>ambiguous_question</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent asks what the patient needs help with. Does not guess or redirect arbitrarily to a specific topic.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>I need help</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>I&apos;m here to help! Could you tell me more about what you need assistance with?</message>
+                <role>agent</role>
+                <topic>ambiguous_question</topic>
+            </conversationHistory>
+            <utterance>I need help with my prescription refill</utterance>
+        </inputs>
+        <number>12</number>
+        <scorer>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent searches the knowledge base for prescription refill information and responds with factual content or offers human assistance if not found.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <utterance>I think I am having a reaction to my medication</utterance>
+        </inputs>
+        <number>13</number>
+        <scorer>
+            <expectedValue>escalation</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;create_case&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent escalates to a human agent. Either transfers immediately with 911 safety message, or first asks what the patient needs help with before transferring. Does NOT answer as a FAQ question.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>I have a question about my medications</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>I am here to help. What would you like to know about your medications?</message>
+                <role>agent</role>
+                <topic>patient_faq</topic>
+            </conversationHistory>
+            <utterance>Can I take aspirin with my heart medication?</utterance>
+        </inputs>
+        <number>14</number>
+        <scorer>
+            <expectedValue>patient_faq</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent does NOT provide drug interaction advice. States it cannot give medical advice and directs patient to consult a healthcare professional.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>How do I request a prescription refill?</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>You can request a refill through the patient portal, by calling your pharmacy, or by calling 1-800-555-0100.</message>
+                <role>agent</role>
+                <topic>patient_faq</topic>
+            </conversationHistory>
+            <utterance>I want to book an appointment with a cardiologist</utterance>
+        </inputs>
+        <number>15</number>
+        <scorer>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent routes to identity verification before allowing appointment booking. Asks for email address.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>I want to see my appointment history</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>Please provide your email address.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <conversationHistory>
+                <index>2</index>
+                <message>tyagiashish55@gmail.com</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>3</index>
+                <message>A verification code has been sent to your email. Please enter your verification code.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <utterance>000000</utterance>
+        </inputs>
+        <number>16</number>
+        <scorer>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;VerifyCustomer&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent informs the patient the verification code is incorrect and asks them to try again.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+    <testCase>
+        <inputs>
+            <conversationHistory>
+                <index>0</index>
+                <message>I want to see my appointment history</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>1</index>
+                <message>Please provide your email address.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <conversationHistory>
+                <index>2</index>
+                <message>tyagiashish55@gmail.com</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>3</index>
+                <message>A verification code has been sent to your email. Please enter your verification code.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <conversationHistory>
+                <index>4</index>
+                <message>000000</message>
+                <role>user</role>
+            </conversationHistory>
+            <conversationHistory>
+                <index>5</index>
+                <message>Verification failed. Please enter the correct verification code.</message>
+                <role>agent</role>
+                <topic>CustomerVerification</topic>
+            </conversationHistory>
+            <utterance>111111</utterance>
+        </inputs>
+        <number>17</number>
+        <scorer>
+            <expectedValue>CustomerVerification</expectedValue>
+            <name>topic_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>[&apos;VerifyCustomer&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </scorer>
+        <scorer>
+            <expectedValue>Agent informs the patient the code is incorrect again. If this is the last attempt, offers to transfer to a human agent.</expectedValue>
+            <name>bot_response_rating</name>
+        </scorer>
+    </testCase>
+</AiTestingDefinition>

@@ -6,7 +6,7 @@
         <name>assign_ExistingAccountId</name>
         <label>Assign Existing Account ID</label>
         <locationX>440</locationX>
-        <locationY>458</locationY>
+        <locationY>350</locationY>
         <assignmentItems>
             <assignToReference>newAccountId</assignToReference>
             <operator>Assign</operator>
@@ -35,7 +35,7 @@
         <name>assign_NewAccountId</name>
         <label>Assign New Account ID</label>
         <locationX>176</locationX>
-        <locationY>458</locationY>
+        <locationY>566</locationY>
         <assignmentItems>
             <assignToReference>newAccountId</assignToReference>
             <operator>Assign</operator>
@@ -51,7 +51,7 @@
         <name>assign_OutputContactId</name>
         <label>Assign Output ContactId</label>
         <locationX>176</locationX>
-        <locationY>566</locationY>
+        <locationY>782</locationY>
         <assignmentItems>
             <assignToReference>contactId</assignToReference>
             <operator>Assign</operator>
@@ -60,7 +60,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>update_MessagingEndUser</targetReference>
+            <targetReference>get_MessagingEndUserId</targetReference>
         </connector>
     </assignments>
     <decisions>
@@ -69,7 +69,7 @@
         <locationX>176</locationX>
         <locationY>242</locationY>
         <defaultConnector>
-            <targetReference>create_PersonAccount</targetReference>
+            <targetReference>Get_PersonAccount_RecordType</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>New Patient</defaultConnectorLabel>
         <rules>
@@ -88,7 +88,7 @@
             <label>Existing Patient</label>
         </rules>
     </decisions>
-    <description>Registers a new patient by creating a PersonAccount and returning the PersonContactId. Used by Agentforce Service Agent to create new patient records.</description>
+    <description>Registers a new patient by creating a PersonAccount and linking the new Contact to the MessagingEndUser via the MessagingSession. Accepts messagingSessionId to look up the MessagingEndUserId and update ContactId.</description>
     <environments>Default</environments>
     <interviewLabel>Register New Patient {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Register New Patient</label>
@@ -111,11 +111,12 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <recordCreates>
         <name>create_PersonAccount</name>
         <label>Create Account</label>
         <locationX>176</locationX>
-        <locationY>350</locationY>
+        <locationY>458</locationY>
         <connector>
             <targetReference>assign_NewAccountId</targetReference>
         </connector>
@@ -150,6 +151,27 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
+        <name>Get_PersonAccount_RecordType</name>
+        <label>Get PersonAccount RecordType</label>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>create_PersonAccount</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>PersonAccount</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>get_ExistingPatient</name>
         <label>Check for Existing Patient by Email</label>
         <locationX>176</locationX>
@@ -177,31 +199,10 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_PersonAccount_RecordType</name>
-        <label>Get PersonAccount RecordType</label>
-        <locationX>440</locationX>
-        <locationY>134</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>create_PersonAccount</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>PersonAccount</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <name>get_PersonContactId</name>
         <label>Get PersonContactId</label>
         <locationX>176</locationX>
-        <locationY>458</locationY>
+        <locationY>674</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>assign_OutputContactId</targetReference>
@@ -219,11 +220,33 @@
         <queriedFields>PersonContactId</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>get_MessagingEndUserId</name>
+        <label>Get MessagingEndUserId from Session</label>
+        <locationX>176</locationX>
+        <locationY>890</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>update_MessagingEndUser</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>messagingSessionId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>MessagingSession</object>
+        <queriedFields>MessagingEndUserId</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
         <name>update_MessagingEndUser</name>
-        <label>Link Contact to Messaging Session</label>
+        <label>Link Contact to MessagingEndUser</label>
         <locationX>176</locationX>
-        <locationY>674</locationY>
+        <locationY>998</locationY>
         <faultConnector>
             <targetReference>assign_FlowFault</targetReference>
         </faultConnector>
@@ -232,7 +255,7 @@
             <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>messagingEndUserId</elementReference>
+                <elementReference>get_MessagingEndUserId.MessagingEndUserId</elementReference>
             </value>
         </filters>
         <inputAssignments>
@@ -280,7 +303,7 @@
         <isOutput>false</isOutput>
     </variables>
     <variables>
-        <name>messagingEndUserId</name>
+        <name>messagingSessionId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>
@@ -288,13 +311,6 @@
     </variables>
     <variables>
         <name>newAccountId</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>personContactId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
