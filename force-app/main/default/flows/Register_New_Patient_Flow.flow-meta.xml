@@ -111,6 +111,7 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <recordCreates>
         <name>create_PersonAccount</name>
         <label>Create Account</label>
