@@ -6,7 +6,7 @@
         <name>assign_ExistingAccountId</name>
         <label>Assign Existing Account ID</label>
         <locationX>440</locationX>
-        <locationY>458</locationY>
+        <locationY>350</locationY>
         <assignmentItems>
             <assignToReference>newAccountId</assignToReference>
             <operator>Assign</operator>
@@ -35,7 +35,7 @@
         <name>assign_NewAccountId</name>
         <label>Assign New Account ID</label>
         <locationX>176</locationX>
-        <locationY>458</locationY>
+        <locationY>566</locationY>
         <assignmentItems>
             <assignToReference>newAccountId</assignToReference>
             <operator>Assign</operator>
@@ -51,7 +51,7 @@
         <name>assign_OutputContactId</name>
         <label>Assign Output ContactId</label>
         <locationX>176</locationX>
-        <locationY>566</locationY>
+        <locationY>782</locationY>
         <assignmentItems>
             <assignToReference>contactId</assignToReference>
             <operator>Assign</operator>
@@ -69,7 +69,7 @@
         <locationX>176</locationX>
         <locationY>242</locationY>
         <defaultConnector>
-            <targetReference>create_PersonAccount</targetReference>
+            <targetReference>Get_PersonAccount_RecordType</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>New Patient</defaultConnectorLabel>
         <rules>
@@ -115,7 +115,7 @@
         <name>create_PersonAccount</name>
         <label>Create Account</label>
         <locationX>176</locationX>
-        <locationY>350</locationY>
+        <locationY>458</locationY>
         <connector>
             <targetReference>assign_NewAccountId</targetReference>
         </connector>
@@ -152,8 +152,8 @@
     <recordLookups>
         <name>Get_PersonAccount_RecordType</name>
         <label>Get PersonAccount RecordType</label>
-        <locationX>440</locationX>
-        <locationY>134</locationY>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>create_PersonAccount</targetReference>
@@ -201,7 +201,7 @@
         <name>get_PersonContactId</name>
         <label>Get PersonContactId</label>
         <locationX>176</locationX>
-        <locationY>458</locationY>
+        <locationY>674</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>assign_OutputContactId</targetReference>
@@ -223,7 +223,7 @@
         <name>get_MessagingEndUserId</name>
         <label>Get MessagingEndUserId from Session</label>
         <locationX>176</locationX>
-        <locationY>674</locationY>
+        <locationY>890</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>update_MessagingEndUser</targetReference>
@@ -245,7 +245,7 @@
         <name>update_MessagingEndUser</name>
         <label>Link Contact to MessagingEndUser</label>
         <locationX>176</locationX>
-        <locationY>782</locationY>
+        <locationY>998</locationY>
         <faultConnector>
             <targetReference>assign_FlowFault</targetReference>
         </faultConnector>
