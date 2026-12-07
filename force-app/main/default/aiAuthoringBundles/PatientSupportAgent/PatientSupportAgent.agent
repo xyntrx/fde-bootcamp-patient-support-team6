@@ -33,9 +33,9 @@ variables:
     RoutableId: linked string
         source: @MessagingSession.Id
         description: "Messaging Session ID"
-    ContactId: linked string
+    ContactId: mutable string
         source: @MessagingEndUser.ContactId
-        description: "Contact ID"
+        description: "Salesforce Contact ID of the OTP-verified patient. Auto-populated from the Messaging session; explicitly set after OTP verification or new patient registration."
     VoiceCallId: linked string
         description: "This variable may also be referred to as Voice Call Id"
         source: @VoiceCall.Id
@@ -60,9 +60,6 @@ variables:
     AppointmentId: mutable string
         description: "ID of the booked appointment"
         label: "AppointmentId"
-    VerifiedContactId: mutable string
-        description: "Salesforce Contact ID of the verified patient, returned by the OTP send flow and confirmed by VerifyCustomer. Used for booking, modifying, and cancelling appointments."
-        label: "Verified Contact Id"
     SelectedDoctor: mutable string
         description: "Stores the ID of the doctor selected by the patient, used to invoke availability and booking actions."
         label: "Selected Doctor"
@@ -187,7 +184,7 @@ subagent escalation:
         actions:
             create_case: @actions.Create_Escalation_Case
                 with varMessagingSessionId = @variables.RoutableId
-                with varContactId = @variables.VerifiedContactId
+                with varContactId = @variables.ContactId
                 with varReason = ...
             escalate_to_human: @utils.escalate
                 description: "Transfer to a human agent"
@@ -252,7 +249,7 @@ subagent CustomerVerification:
             VerifyCustomer: @actions.VerifyCustomer
                 with authenticationKey = @variables.AuthKey
                 with customerCode = ...
-                with customerId = @variables.VerifiedContactId
+                with customerId = @variables.ContactId
                 with customerType = @variables.CustomerType
                 set @variables.IsAuthenticated = @outputs.isVerified
                 set @variables.AuthKey = ""
@@ -268,7 +265,7 @@ subagent CustomerVerification:
                 with customerToVerify = ...
                 set @variables.AuthKey = @outputs.authenticationKey
                 set @variables.CustomerType = @outputs.customerType
-                set @variables.VerifiedContactId = @outputs.customerId
+                set @variables.ContactId = @outputs.customerId
             Decrement_Max_Auth_Attempts_Counter: @utils.setVariables
                 description: "Decreases the value of @variables.MaxAuthAttempts by 1"
                 with MaxAuthAttempts = ...
@@ -461,7 +458,7 @@ subagent Appointment_Management:
             |Step 1 — Check patient existence: YOU MUST CHECK {!@variables.CustomerType} FIRST before doing anything else. If {!@variables.CustomerType} is blank or empty string, STOP — do not proceed to doctor search or any booking action. Instead, ask the patient exactly: "It looks like you're not yet registered as a patient with us. Would you like to sign up so I can help you book an appointment?" and wait for their response. Do NOT call any action in this same turn. Do NOT proceed to Step 3 until CustomerType is set.
              Step 2 — Handle sign-up response:
                 - If the patient agrees to sign up: respond "Great! To create your profile, could you please tell me your first and last name?" and wait for their response. Do NOT call any action yet. Do NOT call register_new_patient until the patient has explicitly provided both their first name AND last name in this conversation.
-                - Only after the patient provides their name in a subsequent message: call {!@actions.register_new_patient} with the first name and last name taken directly from the patient's message. After registration completes: (1) call {!@actions.Set_VerifiedContactId} with the contactId returned from register_new_patient, (2) call {!@actions.Set_CustomerType_To_Contact}, then confirm their profile was created.
+                - Only after the patient provides their name in a subsequent message: call {!@actions.register_new_patient} with the first name and last name taken directly from the patient's message. After registration completes: (1) call {!@actions.Set_ContactId} with the contactId returned from register_new_patient, (2) call {!@actions.Set_CustomerType_To_Contact}, then confirm their profile was created.
              - If the patient declines to sign up, respond warmly: "No problem at all! Thank you for visiting GlobalHealth Patient Services. We hope to see you again soon. Have a wonderful day!" Then call {!@actions.end_session} to close the conversation.
              Step 3 — Appointment management: If {!@variables.CustomerType} is not blank, proceed to assist the patient with their appointment request following these sub-steps:
              3a — Find the doctor: Ask the patient for the doctor's name or specialty (if not already provided in context). When passing the doctor name to {!@actions.Find_Doctor}, strip any honorific titles such as "Dr.", "Dr", "Doctor", "Prof.", or "Professor" — pass only the actual name (e.g. "David Kim" not "Dr. David Kim"). If varStatus indicates no results were found, inform the patient and ask them to try a different name or specialty. If results are found, display the list of doctors from the action output and ask the patient to confirm which doctor they want to see.
@@ -471,11 +468,11 @@ subagent Appointment_Management:
              Only once both prerequisites are satisfied, continue assisting the patient with their specific appointment need:
              - To browse available slots: call {!@actions.Find_Doctor_Availability} using {!@variables.SelectedDoctor} as the doctor ID, together with the time window the patient provides (start and end of the window to search within).
              - To check a specific slot: call {!@actions.Check_Doctor_Availability} using {!@variables.SelectedDoctor} as the doctor ID. Pass the patient's requested start datetime as varRequestedStart and calculate varRequestedEnd as start + 30 minutes.
-             - To book an appointment: collect the preferred date and start time from the patient. The end time is automatically calculated as start + 30 minutes. Confirm the start time with the patient, then call {!@actions.Book_Appintment} using {!@variables.SelectedDoctor} as the doctor ID, the confirmed start datetime, and {!@variables.VerifiedContactId}. Store the returned event ID in {!@variables.AppointmentId}.
+             - To book an appointment: collect the preferred date and start time from the patient. The end time is automatically calculated as start + 30 minutes. Confirm the start time with the patient, then call {!@actions.Book_Appintment} using {!@variables.SelectedDoctor} as the doctor ID, the confirmed start datetime, and {!@variables.ContactId}. Store the returned event ID in {!@variables.AppointmentId}.
              - To search by zipcode: if the patient provides a zip code instead of a doctor name, call {!@actions.Find_Doctor} passing the zip code as varPostalCode. If the patient provides both a zip code and a name or specialty, pass all three — the zip code will narrow results to that area. After finding doctors near a zip code, update the patient's Contact with the mailing zip code.
-             - To list appointments: if the patient asks to see, view, or list their appointments, or if they want to modify/cancel but have not provided an event ID, call {!@actions.Get_Patient_Appointments} with {!@variables.VerifiedContactId}. Display the returned appointments as a numbered list (1, 2, 3…) showing Subject, StartDateTime. Note to patient: "These are your next 5 upcoming appointments. If the one you're looking for isn't listed, please let me know the approximate date." Ask the patient to reply with the number of the appointment they want.
-             - To modify an appointment: if {!@variables.AppointmentId} is blank, call {!@actions.Get_Patient_Appointments} first. Show a numbered list. Wait for the patient to reply with a number. Take the Id field of the item at that number and call {!@actions.Set_AppointmentId} with that exact Id value. Do NOT proceed without calling Set_AppointmentId. Then ask for the new date and start time only. The end time is automatically calculated as start + 30 minutes. Call {!@actions.Modify_Appointment} with the event ID, new start, and {!@variables.VerifiedContactId}.
-             - To cancel an appointment: if {!@variables.AppointmentId} is blank, call {!@actions.Get_Patient_Appointments} first. Show a numbered list. Wait for the patient to reply with a number. Take the Id field of the item at that number and call {!@actions.Set_AppointmentId} with that exact Id value. Do NOT proceed without calling Set_AppointmentId. Ask the patient to confirm, then call {!@actions.Cancel_Appointment} with the event ID and {!@variables.VerifiedContactId}.
+             - To list appointments: if the patient asks to see, view, or list their appointments, or if they want to modify/cancel but have not provided an event ID, call {!@actions.Get_Patient_Appointments} with {!@variables.ContactId}. Display the returned appointments as a numbered list (1, 2, 3…) showing Subject, StartDateTime. Note to patient: "These are your next 5 upcoming appointments. If the one you're looking for isn't listed, please let me know the approximate date." Ask the patient to reply with the number of the appointment they want.
+             - To modify an appointment: if {!@variables.AppointmentId} is blank, call {!@actions.Get_Patient_Appointments} first. Show a numbered list. Wait for the patient to reply with a number. Take the Id field of the item at that number and call {!@actions.Set_AppointmentId} with that exact Id value. Do NOT proceed without calling Set_AppointmentId. Then ask for the new date and start time only. The end time is automatically calculated as start + 30 minutes. Call {!@actions.Modify_Appointment} with the event ID, new start, and {!@variables.ContactId}.
+             - To cancel an appointment: if {!@variables.AppointmentId} is blank, call {!@actions.Get_Patient_Appointments} first. Show a numbered list. Wait for the patient to reply with a number. Take the Id field of the item at that number and call {!@actions.Set_AppointmentId} with that exact Id value. Do NOT proceed without calling Set_AppointmentId. Ask the patient to confirm, then call {!@actions.Cancel_Appointment} with the event ID and {!@variables.ContactId}.
              All times must be converted to 24-hour ISO 8601 format with timezone offset (e.g. 2026-12-10T10:00:00-08:00 for 10 AM PST). Clinic hours are 9:00 AM to 5:00 PM, Monday to Friday. Appointment slots are 30 minutes — the end time is automatically calculated by the system.
         actions:
             register_new_patient: @actions.Register_New_Patient
@@ -483,7 +480,7 @@ subagent Appointment_Management:
                 with firstName = ...
                 with lastName = ...
                 with messagingSessionId = @variables.RoutableId
-                set @variables.VerifiedContactId = @outputs.contactId
+                set @variables.ContactId = @outputs.contactId
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
                 description: "Transfer back to Patient Verification to verify the newly registered patient's Contact"
             Find_Doctor: @actions.Find_Doctor
@@ -496,7 +493,7 @@ subagent Appointment_Management:
             Book_Appintment: @actions.Book_Appintment
                 with varDoctorId = @variables.SelectedDoctor
                 with varSelectedStart = ...
-                with varVerifiedPatientId = @variables.VerifiedContactId
+                with varVerifiedPatientId = @variables.ContactId
                 with varSessionId = @variables.RoutableId
                 set @variables.AppointmentId = @outputs.varCreatedEventId
             Find_Doctor_Availability: @actions.Find_Doctor_Availability
@@ -517,21 +514,21 @@ subagent Appointment_Management:
             Set_CustomerType_To_Contact: @utils.setVariables
                 description: "Set CustomerType to Contact string value."
                 with CustomerType = "Contact"
-            Set_VerifiedContactId: @utils.setVariables
-                description: "Set VerifiedContactId after new patient registration. Call this after register_new_patient completes, passing the contactId output."
-                with VerifiedContactId = ...
+            Set_ContactId: @utils.setVariables
+                description: "Set ContactId after new patient registration. Call this after register_new_patient completes, passing the contactId output."
+                with ContactId = ...
             Get_Patient_Appointments: @actions.Get_Patient_Appointments
-                with varVerifiedPatientId = @variables.VerifiedContactId
+                with varVerifiedPatientId = @variables.ContactId
             Set_AppointmentId: @utils.setVariables
                 description: "Store the selected appointment's Event ID into the session so it can be used for modify or cancel. Call this after the patient confirms which appointment they want to change."
                 with AppointmentId = ...
             Modify_Appointment: @actions.Modify_Appointment
                 with varEventId = @variables.AppointmentId
                 with varNewStart = ...
-                with varVerifiedPatientId = @variables.VerifiedContactId
+                with varVerifiedPatientId = @variables.ContactId
             Cancel_Appointment: @actions.Cancel_Appointment
                 with varEventId = @variables.AppointmentId
-                with varVerifiedPatientId = @variables.VerifiedContactId
+                with varVerifiedPatientId = @variables.ContactId
             end_session: @utils.end_session
                 description: "End the conversation when the patient declines to sign up"
     actions:
