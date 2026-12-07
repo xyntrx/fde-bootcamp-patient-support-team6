@@ -34,8 +34,7 @@ variables:
         source: @MessagingSession.Id
         description: "Messaging Session ID"
     ContactId: mutable string
-        source: @MessagingEndUser.ContactId
-        description: "Salesforce Contact ID of the OTP-verified patient. Auto-populated from the Messaging session; explicitly set after OTP verification or new patient registration."
+        description: "Salesforce Contact ID of the OTP-verified patient. Set after OTP verification or new patient registration."
     VoiceCallId: linked string
         description: "This variable may also be referred to as Voice Call Id"
         source: @VoiceCall.Id
