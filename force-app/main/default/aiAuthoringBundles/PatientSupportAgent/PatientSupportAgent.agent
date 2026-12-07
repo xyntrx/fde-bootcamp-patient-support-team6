@@ -187,7 +187,7 @@ subagent escalation:
         actions:
             create_case: @actions.Create_Escalation_Case
                 with varMessagingSessionId = @variables.RoutableId
-                with varContactId = @variables.ContactId
+                with varContactId = @variables.VerifiedContactId
                 with varReason = ...
             escalate_to_human: @utils.escalate
                 description: "Transfer to a human agent"
@@ -483,7 +483,6 @@ subagent Appointment_Management:
                 with firstName = ...
                 with lastName = ...
                 with messagingSessionId = @variables.RoutableId
-                set @variables.ContactId = @outputs.contactId
                 set @variables.VerifiedContactId = @outputs.contactId
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
                 description: "Transfer back to Patient Verification to verify the newly registered patient's Contact"
