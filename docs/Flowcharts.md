@@ -115,3 +115,107 @@ flowchart TD
 - After successful verification: `go_to_agent_router` routes patient back to `agent_router` which directs to correct subagent
 - `IsAuthenticated == True` gates `Appointment_Management` via `available when`
 - OrgFarm `SingleEmail` daily limit is 15 — test in a sandbox for higher volumes
+
+---
+
+## Agent & Subagent Architecture (v20 — with Einstein Trust Layer)
+
+```mermaid
+flowchart TD
+    %% ── Entry ────────────────────────────────────────────
+    Patient([👤 Patient\nWeb Chat]) --> Router
+
+    subgraph Router["🔀 agent_router  |  HyperClassifier"]
+        R1[Route by intent]
+    end
+
+    %% ── Subagents ────────────────────────────────────────
+    Router -->|General FAQ| FAQ
+    Router -->|Personal / transactional| CV
+    Router -->|Explicit human request| ESC
+    Router -->|Off-topic| OT
+    Router -->|Vague / unclear| AQ
+    Router -->|IsAuthenticated = true| AM
+
+    subgraph FAQ["📚 patient_faq"]
+        F1[AnswerQuestionsWithKnowledge\nPatient Support KB]
+        F2{KB result?}
+        F1 --> F2
+        F2 -->|Found| F3[Return grounded answer]
+        F2 -->|Not found| F4[Offer human transfer]
+    end
+
+    subgraph CV["🔐 CustomerVerification"]
+        C1[Send_Email_Verification_Code]
+        C2[VerifyCustomer]
+        C3{Verified?}
+        C4[Update_Messaging_Session_Contact]
+        C5{Attempts left?}
+        C1 --> C2 --> C3
+        C3 -->|Yes| C4
+        C3 -->|No| C5
+        C5 -->|Yes — retry| C2
+        C5 -->|No — locked| C6[Escalate]
+    end
+
+    subgraph AM["📅 Appointment_Management"]
+        A0{New patient?}
+        A1[Register_New_Patient]
+        A2[Find_Doctor]
+        A3[Find_Doctor_Availability\nCheck_Doctor_Availability]
+        A4[Book_Appintment]
+        A5[Get_Patient_Appointments]
+        A6[Modify_Appointment]
+        A7[Cancel_Appointment]
+        A0 -->|Yes| A1 --> A2
+        A0 -->|No| A2
+        A2 --> A3 --> A4
+        A2 --> A5 --> A6
+        A5 --> A7
+    end
+
+    subgraph ESC["🆘 escalation"]
+        E1{Urgent / medical?}
+        E2[Ask: What is this about?]
+        E3{FAQ-answerable?}
+        E4[Create_Escalation_Case]
+        E5[Transfer to human\n@utils.escalate]
+        E1 -->|Yes| E4
+        E1 -->|No| E2 --> E3
+        E3 -->|Yes| FAQD[→ patient_faq]
+        E3 -->|No| E4 --> E5
+    end
+
+    subgraph OT["🚫 off_topic"]
+        O1[Redirect to supported topics]
+    end
+
+    subgraph AQ["❓ ambiguous_question"]
+        Q1[Ask for clarification]
+    end
+
+    %% ── Post-verification routing ─────────────────────────
+    C4 -->|go_to_agent_router| Router
+
+    %% ── Trust Layer ──────────────────────────────────────
+    subgraph TL["🛡️ Einstein Trust Layer"]
+        direction LR
+        TL1["✅ Groundedness\nBlocks unsupported claims"]
+        TL2["📎 Citations\nSurfaces KB source articles"]
+        TL3["⚡ Streaming\nReal-time response delivery"]
+        TL4["🔒 Data Masking\nPII · HIPAA · GDPR · CCPA · COPPA\nPattern-based, applied to all prompts"]
+        TL5["⚕️ Clinical Guardrail\nNo medical advice · No diagnoses\nNo drug interactions or dosages"]
+        TL6["🔑 OTP Security\nverificationCode filtered from LLM\nEvent IDs filtered from LLM"]
+    end
+
+    Patient -.->|All requests pass through| TL
+
+    %% ── Styling ──────────────────────────────────────────
+    classDef subagent fill:#dbeafe,stroke:#2563eb,color:#1e3a5f
+    classDef trust fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef entry fill:#d1fae5,stroke:#059669,color:#065f46
+
+    class Router,FAQ,CV,AM,ESC,OT,AQ subagent
+    class TL,TL1,TL2,TL3,TL4,TL5,TL6 trust
+    class Patient entry
+```
