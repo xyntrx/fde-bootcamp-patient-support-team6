@@ -484,6 +484,7 @@ subagent Appointment_Management:
                 with lastName = ...
                 with messagingSessionId = @variables.RoutableId
                 set @variables.ContactId = @outputs.contactId
+                set @variables.VerifiedContactId = @outputs.contactId
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
                 description: "Transfer back to Patient Verification to verify the newly registered patient's Contact"
             Find_Doctor: @actions.Find_Doctor
