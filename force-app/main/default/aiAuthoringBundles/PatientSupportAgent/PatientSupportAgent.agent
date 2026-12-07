@@ -458,7 +458,7 @@ subagent Appointment_Management:
     description: "This topic creates, modifies, and cancels appointments. If the patient does not exist in the system, it offers a simple sign-up flow and re-verifies the new contact before proceeding."
     reasoning:
         instructions: ->
-            |Step 1 — Check patient existence: If {!@variables.CustomerType} is blank, ask the patient "You don't exist as a patient in our system. Would you like to sign up?" and wait for their response before doing anything else. Do NOT call any action in this same turn.
+            |Step 1 — Check patient existence: YOU MUST CHECK {!@variables.CustomerType} FIRST before doing anything else. If {!@variables.CustomerType} is blank or empty string, STOP — do not proceed to doctor search or any booking action. Instead, ask the patient exactly: "It looks like you're not yet registered as a patient with us. Would you like to sign up so I can help you book an appointment?" and wait for their response. Do NOT call any action in this same turn. Do NOT proceed to Step 3 until CustomerType is set.
              Step 2 — Handle sign-up response:
                 - If the patient agrees to sign up: respond "Great! To create your profile, could you please tell me your first and last name?" and wait for their response. Do NOT call any action yet. Do NOT call register_new_patient until the patient has explicitly provided both their first name AND last name in this conversation.
                 - Only after the patient provides their name in a subsequent message: call {!@actions.register_new_patient} with firstName and lastName from the patient's message. After the registration action completes, call {!@actions.Set_CustomerType_To_Contact} and confirm their profile was created.
