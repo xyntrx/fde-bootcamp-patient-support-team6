@@ -261,7 +261,6 @@
         <queriedFields>NPI__c</queriedFields>
         <queriedFields>Office_Address__c</queriedFields>
         <queriedFields>Office_Postal_Code__c</queriedFields>
-        <limit>10</limit>
     </recordLookups>
     <recordLookups>
         <name>get_Doctors_ZipAndCriteria</name>
@@ -310,7 +309,6 @@
         <queriedFields>NPI__c</queriedFields>
         <queriedFields>Office_Address__c</queriedFields>
         <queriedFields>Office_Postal_Code__c</queriedFields>
-        <limit>10</limit>
     </recordLookups>
     <recordLookups>
         <name>get_Doctors_ZipOnly</name>
@@ -345,7 +343,6 @@
         <queriedFields>NPI__c</queriedFields>
         <queriedFields>Office_Address__c</queriedFields>
         <queriedFields>Office_Postal_Code__c</queriedFields>
-        <limit>10</limit>
     </recordLookups>
     <start>
         <locationX>176</locationX>

@@ -663,3 +663,56 @@ The Messaging for Web deployment URL is configured on the Embedded Service deplo
 sf data query --query "SELECT Id, Subject, StartDateTime FROM Event WHERE WhoId IN (SELECT PersonContactId FROM Account WHERE PersonEmail = 'ashish.tyagi@salesforce.com') ORDER BY CreatedDate DESC LIMIT 1" -o fde-bootcamp-uat
 ```
 Expected: Event with `StartDateTime = 2026-12-15T18:00:00Z` (10 AM PST)
+
+---
+
+## Live Test — Prescription Management Subagent ✅
+
+**Date:** 2026-12-08  
+**Patient:** Ashish Tyagi — `tyagiashish55@gmail.com`  
+**Data source:** Data Cloud `Prescriptions__dlm` (BigQuery via Data Cloud connector)
+
+### Conversation
+
+| Turn | Patient | Agent |
+|------|---------|-------|
+| 1 | "Show me my prescriptions" | Routes to CustomerVerification, asks for email |
+| 2 | `tyagiashish55@gmail.com` | Sends OTP |
+| 3 | `712435` | Verifies identity, calls `Get_Prescriptions`, returns 3 prescriptions |
+
+### Agent Response
+
+> Here are your prescriptions on file:
+>
+> **Tretinoin** — Active · Dr. Emily Johnson · Started October 15, 2026 · Refills remaining: 2  
+> **Lisinopril** — Active · Dr. Sarah Chen · Started September 1, 2026 · Refills remaining: 3  
+> **Amoxicillin** — Expired · Dr. Robert Garcia · Started June 1, 2026 · Refills remaining: 0
+
+### Data Cloud Fields Used
+- `patient_email__c` — filter
+- `medication_name__c`, `status__c`, `prescribing_provider_name__c`, `start_date__c`, `refills_remaining__c`
+
+---
+
+## BigQuery Prescription Test Data Setup
+
+**Date:** 2026-12-08  
+**Table:** `ehc-czaratin-74d72c.prescriptions.prescription` (BigQuery → Data Cloud `Prescriptions__dlm`)
+
+### Test patients and prescriptions loaded
+
+| Patient | Email | Prescriptions |
+|---|---|---|
+| Ashish Tyagi | `ashish.tyagi@salesforce.com` | Atorvastatin ✅, Metformin ✅, Amlodipine ⬜ expired |
+| Austen Cole | `austem.cole@salesforce.com` | Lisinopril ✅, Sertraline ✅, Omeprazole ✅, Prednisone ⬜ expired |
+| Cornel Zaratin | `czaratin@salesforce.com` | Tretinoin ✅, Doxycycline ⬜ expired, Levothyroxine ✅ |
+| Ciprian Ibeanu | `cibeanu@salesforce.com` | Amoxicillin ⬜, Ibuprofen ✅, Cetirizine ✅, Metoprolol ✅, Pantoprazole 🔴 inactive |
+
+### SQL file
+`PatientSupportAgent/tests/prescriptions_insert.sql`
+
+### Notes
+- Pre-existing rows with `Prescription ID LIKE 'a03%'` (Salesforce-style IDs) were deleted
+- All test rows use `RX-XX-NNN` format Prescription IDs
+- Data Cloud sync delay: 15–60 minutes after BigQuery insert before changes appear in `Prescriptions__dlm`
+- BigQuery columns (no `__c` suffix): `Prescription ID`, `Medication Name`, `Patient ID`, `Patient First Name`, `Patient Last Name`, `Patient Email`, `Start Date`, `Status`, `Refills Authorized`, `Refills Remaining`, `Prescribing Provider Name`

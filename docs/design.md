@@ -243,3 +243,10 @@ Agentforce-based Patient Support Agent for a global healthcare provider. Handles
 **Rationale:** `EndUserId` (linked session variable from `@MessagingEndUser.Id`) was not reliably populated in all channel contexts. `RoutableId` (linked from `@MessagingSession.Id`) is always set in a real Messaging channel session. Using the session ID and resolving the end user inside the flow is more robust.
 **Date:** 2026-12-07
 **Status:** Deployed ✅
+
+### ADR-023: Prescription Management Subagent — Data Cloud Integration
+**Decision:** Add `Prescription_Management` subagent that queries `Prescriptions__dlm` (Data Cloud object backed by BigQuery) to display a patient's prescriptions. Limited to 5 records. Only available when `IsAuthenticated == True`.
+**Flow:** `Get_Patient_Prescriptions` — standard Flow `recordLookups` element querying `Prescriptions__dlm` by `patient_email__c`, returning `medication_name__c`, `status__c`, `prescribing_provider_name__c`, `start_date__c`, `refills_remaining__c`, `refills_authorized__c`. Sorted by `start_date__c DESC`, limit 5.
+**Rationale:** Prescriptions are personal health data (PHI) — only exposed after OTP verification. Data Cloud objects are queryable via standard Flow recordLookups without Apex. The `Prescriptions__dlm` object is populated from BigQuery via the Data Cloud connector configured in the org.
+**Date:** 2026-12-08
+**Status:** Deployed ✅ — Live tested, 3 prescriptions returned from Data Cloud.

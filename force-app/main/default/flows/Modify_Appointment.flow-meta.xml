@@ -3,6 +3,26 @@
     <apiVersion>49.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
+        <name>assign_FlowFault</name>
+        <label>Assign Flow Fault</label>
+        <locationX>50</locationX>
+        <locationY>9999</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>FLOW_ERROR</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>An unexpected error occurred. Please try again or contact support.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
         <name>assign_InvalidRequest</name>
         <label>Assign Invalid Request</label>
         <locationX>50</locationX>
@@ -80,22 +100,6 @@
             <value>
                 <stringValue>That time slot is not available. The doctor has another appointment at that time. Please choose a different time.</stringValue>
             </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_FlowFault</name>
-        <label>Assign Flow Fault</label>
-        <locationX>50</locationX>
-        <locationY>9999</locationY>
-        <assignmentItems>
-            <assignToReference>varStatus</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>FLOW_ERROR</stringValue></value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>An unexpected error occurred. Please try again or contact support.</stringValue></value>
         </assignmentItems>
     </assignments>
     <assignments>
@@ -374,6 +378,9 @@
         <connector>
             <targetReference>assign_Updated</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>assign_FlowFault</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -395,9 +402,6 @@
             </value>
         </inputAssignments>
         <object>Event</object>
-        <faultConnector>
-            <targetReference>assign_FlowFault</targetReference>
-        </faultConnector>
     </recordUpdates>
     <runInMode>SystemModeWithoutSharing</runInMode>
     <start>

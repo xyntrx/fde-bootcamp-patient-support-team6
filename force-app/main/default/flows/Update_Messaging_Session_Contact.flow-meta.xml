@@ -1,28 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Updates the MessagingEndUser record to link it to a Salesforce Contact. Called after a patient is identified — either via portal login (routing flow) or OTP verification (agent). Only updates if both inputs are provided.</description>
-    <environments>Default</environments>
-    <interviewLabel>Update Messaging Session Contact {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Update Messaging Session Contact</label>
-    <processMetadataValues>
-        <name>BuilderType</name>
-        <value>
-            <stringValue>LightningFlowBuilder</stringValue>
-        </value>
-    </processMetadataValues>
-    <processMetadataValues>
-        <name>CanvasMode</name>
-        <value>
-            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
-        </value>
-    </processMetadataValues>
-    <processMetadataValues>
-        <name>OriginBuilderType</name>
-        <value>
-            <stringValue>LightningFlowBuilder</stringValue>
-        </value>
-    </processMetadataValues>
-    <processType>AutoLaunchedFlow</processType>
+    <apiVersion>49.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>assign_InvalidRequest</name>
+        <label>Assign Invalid Request</label>
+        <locationX>50</locationX>
+        <locationY>242</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>SKIPPED</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_Success</name>
+        <label>Assign Success</label>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>UPDATED</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
     <decisions>
         <name>decision_ValidateInputs</name>
         <label>Validate Inputs</label>
@@ -55,32 +60,29 @@
             <label>Invalid Inputs</label>
         </rules>
     </decisions>
-    <assignments>
-        <name>assign_InvalidRequest</name>
-        <label>Assign Invalid Request</label>
-        <locationX>50</locationX>
-        <locationY>242</locationY>
-        <assignmentItems>
-            <assignToReference>varStatus</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>SKIPPED</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <name>assign_Success</name>
-        <label>Assign Success</label>
-        <locationX>176</locationX>
-        <locationY>350</locationY>
-        <assignmentItems>
-            <assignToReference>varStatus</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>UPDATED</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
+    <description>Updates the MessagingEndUser record to link it to a Salesforce Contact. Called after a patient is identified — either via portal login (routing flow) or OTP verification (agent). Only updates if both inputs are provided.</description>
+    <environments>Default</environments>
+    <interviewLabel>Update Messaging Session Contact {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Update Messaging Session Contact</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
     <recordUpdates>
         <name>update_MessagingEndUser</name>
         <label>Update MessagingEndUser ContactId</label>
@@ -114,14 +116,14 @@
     </start>
     <status>Active</status>
     <variables>
-        <name>varMessagingEndUserId</name>
+        <name>varContactId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>
         <isOutput>false</isOutput>
     </variables>
     <variables>
-        <name>varContactId</name>
+        <name>varMessagingEndUserId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>

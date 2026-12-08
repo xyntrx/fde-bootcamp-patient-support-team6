@@ -5,7 +5,7 @@ system:
                    Never fabricate medical, insurance, or clinical information not found in the knowledge base. If you cannot find an answer, say so honestly and offer to connect the patient with a human agent.
                    Never provide medical advice, diagnoses, medication guidance, dosage information, drug interaction details, or clinical recommendations. Always direct such questions to a licensed healthcare professional.
     messages:
-        welcome: "Hi! I'm the GlobalHealth Patient Support Assistant. I can help with insurance, appointments, prescriptions, and your patient portal. For account-specific questions, I'll verify your identity first. What can I help you with?"
+        welcome: "Hi! I'm the GlobalHealth Patient Support Assistant. I can help with insurance, appointments, prescriptions, and your patient portal. If you are experiencing a medical emergency, please call 911 or go to your nearest emergency room immediately. What can I help you with?"
         error: "I'm sorry, something went wrong on my end. If you are experiencing a medical emergency, please call 911 or go to your nearest emergency room immediately. Otherwise, please try again or call Member Services at 1-800-555-0100 for immediate assistance."
 
 access:
@@ -88,7 +88,7 @@ start_agent agent_router:
         instructions: ->
             |Route the patient's request using the following rules:
              1. For general informational questions about how insurance benefits, appointment scheduling policies, prescription refills, or patient portal access work — but NOT for requests to actually book, change, or cancel an appointment — use {!@actions.go_to_patient_faq}.
-             2. For any request to view, access, or manage personal health data, create or manage appointments — including booking, rescheduling, or cancelling an appointment, prescription details, refill history, appointment records, or any account-specific information — use {!@actions.go_to_CustomerVerification} to verify the patient's identity first. Do not attempt to retrieve or display any personal data before verification is complete.
+             2. For any request to view or manage personal health data, create or manage appointments, or view prescriptions — use {!@actions.go_to_CustomerVerification} to verify the patient's identity first if not yet authenticated. Do not attempt to retrieve or display any personal data before verification is complete.
              3. Use {!@actions.go_to_escalation} when the patient explicitly asks to speak with a human agent or the request is clearly outside the scope of patient support.
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
@@ -96,7 +96,7 @@ start_agent agent_router:
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer to a human agent when the patient explicitly asks to speak with a person or expresses urgent distress."
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
-                description: "Patient wants to actually DO something — book, schedule, set up, make, create, cancel, change, modify, or reschedule an appointment. Also for: see MY upcoming appointments, view MY prescriptions, check MY refill history, access MY personal health records. Any phrasing that indicates the patient wants to take an action on their own account."
+                description: "Patient wants to actually DO something — book, schedule, set up, make, create, cancel, change, modify, or reschedule an appointment. Also for: see MY upcoming appointments, view MY prescriptions, see MY medications, check MY refill history, access MY personal health records. Any phrasing that indicates the patient wants to take an action on their own account."
                 available when @variables.IsAuthenticated == False
             go_to_off_topic: @utils.transition to @subagent.off_topic
                 description: "Redirect when the patient's request is completely unrelated to healthcare, insurance, appointments, prescriptions, or patient portal."
@@ -104,6 +104,9 @@ start_agent agent_router:
                 description: "Redirect when the patient's request is too vague or unclear to determine what they need help with."
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
                 description: "Book an appointment, schedule a check-up, reschedule or cancel an existing appointment."
+                available when @variables.IsAuthenticated == True
+            go_to_Prescription_Management: @utils.transition to @subagent.Prescription_Management
+                description: "Patient wants to view their prescriptions, see their medications, check refill status, or look up prescription history."
                 available when @variables.IsAuthenticated == True
 
 subagent patient_faq:
@@ -179,7 +182,7 @@ subagent escalation:
              **Step 3 — Evaluate if the agent can help (deflection check):** Once you have the patient's reason, evaluate whether it is a purely general or how-to question the knowledge base can answer — for example: how to schedule an appointment, what a term means, how to reset a password, prescription refill process, insurance coverage questions, portal access.
              - ONLY deflect if the question is clearly generic with no personal element, no frustration signal, and no reference to a specific past interaction. Say "Actually, I may be able to help you with that directly!" and call {!@actions.go_to_patient_faq}.
              - Do NOT deflect if: the patient expresses frustration or dissatisfaction ("nobody helped me", "this is the third time"), the question references a specific personal situation ("why was MY claim denied", "my bill was wrong"), the patient has already tried to get help elsewhere, or there is any hint of urgency or distress. In all these cases proceed to Step 4.
-             **Step 4 — Transfer:** Send a single message containing: "If you are experiencing a medical emergency, please call 911 or go to your nearest emergency room immediately." followed by a warm acknowledgement that you are connecting them now. Then call {!@actions.create_case} with the patient's reason as varReason. Then call {!@actions.escalate_to_human}.
+             **Step 4 — Transfer:** Send a warm acknowledgement that you are connecting them with a support agent now. Then call {!@actions.create_case} with the patient's reason as varReason. Then call {!@actions.escalate_to_human}.
         actions:
             create_case: @actions.Create_Escalation_Case
                 with varMessagingSessionId = @variables.RoutableId
@@ -222,7 +225,7 @@ subagent escalation:
                     label: "varStatus"
                     description: "CREATED or INVALID_REQUEST."
                     is_displayable: False
-                    filter_from_agent: True
+                    filter_from_agent: False
 
 modality voice:
     voice_id: "UgBBYS2sOqTuMpoF3BR0"
@@ -253,6 +256,8 @@ subagent CustomerVerification:
                 set @variables.IsAuthenticated = @outputs.isVerified
                 set @variables.AuthKey = ""
                 run @actions.Update_Messaging_Session_Contact
+                    with varMessagingEndUserId = @variables.EndUserId
+                    with varContactId = @variables.ContactId
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer to a human agent after 3 failed verification attempts"
             go_to_agent_router: @utils.transition to @start_agent.agent_router
@@ -447,7 +452,7 @@ connection customer_web_client:
             target: "system://ESTypeMessage"
     outbound_route_name: "flow://Route_to_Service_Reps"
     outbound_route_type: "OmniChannelFlow"
-    escalation_message: "One moment, I'm transferring our conversation to get you more help."
+    escalation_message: "If you are experiencing a medical emergency, please call 911 or go to your nearest emergency room immediately. One moment — I'm transferring you to a GlobalHealth support agent who can help."
 
 subagent Appointment_Management:
     label: "Appointment Management"
@@ -805,3 +810,49 @@ subagent Appointment_Management:
                     description: "Human-readable confirmation or error message."
                     is_displayable: True
                     filter_from_agent: False
+
+subagent Prescription_Management:
+    label: "Prescription Management"
+    description: "Retrieves and displays a verified patient's prescriptions from Data Cloud. Only available after OTP verification. Returns up to 5 prescriptions ordered by most recent start date."
+    reasoning:
+        instructions: ->
+            |Call {!@actions.Get_Prescriptions} using {!@variables.Patient_Email} to retrieve the patient's prescriptions.
+             If the status is SUCCESS, display the prescriptions as a clear list showing medication name, status, prescribing doctor, start date, and refills remaining.
+             If the status is NOT_FOUND, inform the patient that no prescriptions were found on file and offer to connect them with a human agent.
+             If the status is ERROR or INVALID_REQUEST, apologize and offer to connect them with Member Services.
+             Do NOT fabricate or add any prescription information not returned by the action.
+        actions:
+            Get_Prescriptions: @actions.Get_Prescriptions
+                with varPatientEmail = @variables.Patient_Email
+    actions:
+        Get_Prescriptions:
+            label: "Get Patient Prescriptions"
+            description: "Retrieves up to 5 prescriptions for the authenticated patient from Data Cloud Prescriptions__dlm, filtered by patient email. Returns medication name, status, prescribing provider, start date, and refill counts."
+            target: "flow://Get_Patient_Prescriptions"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Fetching your prescriptions..."
+            inputs:
+                varPatientEmail: string
+                    label: "varPatientEmail"
+                    description: "The verified patient's email address from @variables.Patient_Email."
+                    is_required: True
+                    is_user_input: False
+            outputs:
+                varStatus: string
+                    label: "varStatus"
+                    description: "SUCCESS, NOT_FOUND, or INVALID_REQUEST."
+                    is_displayable: False
+                    filter_from_agent: False
+                varMessage: string
+                    label: "varMessage"
+                    description: "Human-readable summary of the result."
+                    is_displayable: False
+                    filter_from_agent: False
+                varPrescriptions: list[object]
+                    label: "varPrescriptions"
+                    description: "List of up to 5 prescription records from Data Cloud. Each contains medication_name__c, status__c, prescribing_provider_name__c, start_date__c, refills_remaining__c, refills_authorized__c."
+                    complex_data_type_name: "lightning__recordInfoType"
+                    is_displayable: True
+                    filter_from_agent: False
+    available when @variables.IsAuthenticated == True

@@ -1,0 +1,16 @@
+patient_email__c,patient_first_name__c,patient_last_name__c,patient_id__c,medication_name__c,status__c,prescribing_provider_name__c,prescribing_provider_id__c,prescription_id__c,start_date__c,refills_remaining__c,refills_authorized__c,prescribing_link_id__c,DataSource__c,DataSourceObject__c
+ashish.tyagi@salesforce.com,Ashish,Tyagi,,Atorvastatin,Active,David Kim,a04WK000005IZm1YAG,RX-AT-001,2026-10-15,3,6,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+ashish.tyagi@salesforce.com,Ashish,Tyagi,,Metformin,Active,Sarah Chen,a04WK000005IFLtYAO,RX-ME-001,2026-09-01,5,5,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+ashish.tyagi@salesforce.com,Ashish,Tyagi,,Amlodipine,Expired,Maria Santos,a04WK000005IZndYAG,RX-AM-001,2026-06-01,0,3,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+austem.cole@salesforce.com,Austem,Cole,,Lisinopril,Active,David Kim,a04WK000005IZm1YAG,RX-LI-002,2026-08-01,4,6,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+austem.cole@salesforce.com,Austem,Cole,,Sertraline,Active,Emily Johnson,a04WK000005IFSLYA4,RX-SE-002,2026-07-15,2,3,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+austem.cole@salesforce.com,Austem,Cole,,Omeprazole,Active,Sarah Chen,a04WK000005IFLtYAO,RX-OM-002,2026-11-01,6,6,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+austem.cole@salesforce.com,Austem,Cole,,Prednisone,Expired,James Patel,a04WK000005IZpFYAW,RX-PR-002,2026-04-01,0,1,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+czaratin@salesforce.com,Cornel,Zaratin,,Tretinoin,Active,Emily Johnson,a04WK000005IFSLYA4,RX-TR-003,2026-09-15,5,6,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+czaratin@salesforce.com,Cornel,Zaratin,,Doxycycline,Expired,James Patel,a04WK000005IZpFYAW,RX-DO-003,2026-05-01,0,1,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+czaratin@salesforce.com,Cornel,Zaratin,,Levothyroxine,Active,Maria Santos,a04WK000005IZndYAG,RX-LE-003,2026-10-01,3,3,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+cibeanu@salesforce.com,Ciprian,Ibeanu,,Amoxicillin,Expired,Priya Nair,a04WK000005IZqrYAG,RX-AX-004,2026-03-01,0,1,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+cibeanu@salesforce.com,Ciprian,Ibeanu,,Ibuprofen,Active,Linda Park,a04WK000005IFQjYAO,RX-IB-004,2026-11-15,2,2,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+cibeanu@salesforce.com,Ciprian,Ibeanu,,Cetirizine,Active,Emily Johnson,a04WK000005IFSLYA4,RX-CE-004,2026-08-20,4,6,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+cibeanu@salesforce.com,Ciprian,Ibeanu,,Metoprolol,Active,David Kim,a04WK000005IZm1YAG,RX-MT-004,2026-07-01,1,3,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions
+cibeanu@salesforce.com,Ciprian,Ibeanu,,Pantoprazole,Inactive,Sarah Chen,a04WK000005IFLtYAO,RX-PA-004,2026-09-10,0,2,,Prescription_BigQuery,ehc-czaratin-74d72c_prescriptions

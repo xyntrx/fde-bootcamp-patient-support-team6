@@ -1,12 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Get_Open_Slots</name>
+        <label>Get Open Slots</label>
+        <locationX>578</locationX>
+        <locationY>566</locationY>
+        <actionName>AppointmentSlotFinder</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>assign_AvailabilityMessage</targetReference>
+        </connector>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>events</name>
+            <value>
+                <elementReference>get_ExistingAppointments</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>startDate</name>
+            <value>
+                <elementReference>varWindowStart</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>AppointmentSlotFinder</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
     <apiVersion>62.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <name>assign_AvailabilityMessage</name>
         <label>Assign Availability Message</label>
-        <locationX>300</locationX>
-        <locationY>566</locationY>
+        <locationX>578</locationX>
+        <locationY>674</locationY>
         <assignmentItems>
             <assignToReference>varMessage</assignToReference>
             <operator>Assign</operator>
@@ -18,7 +47,7 @@
             <assignToReference>varFoundSlots</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>get_ExistingAppointments</elementReference>
+                <elementReference>Get_Open_Slots.availableSlots</elementReference>
             </value>
         </assignmentItems>
     </assignments>
@@ -45,7 +74,7 @@
     <assignments>
         <name>assign_NoDoctorFound</name>
         <label>Assign No Doctor Found</label>
-        <locationX>150</locationX>
+        <locationX>314</locationX>
         <locationY>458</locationY>
         <assignmentItems>
             <assignToReference>varMessage</assignToReference>
@@ -65,7 +94,7 @@
     <decisions>
         <name>decision_CheckDoctorFound</name>
         <label>Check Doctor Found</label>
-        <locationX>300</locationX>
+        <locationX>446</locationX>
         <locationY>350</locationY>
         <defaultConnector>
             <targetReference>get_ExistingAppointments</targetReference>
@@ -90,7 +119,7 @@
     <decisions>
         <name>decision_ValidateInputs</name>
         <label>Validate Inputs</label>
-        <locationX>176</locationX>
+        <locationX>248</locationX>
         <locationY>134</locationY>
         <defaultConnector>
             <targetReference>get_Doctor</targetReference>
@@ -177,7 +206,7 @@
     <recordLookups>
         <name>get_Doctor</name>
         <label>Get Doctor</label>
-        <locationX>300</locationX>
+        <locationX>446</locationX>
         <locationY>242</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -199,11 +228,11 @@
     <recordLookups>
         <name>get_ExistingAppointments</name>
         <label>Get Existing Appointments</label>
-        <locationX>300</locationX>
+        <locationX>578</locationX>
         <locationY>458</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>assign_AvailabilityMessage</targetReference>
+            <targetReference>Get_Open_Slots</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -239,7 +268,7 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>176</locationX>
+        <locationX>122</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>decision_ValidateInputs</targetReference>
