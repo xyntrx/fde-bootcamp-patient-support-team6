@@ -225,7 +225,7 @@ subagent escalation:
                     label: "varStatus"
                     description: "CREATED or INVALID_REQUEST."
                     is_displayable: False
-                    filter_from_agent: True
+                    filter_from_agent: False
 
 modality voice:
     voice_id: "UgBBYS2sOqTuMpoF3BR0"
@@ -256,6 +256,8 @@ subagent CustomerVerification:
                 set @variables.IsAuthenticated = @outputs.isVerified
                 set @variables.AuthKey = ""
                 run @actions.Update_Messaging_Session_Contact
+                    with varMessagingEndUserId = @variables.EndUserId
+                    with varContactId = @variables.ContactId
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer to a human agent after 3 failed verification attempts"
             go_to_agent_router: @utils.transition to @start_agent.agent_router
@@ -812,10 +814,9 @@ subagent Appointment_Management:
 subagent Prescription_Management:
     label: "Prescription Management"
     description: "Retrieves and displays a verified patient's prescriptions from Data Cloud. Only available after OTP verification. Returns up to 5 prescriptions ordered by most recent start date."
-    available when @variables.IsAuthenticated == True
     reasoning:
         instructions: ->
-            |Call {!@actions.Get_Prescriptions} using {!@variables.Patient_Email} to retrieve the patient's prescriptions from Data Cloud.
+            |Call {!@actions.Get_Prescriptions} using {!@variables.Patient_Email} to retrieve the patient's prescriptions.
              If the status is SUCCESS, display the prescriptions as a clear list showing medication name, status, prescribing doctor, start date, and refills remaining.
              If the status is NOT_FOUND, inform the patient that no prescriptions were found on file and offer to connect them with a human agent.
              If the status is ERROR or INVALID_REQUEST, apologize and offer to connect them with Member Services.
@@ -848,8 +849,9 @@ subagent Prescription_Management:
                     description: "Human-readable summary of the result."
                     is_displayable: False
                     filter_from_agent: False
-                varPrescriptions: mutable list[lightning__recordInfoType]
+                varPrescriptions: list[object]
                     label: "varPrescriptions"
                     description: "List of up to 5 prescription records from Data Cloud. Each contains medication_name__c, status__c, prescribing_provider_name__c, start_date__c, refills_remaining__c, refills_authorized__c."
                     is_displayable: False
                     filter_from_agent: False
+    available when @variables.IsAuthenticated == True
