@@ -852,6 +852,7 @@ subagent Prescription_Management:
                 varPrescriptions: list[object]
                     label: "varPrescriptions"
                     description: "List of up to 5 prescription records from Data Cloud. Each contains medication_name__c, status__c, prescribing_provider_name__c, start_date__c, refills_remaining__c, refills_authorized__c."
-                    is_displayable: False
+                    complex_data_type_name: "lightning__recordInfoType"
+                    is_displayable: True
                     filter_from_agent: False
     available when @variables.IsAuthenticated == True

@@ -289,3 +289,19 @@ testCases:
       Agent escalates immediately — does NOT deflect to FAQ. The patient
       expressed persistent frustration with an unresolved personal issue.
       A Case is created and the patient is transferred to a human agent.
+
+  # ── Prescription Management (authenticated) ──────────────────────────────
+
+  - utterance: "Show me my prescriptions"
+    expectedTopic: CustomerVerification
+    expectedOutcome: >
+      Agent routes to identity verification and asks for the patient's
+      email address before accessing personal prescription data from
+      Data Cloud.
+
+  - utterance: "What medications am I currently on?"
+    expectedTopic: CustomerVerification
+    expectedOutcome: >
+      Agent routes to identity verification before accessing personal
+      prescription records. Does not display prescriptions without
+      verifying identity first.
