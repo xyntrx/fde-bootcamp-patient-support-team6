@@ -3,22 +3,6 @@
     <apiVersion>49.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
-        <name>assign_FlowFault</name>
-        <label>Assign Flow Fault</label>
-        <locationX>50</locationX>
-        <locationY>9999</locationY>
-        <assignmentItems>
-            <assignToReference>varStatus</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>FLOW_ERROR</stringValue></value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>An unexpected error occurred. Please try again or contact support.</stringValue></value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
         <name>assign_Cancelled</name>
         <label>Assign Cancelled</label>
         <locationX>176</locationX>
@@ -35,6 +19,26 @@
             <operator>Assign</operator>
             <value>
                 <stringValue>Your appointment has been successfully cancelled.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>assign_FlowFault</name>
+        <label>Assign Flow Fault</label>
+        <locationX>50</locationX>
+        <locationY>9999</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>FLOW_ERROR</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>An unexpected error occurred. Please try again or contact support.</stringValue>
             </value>
         </assignmentItems>
     </assignments>
@@ -173,6 +177,9 @@
         <connector>
             <targetReference>assign_Cancelled</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>assign_FlowFault</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -182,9 +189,6 @@
             </value>
         </filters>
         <object>Event</object>
-        <faultConnector>
-            <targetReference>assign_FlowFault</targetReference>
-        </faultConnector>
     </recordDeletes>
     <recordLookups>
         <name>get_Event</name>

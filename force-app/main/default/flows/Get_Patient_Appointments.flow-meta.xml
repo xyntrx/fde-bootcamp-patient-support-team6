@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>49.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>assign_InvalidRequest</name>
+        <label>Assign Invalid Request</label>
+        <locationX>50</locationX>
+        <locationY>242</locationY>
+        <assignmentItems>
+            <assignToReference>varStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>INVALID_REQUEST</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Patient ID is required to retrieve appointments.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
     <assignments>
         <name>assign_NoAppointments</name>
         <label>Assign No Appointments</label>
@@ -8,12 +30,16 @@
         <assignmentItems>
             <assignToReference>varStatus</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>NO_APPOINTMENTS</stringValue></value>
+            <value>
+                <stringValue>NO_APPOINTMENTS</stringValue>
+            </value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>varMessage</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>No upcoming appointments found for this patient.</stringValue></value>
+            <value>
+                <stringValue>No upcoming appointments found for this patient.</stringValue>
+            </value>
         </assignmentItems>
     </assignments>
     <assignments>
@@ -24,53 +50,18 @@
         <assignmentItems>
             <assignToReference>varStatus</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>SUCCESS</stringValue></value>
+            <value>
+                <stringValue>SUCCESS</stringValue>
+            </value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>varMessage</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>Upcoming appointments retrieved successfully.</stringValue></value>
+            <value>
+                <stringValue>Upcoming appointments retrieved successfully.</stringValue>
+            </value>
         </assignmentItems>
     </assignments>
-    <assignments>
-        <name>assign_InvalidRequest</name>
-        <label>Assign Invalid Request</label>
-        <locationX>50</locationX>
-        <locationY>242</locationY>
-        <assignmentItems>
-            <assignToReference>varStatus</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>INVALID_REQUEST</stringValue></value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>varMessage</assignToReference>
-            <operator>Assign</operator>
-            <value><stringValue>Patient ID is required to retrieve appointments.</stringValue></value>
-        </assignmentItems>
-    </assignments>
-    <decisions>
-        <name>decision_ValidateInput</name>
-        <label>Validate Input</label>
-        <locationX>176</locationX>
-        <locationY>134</locationY>
-        <defaultConnector>
-            <targetReference>get_Appointments</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Valid</defaultConnectorLabel>
-        <rules>
-            <name>outcome_InvalidInput</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>varVerifiedPatientId</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue><booleanValue>true</booleanValue></rightValue>
-            </conditions>
-            <connector>
-                <targetReference>assign_InvalidRequest</targetReference>
-            </connector>
-            <label>Missing Patient ID</label>
-        </rules>
-    </decisions>
     <decisions>
         <name>decision_AppointmentsFound</name>
         <label>Appointments Found?</label>
@@ -86,12 +77,39 @@
             <conditions>
                 <leftValueReference>get_Appointments</leftValueReference>
                 <operator>IsNull</operator>
-                <rightValue><booleanValue>false</booleanValue></rightValue>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
             </conditions>
             <connector>
                 <targetReference>assign_Success</targetReference>
             </connector>
             <label>Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>decision_ValidateInput</name>
+        <label>Validate Input</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <defaultConnector>
+            <targetReference>get_Appointments</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Valid</defaultConnectorLabel>
+        <rules>
+            <name>outcome_InvalidInput</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varVerifiedPatientId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>assign_InvalidRequest</targetReference>
+            </connector>
+            <label>Missing Patient ID</label>
         </rules>
     </decisions>
     <description>Returns up to 5 upcoming appointments for a verified patient. Used by Agentforce to allow patients to view, modify, or cancel appointments from prior sessions. Filters by WhoId (PersonContact) and returns only future events ordered by StartDateTime.</description>
@@ -100,15 +118,21 @@
     <label>Get Patient Appointments</label>
     <processMetadataValues>
         <name>BuilderType</name>
-        <value><stringValue>LightningFlowBuilder</stringValue></value>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
     </processMetadataValues>
     <processMetadataValues>
         <name>CanvasMode</name>
-        <value><stringValue>AUTO_LAYOUT_CANVAS</stringValue></value>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
     </processMetadataValues>
     <processMetadataValues>
         <name>OriginBuilderType</name>
-        <value><stringValue>LightningFlowBuilder</stringValue></value>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
@@ -135,8 +159,6 @@
                 <elementReference>$Flow.CurrentDateTime</elementReference>
             </value>
         </filters>
-        <getFirstRecordOnly>false</getFirstRecordOnly>
-        <limit>5</limit>
         <object>Event</object>
         <outputReference>varAppointmentList</outputReference>
         <queriedFields>Id</queriedFields>
@@ -156,18 +178,12 @@
     </start>
     <status>Active</status>
     <variables>
-        <name>varVerifiedPatientId</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>varStatus</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
+        <name>varAppointmentList</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
         <isInput>false</isInput>
         <isOutput>true</isOutput>
+        <objectType>Event</objectType>
     </variables>
     <variables>
         <name>varMessage</name>
@@ -177,11 +193,17 @@
         <isOutput>true</isOutput>
     </variables>
     <variables>
-        <name>varAppointmentList</name>
-        <dataType>SObject</dataType>
-        <isCollection>true</isCollection>
+        <name>varStatus</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>true</isOutput>
-        <objectType>Event</objectType>
+    </variables>
+    <variables>
+        <name>varVerifiedPatientId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
     </variables>
 </Flow>

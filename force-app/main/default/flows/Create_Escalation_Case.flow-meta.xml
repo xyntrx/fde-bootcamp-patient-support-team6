@@ -40,12 +40,16 @@
         <assignmentItems>
             <assignToReference>varStatus</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>FLOW_ERROR</stringValue></value>
+            <value>
+                <stringValue>FLOW_ERROR</stringValue>
+            </value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>varMessage</assignToReference>
             <operator>Assign</operator>
-            <value><stringValue>An unexpected error occurred. Please try again or contact support.</stringValue></value>
+            <value>
+                <stringValue>An unexpected error occurred. Please try again or contact support.</stringValue>
+            </value>
         </assignmentItems>
     </assignments>
     <assignments>
@@ -129,6 +133,9 @@
         <connector>
             <targetReference>assign_CaseCreated</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>assign_FlowFault</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>ContactId</field>
             <value>
@@ -161,15 +168,15 @@
         </inputAssignments>
         <object>Case</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <faultConnector>
-            <targetReference>assign_FlowFault</targetReference>
-        </faultConnector>
     </recordCreates>
     <recordUpdates>
         <name>update_MessagingSession</name>
         <label>Link Case to Messaging Session</label>
         <locationX>176</locationX>
         <locationY>674</locationY>
+        <faultConnector>
+            <targetReference>assign_FlowFault</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -185,9 +192,6 @@
             </value>
         </inputAssignments>
         <object>MessagingSession</object>
-        <faultConnector>
-            <targetReference>assign_FlowFault</targetReference>
-        </faultConnector>
     </recordUpdates>
     <start>
         <locationX>176</locationX>

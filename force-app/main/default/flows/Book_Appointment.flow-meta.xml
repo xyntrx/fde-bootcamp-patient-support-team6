@@ -366,6 +366,12 @@
             <targetReference>assign_FlowFault</targetReference>
         </faultConnector>
         <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>varSessionId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>EndDateTime</field>
             <value>
                 <elementReference>fxSelectedEnd</elementReference>
@@ -375,12 +381,6 @@
             <field>StartDateTime</field>
             <value>
                 <elementReference>varSelectedStart</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Description</field>
-            <value>
-                <elementReference>varSessionId</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -552,14 +552,14 @@
         <isOutput>false</isOutput>
     </variables>
     <variables>
-        <name>varVerifiedPatientId</name>
+        <name>varSessionId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>
         <isOutput>false</isOutput>
     </variables>
     <variables>
-        <name>varSessionId</name>
+        <name>varVerifiedPatientId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>
