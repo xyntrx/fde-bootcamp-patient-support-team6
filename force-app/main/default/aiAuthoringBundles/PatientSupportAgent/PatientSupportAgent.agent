@@ -88,7 +88,7 @@ start_agent agent_router:
         instructions: ->
             |Route the patient's request using the following rules:
              1. For general informational questions about how insurance benefits, appointment scheduling policies, prescription refills, or patient portal access work — but NOT for requests to actually book, change, or cancel an appointment — use {!@actions.go_to_patient_faq}.
-             2. For any request to view, access, or manage personal health data, create or manage appointments — including booking, rescheduling, or cancelling an appointment, prescription details, refill history, appointment records, or any account-specific information — use {!@actions.go_to_CustomerVerification} to verify the patient's identity first. Do not attempt to retrieve or display any personal data before verification is complete.
+             2. For any request to view or manage personal health data, create or manage appointments, or view prescriptions — use {!@actions.go_to_CustomerVerification} to verify the patient's identity first if not yet authenticated. Do not attempt to retrieve or display any personal data before verification is complete.
              3. Use {!@actions.go_to_escalation} when the patient explicitly asks to speak with a human agent or the request is clearly outside the scope of patient support.
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
@@ -96,7 +96,7 @@ start_agent agent_router:
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer to a human agent when the patient explicitly asks to speak with a person or expresses urgent distress."
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
-                description: "Patient wants to actually DO something — book, schedule, set up, make, create, cancel, change, modify, or reschedule an appointment. Also for: see MY upcoming appointments, view MY prescriptions, check MY refill history, access MY personal health records. Any phrasing that indicates the patient wants to take an action on their own account."
+                description: "Patient wants to actually DO something — book, schedule, set up, make, create, cancel, change, modify, or reschedule an appointment. Also for: see MY upcoming appointments, view MY prescriptions, see MY medications, check MY refill history, access MY personal health records. Any phrasing that indicates the patient wants to take an action on their own account."
                 available when @variables.IsAuthenticated == False
             go_to_off_topic: @utils.transition to @subagent.off_topic
                 description: "Redirect when the patient's request is completely unrelated to healthcare, insurance, appointments, prescriptions, or patient portal."
@@ -104,6 +104,9 @@ start_agent agent_router:
                 description: "Redirect when the patient's request is too vague or unclear to determine what they need help with."
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
                 description: "Book an appointment, schedule a check-up, reschedule or cancel an existing appointment."
+                available when @variables.IsAuthenticated == True
+            go_to_Prescription_Management: @utils.transition to @subagent.Prescription_Management
+                description: "Patient wants to view their prescriptions, see their medications, check refill status, or look up prescription history."
                 available when @variables.IsAuthenticated == True
 
 subagent patient_faq:
@@ -804,4 +807,49 @@ subagent Appointment_Management:
                     label: "varMessage"
                     description: "Human-readable confirmation or error message."
                     is_displayable: True
+                    filter_from_agent: False
+
+subagent Prescription_Management:
+    label: "Prescription Management"
+    description: "Retrieves and displays a verified patient's prescriptions from Data Cloud. Only available after OTP verification. Returns up to 5 prescriptions ordered by most recent start date."
+    available when @variables.IsAuthenticated == True
+    reasoning:
+        instructions: ->
+            |Call {!@actions.Get_Prescriptions} using {!@variables.Patient_Email} to retrieve the patient's prescriptions from Data Cloud.
+             If the status is SUCCESS, display the prescriptions as a clear list showing medication name, status, prescribing doctor, start date, and refills remaining.
+             If the status is NOT_FOUND, inform the patient that no prescriptions were found on file and offer to connect them with a human agent.
+             If the status is ERROR or INVALID_REQUEST, apologize and offer to connect them with Member Services.
+             Do NOT fabricate or add any prescription information not returned by the action.
+        actions:
+            Get_Prescriptions: @actions.Get_Prescriptions
+                with varPatientEmail = @variables.Patient_Email
+    actions:
+        Get_Prescriptions:
+            label: "Get Patient Prescriptions"
+            description: "Retrieves up to 5 prescriptions for the authenticated patient from Data Cloud Prescriptions__dlm, filtered by patient email. Returns medication name, status, prescribing provider, start date, and refill counts."
+            target: "flow://Get_Patient_Prescriptions"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Fetching your prescriptions..."
+            inputs:
+                varPatientEmail: string
+                    label: "varPatientEmail"
+                    description: "The verified patient's email address from @variables.Patient_Email."
+                    is_required: True
+                    is_user_input: False
+            outputs:
+                varStatus: string
+                    label: "varStatus"
+                    description: "SUCCESS, NOT_FOUND, or INVALID_REQUEST."
+                    is_displayable: False
+                    filter_from_agent: False
+                varMessage: string
+                    label: "varMessage"
+                    description: "Human-readable summary of the result."
+                    is_displayable: False
+                    filter_from_agent: False
+                varPrescriptions: mutable list[lightning__recordInfoType]
+                    label: "varPrescriptions"
+                    description: "List of up to 5 prescription records from Data Cloud. Each contains medication_name__c, status__c, prescribing_provider_name__c, start_date__c, refills_remaining__c, refills_authorized__c."
+                    is_displayable: False
                     filter_from_agent: False
