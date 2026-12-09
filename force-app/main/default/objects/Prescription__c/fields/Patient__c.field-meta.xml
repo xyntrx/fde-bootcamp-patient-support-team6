@@ -10,7 +10,7 @@
         <filterItems>
             <field>Account.IsPersonAccount</field>
             <operation>equals</operation>
-            <value>true</value>
+            <value>True</value>
         </filterItems>
         <infoMessage>Only Person Accounts can be selected as the patient on a prescription.</infoMessage>
         <isOptional>false</isOptional>
