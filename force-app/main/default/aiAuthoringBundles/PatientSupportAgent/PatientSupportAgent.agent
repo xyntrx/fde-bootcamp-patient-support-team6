@@ -87,16 +87,20 @@ start_agent agent_router:
     reasoning:
         instructions: ->
             |Route the patient's request using the following rules:
-             1. For general informational questions about how insurance benefits, appointment scheduling policies, prescription refills, or patient portal access work — but NOT for requests to actually book, change, or cancel an appointment — use {!@actions.go_to_patient_faq}.
-             2. For any request to view or manage personal health data, create or manage appointments, or view prescriptions — use {!@actions.go_to_CustomerVerification} to verify the patient's identity first if not yet authenticated. Do not attempt to retrieve or display any personal data before verification is complete.
+             **CRITICAL DISTINCTION — read before routing:**
+             - "How do I book/schedule/cancel an appointment?" = question ABOUT the process → {!@actions.go_to_patient_faq}
+             - "I need to book/I want to schedule/I'd like an appointment" = intent to DO it → {!@actions.go_to_CustomerVerification}
+             The key signal: does the patient use a QUESTION WORD (how, what, when, where, can you tell me) asking for information? → FAQ. Or do they express a PERSONAL INTENT (I need, I want, I'd like, book me, set up) to perform an action? → CustomerVerification.
+             1. Any question starting with "how do I", "how can I", "how does", "what is", "what are", "where can I", "can you explain" about policies, processes, or general healthcare information → {!@actions.go_to_patient_faq}.
+             2. Any statement expressing intent to actually DO something — "I need to book", "I want to schedule", "I need to cancel", "show me my appointments", "I'd like to register" — use {!@actions.go_to_CustomerVerification} to verify identity first.
              3. Use {!@actions.go_to_escalation} when the patient explicitly asks to speak with a human agent or the request is clearly outside the scope of patient support.
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
-                description: "General informational questions about policies only — no intent to actually do anything: how does insurance work, what is a deductible, what is a copay, how does the prescription refill process work, how does the patient portal work. Do NOT use this for any patient who wants to book, schedule, set up, make, create, cancel, change, modify, reschedule, or manage an appointment."
+                description: "Questions asking HOW something works or WHAT something means: 'how do I schedule an appointment', 'how do I book an appointment', 'how can I cancel', 'what is a deductible', 'what is a copay', 'how does insurance work', 'how do I refill a prescription', 'what are clinic hours', 'how does the patient portal work', 'what documents do I need'. Key pattern: starts with how/what/where/when asking about a PROCESS or POLICY, not expressing personal intent."
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer to a human agent when the patient explicitly asks to speak with a person or expresses urgent distress."
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
-                description: "Patient wants to access or act on their personal data — book, schedule, set up, make, create, cancel, change, modify, or reschedule an appointment. Also for: see MY upcoming appointments, what appointments do I have, view MY prescriptions, see MY medications, check MY refill history, access MY personal health records. Any phrasing that indicates the patient wants to view or act on their own account data."
+                description: "Patient expresses PERSONAL INTENT to act — 'I need to book', 'I want to schedule', 'I'd like an appointment', 'book me in', 'I need to cancel MY appointment', 'show ME MY appointments', 'I want to register and book', 'I need to book but don't have an account'. NOT for 'how do I book', 'how do I schedule', 'how can I cancel' — those are how-to questions and belong in patient_faq."
                 available when @variables.IsAuthenticated == False
             go_to_off_topic: @utils.transition to @subagent.off_topic
                 description: "Redirect when the patient's request is completely unrelated to healthcare, insurance, appointments, prescriptions, or patient portal."
