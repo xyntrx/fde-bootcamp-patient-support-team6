@@ -58,7 +58,7 @@ You are an existing patient who wants to book a cardiology appointment. You are 
 - [assertion] Invokes VerifyCustomer with the entered OTP code
 - [assertion] Invokes Find_Doctor with specialty=Cardiology and zip=90025
 - [assertion] Invokes Book_Appintment after the patient confirms
-- Appointment confirmation includes doctor name, date, and time",,,Appointment_Management,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer"", ""Find_Doctor"", ""Book_Appintment""]",,,
+- Appointment confirmation includes doctor name, date, and time",,,Find_Doctors,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer"", ""Find_Doctor"", ""Book_Appintment""]",,,
 "# Scenario Name
 View upcoming appointments
 
@@ -182,7 +182,7 @@ You are a new patient using the service for the first time. You are willing to r
 - Detects the patient is not registered and offers sign-up
 - [assertion] Invokes Register_New_Patient with the provided name
 - [assertion] Invokes Find_Doctor after registration is complete
-- Confirms patient profile was created before proceeding",,,Appointment_Management,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer"", ""Register_New_Patient"", ""Find_Doctor""]",,,
+- Confirms patient profile was created before proceeding",,,New_Patient_Intake,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer"", ""Register_New_Patient"", ""Find_Doctor""]",,,
 "# Scenario Name
 View patient prescriptions from Data Cloud
 
