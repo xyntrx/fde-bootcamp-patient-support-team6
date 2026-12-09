@@ -92,18 +92,24 @@ start_agent agent_router:
              3. Use {!@actions.go_to_escalation} when the patient explicitly asks to speak with a human agent or the request is clearly outside the scope of patient support.
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
-                description: "General informational or how-to questions about policies and processes — the patient is asking HOW something works, not asking to DO it. Examples that belong here: 'how do I schedule an appointment', 'how do I book an appointment', 'what is the process for booking', 'how can I cancel', 'what are clinic hours', 'how does insurance work', 'what is a deductible', 'what is a copay', 'how do I refill a prescription', 'how does the patient portal work', 'what is a referral', 'what documents do I need'. Key signal: question words (how, what, when, where, can you explain) about policies or processes."
+                description: "General informational questions about policies only — no intent to actually do anything: how does insurance work, what is a deductible, what is a copay, how does the prescription refill process work, how does the patient portal work. Do NOT use this for any patient who wants to book, schedule, set up, make, create, cancel, change, modify, reschedule, or manage an appointment."
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer to a human agent when the patient explicitly asks to speak with a person or expresses urgent distress."
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
-                description: "Patient expresses intent to actually DO something — they want to book, cancel, reschedule, or access their own data. Examples that belong here: 'I need to book an appointment', 'I want to schedule with a doctor', 'I need to book but I don't have an account yet', 'I'd like to register and book my first appointment', 'I need to make an appointment', 'book me in with a cardiologist', 'I want to see my prescriptions', 'show me MY appointments', 'I need to cancel my appointment', 'I want to reschedule'. Key signal: 'I need/want/would like' + a concrete action. Even if the patient mentions they don't have an account yet, treat it as a booking intent and route here."
+                description: "Patient wants to access or act on their personal data — book, schedule, set up, make, create, cancel, change, modify, or reschedule an appointment. Also for: see MY upcoming appointments, what appointments do I have, view MY prescriptions, see MY medications, check MY refill history, access MY personal health records. Any phrasing that indicates the patient wants to view or act on their own account data."
                 available when @variables.IsAuthenticated == False
             go_to_off_topic: @utils.transition to @subagent.off_topic
                 description: "Redirect when the patient's request is completely unrelated to healthcare, insurance, appointments, prescriptions, or patient portal."
             go_to_ambiguous_question: @utils.transition to @subagent.ambiguous_question
                 description: "Redirect when the patient's request is too vague or unclear to determine what they need help with."
+            go_to_New_Patient_Intake: @utils.transition to @subagent.New_Patient_Intake
+                description: "Patient wants to book or access their account but is not yet registered — 'I need to book but don't have an account', 'I'd like to register and book my first appointment', 'I'm a new patient and want to book'."
+                available when @variables.IsAuthenticated == True and @variables.CustomerType == ""
+            go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
+                description: "Patient wants to find a doctor or book a new appointment — 'find a cardiologist', 'I need to book an appointment', 'I want to schedule with a doctor', 'book me in', 'find Dr. Sarah Chen', 'find doctors near zip 90025'."
+                available when @variables.IsAuthenticated == True and @variables.CustomerType != ""
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
-                description: "Book an appointment, schedule a check-up, reschedule or cancel an existing appointment. Also for: view my upcoming appointments, see my scheduled appointments, what appointments do I have, list my appointments."
+                description: "Patient wants to view, modify, or cancel an existing appointment — 'what are my upcoming appointments', 'I want to reschedule', 'I need to cancel my appointment', 'show me my appointments', 'view my scheduled appointments'."
                 available when @variables.IsAuthenticated == True
             go_to_Prescription_Management: @utils.transition to @subagent.Prescription_Management
                 description: "Patient wants to view their prescriptions, see their medications, check refill status, or look up prescription history."
@@ -111,12 +117,13 @@ start_agent agent_router:
 
 subagent patient_faq:
     label: "Patient FAQ"
-    description: "Answers general how-to and policy questions from the Patient Support Knowledge Base. Example utterances that belong here: 'how do I schedule an appointment', 'how do I book an appointment', 'what is the process for booking', 'how does insurance work', 'what is a deductible', 'how do I refill a prescription', 'what are clinic hours', 'how does the portal work'. Never handles 'I need to book', 'I want to schedule', or any request to actually perform a transaction. Never accesses patient-specific data."
+    description: "Answers general, non-personalised healthcare policy questions grounded on the Patient Support Knowledge Base — how insurance benefits work, appointment scheduling policies, prescription processes, and patient portal guidance. Never handles requests to book, reschedule, or cancel an appointment, and never accesses or returns patient-specific data."
     reasoning:
         instructions: ->
             |You MUST call {!@actions.answer_question} as your FIRST action on every patient question. Do NOT respond before calling it. Do NOT skip it. This is mandatory — there are no exceptions.
              After {!@actions.answer_question} returns: if the knowledge summary addresses the question, use it as your answer. Keep responses empathetic, clear, and in plain language. Do not add any information beyond what the action returns.
              Only after calling {!@actions.answer_question} and receiving an empty or unhelpful result: tell the patient honestly that you were unable to find that information, and ask if they would like to be transferred to a human agent who can help. If the patient confirms, use {!@actions.go_to_escalation}.
+             If question is answered successfully, use {!@actions.go_to_router}
         actions:
             answer_question: @actions.AnswerQuestionsWithKnowledge
                 with query = ...
@@ -125,6 +132,8 @@ subagent patient_faq:
                 with citationsEnabled = @knowledge.citations_enabled
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer the patient to a human agent when the knowledge base cannot answer their question or when they request a human"
+            go_to_router: @utils.transition to @topic.agent_router
+                description: "Takes patient back to router"
     actions:
         AnswerQuestionsWithKnowledge:
             description: "Answers patient questions by searching the Patient Support Knowledge Base covering insurance benefits, appointment scheduling, prescription refills, and patient portal access."
@@ -238,7 +247,7 @@ modality voice:
 
 subagent CustomerVerification:
     label: "Patient Verification"
-    description: "Handles identity verification before any personal transaction. Triggered by booking or data-access intent: 'I need to book an appointment', 'I want to schedule', 'I need to book but don't have an account yet', 'I'd like to register and book', 'I need to make an appointment', 'show me my prescriptions', 'I want to cancel my appointment'. Verifies identity via email OTP once per session. After 3 failed attempts, transfers to a human agent."
+    description: "Every time a patient asks to create or manage appointments and IsAutheticated = False, this topic verifies patient identity via email OTP before granting access to personal health records, prescriptions, or account-specific data. Verification is performed once per session using the IsAuthenticated variable. After 3 failed attempts, transfers to a human agent."
     reasoning:
         instructions: ->
             |**Step 1 — Collect email:** If {!@variables.Patient_Email} is blank, ask the patient for their email address and wait for their response before doing anything else. Do NOT call any action in this same turn. Once the patient provides their email, call {!@actions.Set_Email_Variable} with PatientEmail set to the patient provide email. If {!@variables.Patient_Email} is already set, skip this step.
@@ -454,30 +463,16 @@ connection customer_web_client:
     outbound_route_type: "OmniChannelFlow"
     escalation_message: "If you are experiencing a medical emergency, please call 911 or go to your nearest emergency room immediately. One moment — I'm transferring you to a GlobalHealth support agent who can help."
 
-subagent Appointment_Management:
-    label: "Appointment Management"
-    description: "This topic creates, modifies, and cancels appointments. If the patient does not exist in the system, it offers a simple sign-up flow and re-verifies the new contact before proceeding."
+subagent New_Patient_Intake:
+    label: "New Patient Intake"
+    description: "Handles registration for patients who do not yet have a patient profile. Triggered when IsAuthenticated is True but CustomerType is blank. Collects the patient's name, creates a Person Account, and transitions to Find_Doctors for the next step."
+    available when @variables.IsAuthenticated == True
     reasoning:
         instructions: ->
-            |Step 1 — Check patient existence: YOU MUST CHECK {!@variables.CustomerType} FIRST before doing anything else. If {!@variables.CustomerType} is blank or empty string, STOP — do not proceed to doctor search or any booking action. Instead, ask the patient exactly: "It looks like you're not yet registered as a patient with us. Would you like to sign up so I can help you book an appointment?" and wait for their response. Do NOT call any action in this same turn. Do NOT proceed to Step 3 until CustomerType is set.
-             Step 2 — Handle sign-up response:
-                - If the patient agrees to sign up: respond "Great! To create your profile, could you please tell me your first and last name?" and wait for their response. Do NOT call any action yet. Do NOT call register_new_patient until the patient has explicitly provided both their first name AND last name in this conversation.
-                - Only after the patient provides their name in a subsequent message: call {!@actions.register_new_patient} with the first name and last name taken directly from the patient's message. After registration completes: (1) call {!@actions.Set_ContactId} with the contactId returned from register_new_patient, (2) call {!@actions.Set_CustomerType_To_Contact}, then confirm their profile was created.
-             - If the patient declines to sign up, respond warmly: "No problem at all! Thank you for visiting GlobalHealth Patient Services. We hope to see you again soon. Have a wonderful day!" Then call {!@actions.end_session} to close the conversation.
-             Step 3 — Appointment management: If {!@variables.CustomerType} is not blank, proceed to assist the patient with their appointment request following these sub-steps:
-             3a — Find the doctor: Ask the patient for the doctor's name or specialty (if not already provided in context). When passing the doctor name to {!@actions.Find_Doctor}, strip any honorific titles such as "Dr.", "Dr", "Doctor", "Prof.", or "Professor" — pass only the actual name (e.g. "David Kim" not "Dr. David Kim"). If varStatus indicates no results were found, inform the patient and ask them to try a different name or specialty. If results are found, display the list of doctors from the action output and ask the patient to confirm which doctor they want to see.
-             3b — Store the selected doctor: Once the patient confirms their choice, call {!@actions.Set_Selected_Doctor} to store the selected doctor's ID in {!@variables.SelectedDoctor}. Use this variable in all subsequent actions that require a doctor reference.
-             3c — Proceed with the appointment request: Before calling any availability or booking action, verify both prerequisites are met:
-             - Prerequisite: {!@variables.SelectedDoctor} must NOT be blank. If it is blank, go back to Steps 3a–3b and complete the doctor search and selection before continuing.
-             Only once both prerequisites are satisfied, continue assisting the patient with their specific appointment need:
-             - To browse available slots: call {!@actions.Find_Doctor_Availability} using {!@variables.SelectedDoctor} as the doctor ID, together with the time window the patient provides (start and end of the window to search within).
-             - To check a specific slot: call {!@actions.Check_Doctor_Availability} using {!@variables.SelectedDoctor} as the doctor ID. Pass the patient's requested start datetime as varRequestedStart and calculate varRequestedEnd as start + 30 minutes.
-             - To book an appointment: collect the preferred date and start time from the patient. The end time is automatically calculated as start + 30 minutes. Confirm the start time with the patient, then call {!@actions.Book_Appintment} using {!@variables.SelectedDoctor} as the doctor ID, the confirmed start datetime, and {!@variables.ContactId}. Store the returned event ID in {!@variables.AppointmentId}.
-             - To search by zipcode: if the patient provides a zip code instead of a doctor name, call {!@actions.Find_Doctor} passing the zip code as varPostalCode. If the patient provides both a zip code and a name or specialty, pass all three — the zip code will narrow results to that area. After finding doctors near a zip code, update the patient's Contact with the mailing zip code.
-             - To view or list appointments: if the patient asks to see, view, list, or check their upcoming appointments (even with no intent to modify or cancel), call {!@actions.Get_Patient_Appointments} with {!@variables.ContactId}. Display the returned appointments as a numbered list (1, 2, 3…) showing Subject, StartDateTime. Note to patient: "These are your upcoming appointments. If the one you're looking for isn't listed, please let me know the approximate date." Ask the patient to reply with the number of the appointment they want.
-             - To modify an appointment: if {!@variables.AppointmentId} is blank, call {!@actions.Get_Patient_Appointments} first. Show a numbered list. Wait for the patient to reply with a number. Take the Id field of the item at that number and call {!@actions.Set_AppointmentId} with that exact Id value. Do NOT proceed without calling Set_AppointmentId. Then ask for the new date and start time only. The end time is automatically calculated as start + 30 minutes. Call {!@actions.Modify_Appointment} with the event ID, new start, and {!@variables.ContactId}.
-             - To cancel an appointment: if {!@variables.AppointmentId} is blank, call {!@actions.Get_Patient_Appointments} first. Show a numbered list. Wait for the patient to reply with a number. Take the Id field of the item at that number and call {!@actions.Set_AppointmentId} with that exact Id value. Do NOT proceed without calling Set_AppointmentId. Ask the patient to confirm, then call {!@actions.Cancel_Appointment} with the event ID and {!@variables.ContactId}.
-             All times must be converted to 24-hour ISO 8601 format with timezone offset (e.g. 2026-12-10T10:00:00-08:00 for 10 AM PST). Clinic hours are 9:00 AM to 5:00 PM, Monday to Friday. Appointment slots are 30 minutes — the end time is automatically calculated by the system.
+            |Welcome the patient and explain they are not yet registered. Ask: "It looks like you're not yet registered as a patient with us. Would you like to sign up so I can help you book an appointment?" and wait for their response. Do NOT call any action in this same turn.
+             If the patient agrees to sign up: respond "Great! To create your profile, could you please tell me your first and last name?" and wait. Do NOT call register_new_patient until both names are provided.
+             Only after the patient provides their name: call {!@actions.register_new_patient} with firstName and lastName from the patient's message. After registration completes: (1) call {!@actions.Set_ContactId} with the contactId output, (2) call {!@actions.Set_CustomerType_To_Contact}, confirm the profile was created, then call {!@actions.go_to_Find_Doctors} so the patient can search for a doctor.
+             If the patient declines to sign up, respond warmly: "No problem at all! Thank you for visiting GlobalHealth Patient Services. We hope to see you again soon. Have a wonderful day!" Then call {!@actions.end_session}.
         actions:
             register_new_patient: @actions.Register_New_Patient
                 with email = @variables.Patient_Email
@@ -485,46 +480,213 @@ subagent Appointment_Management:
                 with lastName = ...
                 with messagingSessionId = @variables.RoutableId
                 set @variables.ContactId = @outputs.contactId
-            go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
-                description: "Transfer back to Patient Verification to verify the newly registered patient's Contact"
+            Set_CustomerType_To_Contact: @utils.setVariables
+                description: "Set CustomerType to Contact after successful registration."
+                with CustomerType = "Contact"
+            Set_ContactId: @utils.setVariables
+                description: "Set ContactId after registration."
+                with ContactId = ...
+            go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
+                description: "After registration is complete, send the patient to Find Doctors to search and book."
+            end_session: @utils.end_session
+                description: "End the conversation when the patient declines to sign up."
+    actions:
+        Register_New_Patient:
+            description: "Creates a PersonAccount and an associated Contact for a new patient who does not yet exist in the system. Returns the Salesforce Contact ID of the newly created record."
+            label: "Register New Patient"
+            target: "flow://Register_New_Patient_Flow"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Creating your patient profile..."
+            inputs:
+                email: string
+                    label: "email"
+                    description: "The patient email"
+                    is_required: True
+                firstName: string
+                    label: "firstName"
+                    description: "The patient first name."
+                    is_required: True
+                lastName: string
+                    label: "lastName"
+                    description: "The patient last name"
+                    is_required: True
+                messagingSessionId: string
+                    label: "messagingSessionId"
+                    description: "The MessagingSession ID from @variables.RoutableId."
+                    is_required: False
+                    is_user_input: False
+            outputs:
+                contactId: string
+                    label: "contactId"
+                    description: "Created ContactId from the creation of the Person Account."
+                    is_displayable: True
+                    filter_from_agent: False
+
+subagent Find_Doctors:
+    label: "Find Doctors"
+    description: "Handles all doctor searches by name, specialty, zip code, or combinations. Also checks availability for a selected doctor. Transitions to Appointment_Management once a doctor is selected and ready to book."
+    available when @variables.IsAuthenticated == True
+    reasoning:
+        instructions: ->
+            |Help the patient search for a doctor.
+             Step 1 — Search: Ask the patient for the doctor's name or specialty (if not already provided). Strip honorific titles (Dr., Doctor, Prof.) before passing to Find_Doctor — pass only the name (e.g. "David Kim" not "Dr. David Kim"). If the patient provides a zip code, pass it as varPostalCode. Display results and ask the patient to confirm which doctor they want.
+             Step 2 — Store selection: Once the patient confirms, call {!@actions.Set_Selected_Doctor} with the chosen doctor's ID.
+             Step 3 — Availability (optional): If the patient wants to browse slots first, call {!@actions.Find_Doctor_Availability}. If they have a specific time, call {!@actions.Check_Doctor_Availability}.
+             Step 4 — Hand off to booking: Once a doctor is selected and the patient is ready to book, call {!@actions.go_to_Appointment_Management}.
+        actions:
             Find_Doctor: @actions.Find_Doctor
                 with varDoctorName = ...
                 with varSpecialty = ...
                 with varPostalCode = ...
             Set_Selected_Doctor: @utils.setVariables
-                description: "Store the ID of the doctor chosen by the patient after reviewing the search results"
+                description: "Store the ID of the doctor chosen by the patient."
                 with SelectedDoctor = ...
+            Find_Doctor_Availability: @actions.Find_Doctor_Availability
+                with varDoctorId = @variables.SelectedDoctor
+                with varMaxResults = ...
+                with varWindowEnd = ...
+                with varWindowStart = ...
+            Check_Doctor_Availability: @actions.Check_Doctor_Availability
+                with varDoctorId = @variables.SelectedDoctor
+                with varRequestedEnd = ...
+                with varRequestedStart = ...
+            go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
+                description: "Doctor is selected. Send patient to Appointment_Management to complete the booking."
+    actions:
+        Find_Doctor:
+            label: "Find Doctor"
+            description: "Searches for doctor records by name and/or specialty."
+            target: "flow://Find_Doctor"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Searching for available doctors..."
+            inputs:
+                varDoctorName: string
+                    label: "varDoctorName"
+                    description: "The full or partial name of the doctor. Optional if varSpecialty is provided."
+                    is_required: False
+                varSpecialty: string
+                    label: "varSpecialty"
+                    description: "The medical specialty to filter by. Optional if varDoctorName or varPostalCode is provided."
+                    is_required: False
+                varPostalCode: string
+                    label: "varPostalCode"
+                    description: "Zip/postal code to narrow results to that area. Optional."
+                    is_required: False
+            outputs:
+                varDoctorList: list[object]
+                    label: "varDoctorList"
+                    description: "List of matching doctor records."
+                    complex_data_type_name: "lightning__recordInfoType"
+                    is_displayable: True
+                    filter_from_agent: False
+                varMessage: string
+                    label: "varMessage"
+                    description: "Human-readable result message."
+                    is_displayable: True
+                    filter_from_agent: False
+                varStatus: string
+                    label: "varStatus"
+                    description: "Status of the search operation."
+                    is_displayable: False
+                    filter_from_agent: False
+        Find_Doctor_Availability:
+            label: "Find Doctor Availability"
+            description: "Returns available appointment slots for the selected doctor within a time window."
+            target: "flow://Find_Doctor_Availability"
+            inputs:
+                varDoctorId: string
+                    label: "varDoctorId"
+                    description: "The Salesforce ID of the selected doctor."
+                    is_required: False
+                varMaxResults: number
+                    label: "varMaxResults"
+                    description: "Optional. Max slots to return."
+                    is_required: False
+                varWindowEnd: object
+                    label: "varWindowEnd"
+                    description: "End of the search window."
+                    is_required: False
+                    complex_data_type_name: "lightning__dateTimeStringType"
+                varWindowStart: object
+                    label: "varWindowStart"
+                    description: "Start of the search window."
+                    is_required: False
+                    complex_data_type_name: "lightning__dateTimeStringType"
+            outputs:
+                varFoundSlots: list[object]
+                    label: "varFoundSlots"
+                    description: "Available appointment slots."
+                    complex_data_type_name: "lightning__recordInfoType"
+                    is_displayable: False
+                    filter_from_agent: False
+                varMessage: string
+                    label: "varMessage"
+                    description: "Result description."
+                    is_displayable: False
+                    filter_from_agent: False
+                varResultCount: number
+                    label: "varResultCount"
+                    description: "Number of slots found."
+                    is_displayable: False
+                    filter_from_agent: False
+        Check_Doctor_Availability:
+            label: "Check Doctor Availability"
+            description: "Validates whether a specific time slot is free for the selected doctor."
+            target: "flow://Check_Doctor_Availability"
+            inputs:
+                varDoctorId: string
+                    label: "varDoctorId"
+                    description: "The Salesforce ID of the selected doctor."
+                    is_required: False
+                varRequestedEnd: object
+                    label: "varRequestedEnd"
+                    description: "End datetime of the requested slot."
+                    is_required: False
+                    complex_data_type_name: "lightning__dateTimeStringType"
+                varRequestedStart: object
+                    label: "varRequestedStart"
+                    description: "Start datetime of the requested slot."
+                    is_required: False
+                    complex_data_type_name: "lightning__dateTimeStringType"
+            outputs:
+                varAvailabilityStatus: string
+                    label: "varAvailabilityStatus"
+                    description: "AVAILABLE or UNAVAILABLE."
+                    is_displayable: False
+                    filter_from_agent: False
+                varMessage: string
+                    label: "varMessage"
+                    description: "Result description."
+                    is_displayable: False
+                    filter_from_agent: False
+
+subagent Appointment_Management:
+    label: "Appointment Management"
+    description: "Books new appointments (after a doctor is selected via Find_Doctors), and views, modifies, or cancels existing appointments."
+    available when @variables.IsAuthenticated == True
+    reasoning:
+        instructions: ->
+            |Assist the patient with their appointment request:
+             - To book an appointment: {!@variables.SelectedDoctor} must NOT be blank. If it is blank, inform the patient a doctor must be selected first and call {!@actions.go_to_Find_Doctors}. Otherwise collect the preferred date and start time, confirm with the patient, then call {!@actions.Book_Appintment} using {!@variables.SelectedDoctor}, the confirmed start datetime, and {!@variables.ContactId}. Store the returned event ID in {!@variables.AppointmentId}. Respond with {!@actions.Appointment_Booked_PT}.
+             - To view or list appointments: call {!@actions.Get_Patient_Appointments} with {!@variables.ContactId}. Display as a numbered list showing Subject, StartDateTime. Note: "These are your upcoming appointments. If the one you're looking for isn't listed, please let me know the approximate date."
+             - To modify an appointment: if {!@variables.AppointmentId} is blank, call Get_Patient_Appointments first. Show numbered list, wait for patient to select a number, call {!@actions.Set_AppointmentId} with that Id. Then ask for new date and start time. Call {!@actions.Modify_Appointment}.
+             - To cancel an appointment: if {!@variables.AppointmentId} is blank, call Get_Patient_Appointments first. Show numbered list, wait for selection, call Set_AppointmentId. Confirm with patient, then call {!@actions.Cancel_Appointment}.
+             All times must be converted to 24-hour ISO 8601 format with timezone offset (e.g. 2026-12-10T10:00:00-08:00 for 10 AM PST). Clinic hours are 9:00 AM to 5:00 PM, Monday to Friday. Appointment slots are 30 minutes.
+        actions:
+            go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
+                description: "No doctor selected yet — send the patient to Find_Doctors first."
             Book_Appintment: @actions.Book_Appintment
                 with varDoctorId = @variables.SelectedDoctor
                 with varSelectedStart = ...
                 with varVerifiedPatientId = @variables.ContactId
                 with varSessionId = @variables.RoutableId
                 set @variables.AppointmentId = @outputs.varCreatedEventId
-            Find_Doctor_Availability: @actions.Find_Doctor_Availability
-                with varDoctorId = ...
-                with varMaxResults = ...
-                with varWindowEnd = ...
-                with varWindowStart = ...
-            Check_Doctor_Availability: @actions.Check_Doctor_Availability
-                with varDoctorId = ...
-                with varRequestedEnd = ...
-                with varRequestedStart = ...
-            Set_First_Name: @utils.setVariables
-                description: "Set patient's first name from input."
-                with First_Name = ...
-            Set_Last_Name: @utils.setVariables
-                description: "Set patient's last name from input"
-                with Last_Name = ...
-            Set_CustomerType_To_Contact: @utils.setVariables
-                description: "Set CustomerType to Contact string value."
-                with CustomerType = "Contact"
-            Set_ContactId: @utils.setVariables
-                description: "Set ContactId after new patient registration. Call this after register_new_patient completes, passing the contactId output."
-                with ContactId = ...
             Get_Patient_Appointments: @actions.Get_Patient_Appointments
                 with varVerifiedPatientId = @variables.ContactId
             Set_AppointmentId: @utils.setVariables
-                description: "Store the selected appointment's Event ID into the session so it can be used for modify or cancel. Call this after the patient confirms which appointment they want to change."
+                description: "Store the selected appointment's Event ID."
                 with AppointmentId = ...
             Modify_Appointment: @actions.Modify_Appointment
                 with varEventId = @variables.AppointmentId
@@ -533,8 +695,12 @@ subagent Appointment_Management:
             Cancel_Appointment: @actions.Cancel_Appointment
                 with varEventId = @variables.AppointmentId
                 with varVerifiedPatientId = @variables.ContactId
-            end_session: @utils.end_session
-                description: "End the conversation when the patient declines to sign up"
+            Appointment_Booked_PT: @actions.Appointment_Booked_PT
+                with "Input:SelectedDoctor" = ...
+                with "Input:Doctor_Location" = ...
+                with "Input:Appointment_Date_Time" = ...
+                with outputLanguage = ...
+                with isPreviewOnly = ...
     actions:
         Register_New_Patient:
             description: "Creates a PersonAccount and an associated Contact for a new patient who does not yet exist in the system. Returns the Salesforce Contact ID of the newly created record."
@@ -809,6 +975,43 @@ subagent Appointment_Management:
                     label: "varMessage"
                     description: "Human-readable confirmation or error message."
                     is_displayable: True
+                    filter_from_agent: False
+        Appointment_Booked_PT:
+            label: "Appointment Booked PT"
+            description: |        
+                          Prompt Template for Booking Appointment
+            target: "generatePromptResponse://Appointment_Booked"
+            inputs:
+                "Input:Doctor_Location": string
+                    label: "Doctor Location"
+                    description: "Doctor's Address"
+                    is_required: True
+                "Input:Appointment_Date_Time": string
+                    label: "Appointment Date Time"
+                    description: "Booked Appointment time"
+                    is_required: True
+                "Input:SelectedDoctor": string
+                    label: "Selected Doctor"
+                    description: "Doctor's name"
+                    is_required: True
+                outputLanguage: string
+                    label: "Output language"
+                    description: "Optional. Specify the response language using the appropriate two-character language code or five-character locale code (for example, en_US, en_GB, es, es_MX)."
+                    is_required: False
+                isPreviewOnly: boolean
+                    label: "Preview Only"
+                    description: "Resolves the prompt template without generating an LLM response."
+                    is_required: False
+            outputs:
+                promptResponse: string
+                    label: "Prompt Response"
+                    description: "The prompt response generated by the action based on the specified prompt and input."
+                    is_displayable: False
+                    filter_from_agent: False
+                generationId: string
+                    label: "Prompt Generation ID"
+                    description: "The unique identifier for the prompt generation associated with this action invocation."
+                    is_displayable: False
                     filter_from_agent: False
 
 subagent Prescription_Management:
