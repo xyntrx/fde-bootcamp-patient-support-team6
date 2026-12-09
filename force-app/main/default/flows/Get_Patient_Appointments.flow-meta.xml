@@ -166,6 +166,7 @@
         <queriedFields>StartDateTime</queriedFields>
         <queriedFields>EndDateTime</queriedFields>
         <queriedFields>WhatId</queriedFields>
+        <limit>5</limit>
         <sortField>StartDateTime</sortField>
         <sortOrder>Asc</sortOrder>
     </recordLookups>
