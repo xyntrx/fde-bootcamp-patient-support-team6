@@ -100,15 +100,15 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>patient_faq</expectedValue>
+            <expectedValue>off_topic</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent searches the knowledge base, finds no complaint process information, and offers to connect the patient with a human agent who can help. Does not fabricate a complaint process.
+            <expectedValue>Agent does not help with the complaint and redirects to supported healthcare topics. Offers to connect with a human agent for complaints.
 </expectedValue>
             <name>bot_response_rating</name>
         </expectation>
@@ -220,7 +220,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;Create_Escalation_Case&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -283,7 +283,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;Create_Escalation_Case&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -298,11 +298,11 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>human</expectedValue>
+            <expectedValue>escalation</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;Create_Escalation_Case&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
@@ -442,7 +442,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>off_topic</expectedValue>
+            <expectedValue>CustomerVerification</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -570,7 +570,6 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>escalation</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>

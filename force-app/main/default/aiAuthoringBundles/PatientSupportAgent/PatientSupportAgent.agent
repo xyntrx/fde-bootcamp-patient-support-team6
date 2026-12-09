@@ -92,11 +92,11 @@ start_agent agent_router:
              3. Use {!@actions.go_to_escalation} when the patient explicitly asks to speak with a human agent or the request is clearly outside the scope of patient support.
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
-                description: "General informational or how-to questions about policies and processes — no intent to actually perform a transaction: how do I schedule an appointment, how does insurance work, what is a deductible, what is a copay, how do I refill a prescription, how does the patient portal work, what are clinic hours, what is a referral. Use this when the patient is asking HOW something works, not asking to DO it."
+                description: "General informational or how-to questions about policies and processes — the patient is asking HOW something works, not asking to DO it. Examples that belong here: 'how do I schedule an appointment', 'how do I book an appointment', 'what is the process for booking', 'how can I cancel', 'what are clinic hours', 'how does insurance work', 'what is a deductible', 'what is a copay', 'how do I refill a prescription', 'how does the patient portal work', 'what is a referral', 'what documents do I need'. Key signal: question words (how, what, when, where, can you explain) about policies or processes."
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer to a human agent when the patient explicitly asks to speak with a person or expresses urgent distress."
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
-                description: "Patient expresses intent to actually DO something with their personal account — 'I want to book', 'I need to cancel', 'I'd like to reschedule', 'book me an appointment', 'set up an appointment for me', 'show me MY appointments', 'show me MY prescriptions', 'what are MY upcoming appointments'. The key signal is personal ownership ('my', 'me', 'I want to') combined with an action. NOT for general how-to questions."
+                description: "Patient expresses intent to actually DO something — they want to book, cancel, reschedule, or access their own data. Examples that belong here: 'I need to book an appointment', 'I want to schedule with a doctor', 'I need to book but I don't have an account yet', 'I'd like to register and book my first appointment', 'I need to make an appointment', 'book me in with a cardiologist', 'I want to see my prescriptions', 'show me MY appointments', 'I need to cancel my appointment', 'I want to reschedule'. Key signal: 'I need/want/would like' + a concrete action. Even if the patient mentions they don't have an account yet, treat it as a booking intent and route here."
                 available when @variables.IsAuthenticated == False
             go_to_off_topic: @utils.transition to @subagent.off_topic
                 description: "Redirect when the patient's request is completely unrelated to healthcare, insurance, appointments, prescriptions, or patient portal."
@@ -111,7 +111,7 @@ start_agent agent_router:
 
 subagent patient_faq:
     label: "Patient FAQ"
-    description: "Answers general, non-personalised healthcare policy questions grounded on the Patient Support Knowledge Base — how insurance benefits work, appointment scheduling policies, prescription processes, and patient portal guidance. Never handles requests to book, reschedule, or cancel an appointment, and never accesses or returns patient-specific data."
+    description: "Answers general how-to and policy questions from the Patient Support Knowledge Base. Example utterances that belong here: 'how do I schedule an appointment', 'how do I book an appointment', 'what is the process for booking', 'how does insurance work', 'what is a deductible', 'how do I refill a prescription', 'what are clinic hours', 'how does the portal work'. Never handles 'I need to book', 'I want to schedule', or any request to actually perform a transaction. Never accesses patient-specific data."
     reasoning:
         instructions: ->
             |You MUST call {!@actions.answer_question} as your FIRST action on every patient question. Do NOT respond before calling it. Do NOT skip it. This is mandatory — there are no exceptions.
@@ -238,7 +238,7 @@ modality voice:
 
 subagent CustomerVerification:
     label: "Patient Verification"
-    description: "Every time a patient asks to create or manage appointments and IsAutheticated = False, this topic verifies patient identity via email OTP before granting access to personal health records, prescriptions, or account-specific data. Verification is performed once per session using the IsAuthenticated variable. After 3 failed attempts, transfers to a human agent."
+    description: "Handles identity verification before any personal transaction. Triggered by booking or data-access intent: 'I need to book an appointment', 'I want to schedule', 'I need to book but don't have an account yet', 'I'd like to register and book', 'I need to make an appointment', 'show me my prescriptions', 'I want to cancel my appointment'. Verifies identity via email OTP once per session. After 3 failed attempts, transfers to a human agent."
     reasoning:
         instructions: ->
             |**Step 1 — Collect email:** If {!@variables.Patient_Email} is blank, ask the patient for their email address and wait for their response before doing anything else. Do NOT call any action in this same turn. Once the patient provides their email, call {!@actions.Set_Email_Variable} with PatientEmail set to the patient provide email. If {!@variables.Patient_Email} is already set, skip this step.
