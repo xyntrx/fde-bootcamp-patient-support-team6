@@ -18,7 +18,7 @@
     <assignments>
         <name>assign_Success</name>
         <label>Assign Success</label>
-        <locationX>176</locationX>
+        <locationX>314</locationX>
         <locationY>350</locationY>
         <assignmentItems>
             <assignToReference>varStatus</assignToReference>
@@ -31,7 +31,7 @@
     <decisions>
         <name>decision_ValidateInputs</name>
         <label>Validate Inputs</label>
-        <locationX>176</locationX>
+        <locationX>182</locationX>
         <locationY>134</locationY>
         <defaultConnector>
             <targetReference>update_MessagingEndUser</targetReference>
@@ -86,7 +86,7 @@
     <recordUpdates>
         <name>update_MessagingEndUser</name>
         <label>Update MessagingEndUser ContactId</label>
-        <locationX>176</locationX>
+        <locationX>314</locationX>
         <locationY>242</locationY>
         <connector>
             <targetReference>assign_Success</targetReference>
@@ -107,8 +107,9 @@
         </inputAssignments>
         <object>MessagingEndUser</object>
     </recordUpdates>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <start>
-        <locationX>176</locationX>
+        <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>decision_ValidateInputs</targetReference>
