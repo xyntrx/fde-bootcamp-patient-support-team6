@@ -441,13 +441,19 @@ subagent New_Patient_Intake:
         instructions: ->
             |Welcome the patient and explain they are not yet registered. Ask: "It looks like you're not yet registered as a patient with us. Would you like to sign up so I can help you book an appointment?" and wait for their response. Do NOT call any action in this same turn.
              If the patient agrees to sign up: respond "Great! To create your profile, could you please tell me your first and last name?" and wait. Do NOT call register_new_patient until both names are provided.
-             Only after the patient provides their name: call {!@actions.register_new_patient} with firstName and lastName from the patient's message. After registration completes, confirm the profile was created, then call {!@actions.go_to_Appointment_Management}.
+             Only after the patient provides their name: call {!@actions.Set_First_Name} and {!@actions.Set_Last_Name} to store the names, then call {!@actions.register_new_patient}. After registration completes, confirm the profile was created, then call {!@actions.go_to_Appointment_Management}.
              If the patient declines to sign up, respond warmly: "No problem at all! Thank you for visiting GlobalHealth Patient Services. We hope to see you again soon. Have a wonderful day!" Then call {!@actions.end_session}.
         actions:
+            Set_First_Name: @utils.setVariables
+                description: "Store patient's first name from the conversation."
+                with First_Name = ...
+            Set_Last_Name: @utils.setVariables
+                description: "Store patient's last name from the conversation."
+                with Last_Name = ...
             register_new_patient: @actions.Register_New_Patient
                 with email = @variables.Patient_Email
-                with firstName = ...
-                with lastName = ...
+                with firstName = @variables.First_Name
+                with lastName = @variables.Last_Name
                 with messagingSessionId = @variables.RoutableId
                 set @variables.ContactId = @outputs.contactId
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
