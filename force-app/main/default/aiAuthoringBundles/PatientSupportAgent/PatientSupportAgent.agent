@@ -465,7 +465,7 @@ connection customer_web_client:
     description: "Deliver rich content in upgraded chat optimized for agentic experiences."
     reasoning:
         instructions: |
-            Only use {!@response_actions.es_type_message} for simple binary confirmations (Yes/No, Confirm/Cancel). Never use it for lists of doctors, appointments, prescriptions, or any multi-item results — always render those as plain numbered text.
+            Use {!@response_actions.es_type_message} for ESType Messages
         response_actions:
             es_type_message: @response_formats.es_type_message
     response_formats:
