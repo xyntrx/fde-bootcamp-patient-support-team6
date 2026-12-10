@@ -135,7 +135,7 @@ subagent patient_faq:
         instructions: ->
             |You MUST call {!@actions.answer_question} as your FIRST action on every patient question. Do NOT respond before calling it. Do NOT skip it. This is mandatory — there are no exceptions.
              You only handle two topic areas: (1) Insurance Benefits & Coverage, and (2) Patient Portal & Account. If the patient's question is outside these two areas, do NOT call answer_question — instead inform them this is outside your scope and use {!@actions.go_to_escalation} if they need further help.
-             After {!@actions.answer_question} returns: if the knowledge summary addresses the question, use it as your answer. Keep responses empathetic, clear, and in plain language. Do not add any information beyond what the action returns.
+             After {!@actions.answer_question} returns: if the knowledge summary addresses the question, use it as your answer. Keep responses empathetic, clear, and in plain language. Do not add any information beyond what the action returns. Present any URLs exactly as returned — do NOT replace, omit, or redact them.
              Only after calling {!@actions.answer_question} and receiving an empty or unhelpful result: tell the patient honestly that you were unable to find that information, and ask if they would like to be transferred to a human agent who can help. If the patient confirms, use {!@actions.go_to_escalation}.
              If question is answered successfully, use {!@actions.go_to_router}
         actions:
