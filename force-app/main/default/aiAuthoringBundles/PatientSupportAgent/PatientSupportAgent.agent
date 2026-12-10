@@ -93,30 +93,27 @@ start_agent agent_router:
              4. Explicit request for a human agent or urgent distress → {!@actions.go_to_escalation}
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
-                description: "ONLY for two topic areas: (1) Insurance Benefits & Coverage — 'what is a deductible', 'what is a copay', 'how does my insurance work', 'what does my plan cover', 'what is coinsurance', 'how do I file a claim'; (2) Patient Portal & Account — 'how do I reset my password', 'how do I update my profile', 'how do I log in to the portal', 'how do I access my account'. NOT for appointment scheduling, prescription refills, clinic hours, doctor questions, or personal data requests."
-            go_to_escalation: @utils.transition to @subagent.escalation
-                description: "Transfer to a human agent when the patient explicitly asks to speak with a person or expresses urgent distress."
+                description: "Insurance Benefits & Coverage questions ('what is a deductible', 'what is a copay', 'what does my plan cover', 'how do I file a claim') OR Patient Portal & Account questions ('how do I reset my password', 'how do I register', 'how do I log in')."
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
-                description: "Patient expresses personal intent to act — 'I need to book', 'I want to schedule', 'I'd like an appointment', 'book me in', 'I need to cancel my appointment', 'I want to cancel', 'I need to reschedule', 'show me my appointments', 'show me my prescriptions', 'what medications am I on', 'I want to register'."
+                description: "Patient wants to perform a personal action — book, cancel, reschedule an appointment, view prescriptions, or view their appointments."
                 available when @variables.IsAuthenticated == False
-            go_to_off_topic: @utils.transition to @subagent.off_topic
-                description: "Redirect when the patient's request is completely unrelated to healthcare, insurance, appointments, prescriptions, or patient portal."
-            go_to_ambiguous_question: @utils.transition to @subagent.ambiguous_question
-                description: "Redirect when the patient's request is too vague or unclear to determine what they need help with."
-            go_to_New_Patient_Intake: @utils.transition to @subagent.New_Patient_Intake
-                description: "Verified patient is not yet registered — register them first, then they can search for a doctor and book."
-                available when @variables.IsAuthenticated == True and @variables.CustomerType != "Contact"
-            go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
-                description: "Registered patient wants to book — 'I need to book', 'I want to schedule', 'book me in', 'find Dr. Sarah Chen', 'find a cardiologist near zip 90025'."
-                available when @variables.IsAuthenticated == True and @variables.CustomerType == "Contact"
             go_to_Doctor_Search: @utils.transition to @subagent.Find_Doctors
-                description: "Public doctor search, no booking intent, no authentication needed — 'find a cardiologist', 'show me dermatologists near zip 90025', 'what doctors are available', 'find Dr. David Kim'."
+                description: "Patient wants to find a doctor with no booking intent — 'find a cardiologist', 'show me doctors near 90025', 'find Dr. David Kim'."
+            go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
+                description: "Authenticated patient wants to book an appointment — 'I need to book', 'I want to schedule', 'book me in with a cardiologist'."
+                available when @variables.IsAuthenticated == True and @variables.CustomerType == "Contact"
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
-                description: "Patient wants to view, modify, or cancel an existing appointment — 'what are my upcoming appointments', 'I want to reschedule', 'I need to cancel my appointment', 'show me my appointments', 'view my scheduled appointments'."
+                description: "Authenticated patient wants to view, modify, or cancel an existing appointment — 'show me my appointments', 'I want to reschedule', 'cancel my appointment'."
                 available when @variables.IsAuthenticated == True
             go_to_Prescription_Management: @utils.transition to @subagent.Prescription_Management
-                description: "Registered patient wants to view THEIR OWN prescriptions or medications — 'show me MY prescriptions', 'what medications am I on', 'show me MY medications', 'what am I prescribed', 'check MY refills', 'view MY prescription history'. Key signal: personal ownership (my, I am, I'm on) about medications."
+                description: "Authenticated patient wants to view their own prescriptions or medications — 'show me my prescriptions', 'what medications am I on', 'what am I prescribed'."
                 available when @variables.IsAuthenticated == True and @variables.CustomerType == "Contact"
+            go_to_escalation: @utils.transition to @subagent.escalation
+                description: "Patient explicitly asks to speak with a human or expresses urgent distress."
+            go_to_off_topic: @utils.transition to @subagent.off_topic
+                description: "Request is completely unrelated to healthcare, insurance, appointments, prescriptions, or the patient portal."
+            go_to_ambiguous_question: @utils.transition to @subagent.ambiguous_question
+                description: "Request is too vague to determine what the patient needs."
 
 subagent patient_faq:
     label: "Patient FAQ"
