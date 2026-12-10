@@ -23,7 +23,7 @@ config:
         thought_chunks: False
         citation: True
         groundedness: True
-        reset_to_initial_node: False
+        reset_to_initial_node: True
         user_skills: False
 
 variables:
@@ -94,7 +94,7 @@ start_agent agent_router:
                 description: "Patient wants to perform a personal action — book, cancel, reschedule an appointment, view prescriptions, or view their appointments."
                 available when @variables.IsAuthenticated == False
             go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
-                description: "Patient wants to find a doctor or book an appointment — 'find a cardiologist', 'show me doctors near 90025', 'find Dr. David Kim', 'I need to book', 'I want to schedule'."
+                description: "Patient wants to search for a doctor or provider — 'find a cardiologist', 'show me dermatologists near 90025', 'find Dr. David Kim', 'search for a neurologist', 'what doctors are near me', 'show me doctors near zip 90067', 'find a specialist', 'I need a pediatrician', 'who are the cardiologists', 'list doctors in my area', 'find me a doctor'."
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
                 description: "Authenticated patient wants to view, modify, or cancel an existing appointment — 'show me my appointments', 'I want to reschedule', 'cancel my appointment'."
                 available when @variables.IsAuthenticated == True
