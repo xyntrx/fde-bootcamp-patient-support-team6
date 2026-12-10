@@ -95,6 +95,7 @@ start_agent agent_router:
              2. Any statement expressing intent to actually DO something — "I need to book", "I want to schedule", "I need to cancel", "show me my appointments", "I'd like to register", "show me my prescriptions", "what medications am I on", "what am I prescribed" — use {!@actions.go_to_CustomerVerification} to verify identity first (if not yet authenticated), or route to the appropriate subagent if already authenticated.
              3. After verification returns here: the router checks {!@variables.CustomerType} automatically via available-when conditions. New patients (CustomerType blank) are routed to {!@actions.go_to_New_Patient_Intake} to register first. Registered patients (CustomerType=Contact) are routed to {!@actions.go_to_Find_Doctors} for booking.
              4. Use {!@actions.go_to_escalation} when the patient explicitly asks to speak with a human agent or the request is clearly outside the scope of patient support.
+             5. If the patient is authenticated ({!@variables.IsAuthenticated}=True) but NOT registered ({!@variables.CustomerType} is blank, not "Contact") and asks to view/modify/cancel appointments OR view prescriptions/medications: respond directly — "I'm sorry, you don't appear to be registered as a patient in our system. I'm unable to access appointment or prescription records. If you'd like to register, I can help with that." Do NOT route to Appointment_Management or Prescription_Management.
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
                 description: "General policy/process questions only: 'how do I schedule', 'how do I book', 'how can I cancel', 'what is a deductible', 'what is a copay', 'how does insurance work', 'how do I refill a prescription', 'what are clinic hours', 'how does the portal work'. NOT for personal data questions like 'what medications am I on', 'show me MY prescriptions', 'what are MY appointments' — those need authentication."
@@ -116,11 +117,11 @@ start_agent agent_router:
             go_to_Doctor_Search: @utils.transition to @subagent.Find_Doctors
                 description: "Public doctor search, no booking intent, no authentication needed — 'find a cardiologist', 'show me dermatologists near zip 90025', 'what doctors are available', 'find Dr. David Kim'."
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
-                description: "Patient wants to view, modify, or cancel an existing appointment — 'what are my upcoming appointments', 'I want to reschedule', 'I need to cancel my appointment', 'show me my appointments', 'view my scheduled appointments'."
-                available when @variables.IsAuthenticated == True
+                description: "Registered patient wants to view, modify, or cancel an existing appointment — 'what are my upcoming appointments', 'I want to reschedule', 'I need to cancel my appointment', 'show me my appointments', 'view my scheduled appointments'."
+                available when @variables.IsAuthenticated == True and @variables.CustomerType == "Contact"
             go_to_Prescription_Management: @utils.transition to @subagent.Prescription_Management
-                description: "Patient wants to view THEIR OWN prescriptions or medications — 'show me MY prescriptions', 'what medications am I on', 'show me MY medications', 'what am I prescribed', 'check MY refills', 'view MY prescription history'. Key signal: personal ownership (my, I am, I'm on) about medications."
-                available when @variables.IsAuthenticated == True
+                description: "Registered patient wants to view THEIR OWN prescriptions or medications — 'show me MY prescriptions', 'what medications am I on', 'show me MY medications', 'what am I prescribed', 'check MY refills', 'view MY prescription history'. Key signal: personal ownership (my, I am, I'm on) about medications."
+                available when @variables.IsAuthenticated == True and @variables.CustomerType == "Contact"
 
 subagent patient_faq:
     label: "Patient FAQ"
