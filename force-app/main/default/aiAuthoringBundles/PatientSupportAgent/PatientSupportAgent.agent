@@ -109,10 +109,10 @@ start_agent agent_router:
                 description: "Redirect when the patient's request is too vague or unclear to determine what they need help with."
             go_to_New_Patient_Intake: @utils.transition to @subagent.New_Patient_Intake
                 description: "Verified patient is not yet registered — register them first, then they can search for a doctor and book."
-                available when @variables.IsAuthenticated == True and @variables.CustomerType == ""
+                available when @variables.IsAuthenticated == True and @variables.CustomerType != "Contact"
             go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
                 description: "Registered patient wants to book — 'I need to book', 'I want to schedule', 'book me in', 'find Dr. Sarah Chen', 'find a cardiologist near zip 90025'."
-                available when @variables.IsAuthenticated == True and @variables.CustomerType != ""
+                available when @variables.IsAuthenticated == True and @variables.CustomerType == "Contact"
             go_to_Doctor_Search: @utils.transition to @subagent.Find_Doctors
                 description: "Public doctor search, no booking intent, no authentication needed — 'find a cardiologist', 'show me dermatologists near zip 90025', 'what doctors are available', 'find Dr. David Kim'."
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
