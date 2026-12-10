@@ -98,11 +98,11 @@ start_agent agent_router:
              5. If the patient is authenticated ({!@variables.IsAuthenticated}=True) but NOT registered ({!@variables.CustomerType} is blank, not "Contact") and asks to view/modify/cancel appointments OR view prescriptions/medications: respond directly — "I'm sorry, you don't appear to be registered as a patient in our system. I'm unable to access appointment or prescription records. If you'd like to register, I can help with that." Do NOT route to Appointment_Management or Prescription_Management.
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
-                description: "General policy/process questions only: 'how do I schedule', 'how do I book', 'how can I cancel', 'what is a deductible', 'what is a copay', 'how does insurance work', 'how do I refill a prescription', 'what are clinic hours', 'how does the portal work'. NOT for personal data questions like 'what medications am I on', 'show me MY prescriptions', 'what are MY appointments' — those need authentication."
+                description: "General policy/process questions only: 'how do I schedule', 'how do I book', 'how can I cancel an appointment', 'what is a deductible', 'what is a copay', 'how does insurance work', 'how do I refill a prescription', 'what are clinic hours', 'how does the portal work'. NOT for personal action requests like 'I need to cancel my appointment', 'I want to cancel', 'cancel my appointment', 'I need to reschedule', 'show me my appointments', 'what medications am I on', 'show me MY prescriptions' — those require authentication and go to CustomerVerification."
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer to a human agent when the patient explicitly asks to speak with a person or expresses urgent distress."
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
-                description: "Patient expresses PERSONAL INTENT to act — 'I need to book', 'I want to schedule', 'I'd like an appointment', 'book me in', 'I need to cancel MY appointment', 'show ME MY appointments', 'I want to register and book', 'I need to book but don't have an account'. NOT for 'how do I book', 'how do I schedule', 'how can I cancel' — those are how-to questions and belong in patient_faq."
+                description: "Patient expresses PERSONAL INTENT to act — 'I need to book', 'I want to schedule', 'I'd like an appointment', 'book me in', 'I need to cancel my appointment', 'I want to cancel', 'cancel my appointment', 'I need to reschedule my appointment', 'show me my appointments', 'I want to register and book', 'I need to book but don't have an account'. NOT for 'how do I book', 'how do I schedule', 'how can I cancel an appointment' — those are how-to questions and belong in patient_faq."
                 available when @variables.IsAuthenticated == False
             go_to_off_topic: @utils.transition to @subagent.off_topic
                 description: "Redirect when the patient's request is completely unrelated to healthcare, insurance, appointments, prescriptions, or patient portal."
@@ -711,74 +711,6 @@ subagent Appointment_Management:
                 with outputLanguage = ...
                 with isPreviewOnly = ...
     actions:
-        Register_New_Patient:
-            description: "Creates a PersonAccount and an associated Contact for a new patient who does not yet exist in the system. Returns the Salesforce Contact ID of the newly created record."
-            label: "Register New Patient"
-            target: "flow://Register_New_Patient_Flow"
-            require_user_confirmation: False
-            include_in_progress_indicator: True
-            progress_indicator_message: "Creating your patient profile..."
-            inputs:
-                email: string
-                    label: "email"
-                    description: "The patient email"
-                    is_required: True
-                firstName: string
-                    label: "firstName"
-                    description: "The patient first name."
-                    is_required: True
-                lastName: string
-                    label: "lastName"
-                    description: "The patient last name"
-                    is_required: True
-                messagingSessionId: string
-                    label: "messagingSessionId"
-                    description: "The MessagingSession ID from @variables.RoutableId. Used to look up the MessagingEndUserId and link the new patient Contact to the session."
-                    is_required: False
-                    is_user_input: False
-            outputs:
-                contactId: string
-                    label: "contactId"
-                    description: "Created ContactId from the creation of the Person Account."
-                    is_displayable: True
-                    filter_from_agent: False
-        Find_Doctor:
-            label: "Find Doctor"
-            description: "Searches for doctor records by name and/or specialty. Must be called before checking availability or booking an appointment to retrieve the doctor record. Returns a list of matching doctors, a status code, and a human-readable message."
-            target: "flow://Find_Doctor"
-            require_user_confirmation: False
-            include_in_progress_indicator: True
-            progress_indicator_message: "Searching for available doctors..."
-            inputs:
-                varDoctorName: string
-                    label: "varDoctorName"
-                    description: "The full or partial name of the doctor the patient is looking for. Optional if varSpecialty is provided."
-                    is_required: False
-                varSpecialty: string
-                    label: "varSpecialty"
-                    description: "The medical specialty to filter by (e.g., Cardiology, Pediatrics, General Practice). Optional if varDoctorName or varPostalCode is provided."
-                    is_required: False
-                varPostalCode: string
-                    label: "varPostalCode"
-                    description: "The zip/postal code to search for doctors near a specific location. When provided alongside name or specialty, narrows results to that area (AND logic). Optional."
-                    is_required: False
-            outputs:
-                varDoctorList: list[object]
-                    label: "varDoctorList"
-                    description: "List of doctor records matching the search criteria. Each entry contains doctor identification details used in subsequent actions such as availability checks and appointment booking."
-                    complex_data_type_name: "lightning__recordInfoType"
-                    is_displayable: True
-                    filter_from_agent: False
-                varMessage: string
-                    label: "varMessage"
-                    description: "Human-readable message returned by the flow, confirming results found or indicating that no doctors matched the search."
-                    is_displayable: True
-                    filter_from_agent: False
-                varStatus: string
-                    label: "varStatus"
-                    description: "Status of the search operation. Indicates whether the search succeeded or returned no results."
-                    is_displayable: False
-                    filter_from_agent: False
         Get_Patient_Appointments:
             label: "Get Patient Appointments"
             description: "Retrieves up to 5 upcoming appointments for the OTP-verified patient, ordered by date. Use this when a patient asks to view, modify, or cancel an appointment and no AppointmentId is set in the current session. Returns a list of Event records with Id, Subject, StartDateTime, and WhatId (doctor reference)."
@@ -850,76 +782,6 @@ subagent Appointment_Management:
                 varMessage: string
                     label: "varMessage"
                     description: "Human-readable message returned by the flow confirming the booking outcome or describing an error."
-                    is_displayable: False
-                    filter_from_agent: False
-        Find_Doctor_Availability:
-            label: "Find Doctor Availability"
-            description: "Queries the selected doctor's calendar within a specified time window and returns a list of available appointment slots. Requires the doctor's ID (from @variables.SelectedDoctor), a window start datetime, and a window end datetime. Optionally accepts a max-results limit. Use this action when the patient wants to browse open slots before choosing a time."
-            target: "flow://Find_Doctor_Availability"
-            inputs:
-                varDoctorId: string
-                    label: "varDoctorId"
-                    description: "The Salesforce ID of the selected doctor, sourced from @variables.SelectedDoctor. Used to query that doctor's calendar for open slots."
-                    is_required: False
-                varMaxResults: number
-                    label: "varMaxResults"
-                    description: "Optional. Maximum number of available slots to return. Leave blank to retrieve all slots within the specified window."
-                    is_required: False
-                varWindowEnd: object
-                    label: "varWindowEnd"
-                    description: "The end of the time window to search within (e.g. 2026-12-15T17:00:00Z). Only slots that start before this datetime are returned."
-                    is_required: False
-                    complex_data_type_name: "lightning__dateTimeStringType"
-                varWindowStart: object
-                    label: "varWindowStart"
-                    description: "The start of the time window to search within (e.g. 2026-12-10T08:00:00Z). Only slots that start after this datetime are returned."
-                    is_required: False
-                    complex_data_type_name: "lightning__dateTimeStringType"
-            outputs:
-                varFoundSlots: list[object]
-                    label: "varFoundSlots"
-                    description: "List of available appointment slot records found within the requested time window. Each record contains start and end datetime details for the slot."
-                    complex_data_type_name: "lightning__recordInfoType"
-                    is_displayable: False
-                    filter_from_agent: False
-                varMessage: string
-                    label: "varMessage"
-                    description: "Human-readable message describing the result of the availability search, such as how many slots were found or an error description."
-                    is_displayable: False
-                    filter_from_agent: False
-                varResultCount: number
-                    label: "varResultCount"
-                    description: "Total number of available slots returned by the search."
-                    is_displayable: False
-                    filter_from_agent: False
-        Check_Doctor_Availability:
-            label: "Check Doctor Availability"
-            description: "Validates whether a specific requested time slot is free on the selected doctor's calendar. Requires the doctor's ID (from @variables.SelectedDoctor), the patient's requested start datetime, and the patient's requested end datetime. Use this action when the patient already has a specific date and time in mind and wants to confirm it is available before booking."
-            target: "flow://Check_Doctor_Availability"
-            inputs:
-                varDoctorId: string
-                    label: "varDoctorId"
-                    description: "The Salesforce ID of the selected doctor, sourced from @variables.SelectedDoctor. Used to check that doctor's calendar for the requested time slot."
-                    is_required: False
-                varRequestedEnd: object
-                    label: "varRequestedEnd"
-                    description: "The end datetime of the specific slot the patient wants to book (e.g. 2026-12-10T10:30:00Z). Must match exactly what the patient requested."
-                    is_required: False
-                    complex_data_type_name: "lightning__dateTimeStringType"
-                varRequestedStart: object
-                    label: "varRequestedStart"
-                    description: "The start datetime of the specific slot the patient wants to book (e.g. 2026-12-10T10:00:00Z). Must match exactly what the patient requested."
-                    is_required: False
-                    complex_data_type_name: "lightning__dateTimeStringType"
-            outputs:
-                varAvailabilityStatus: string
-                    label: "varAvailabilityStatus"
-                    description: "Status indicating whether the requested time slot is free on the doctor's calendar (e.g. AVAILABLE or UNAVAILABLE)."
-                    is_displayable: False
-                    filter_from_agent: False
-                varMessage: string
-                    label: "varMessage"
-                    description: "Human-readable message describing the availability result, such as confirmation that the slot is free or an explanation of why it is unavailable."
                     is_displayable: False
                     filter_from_agent: False
         Modify_Appointment:
