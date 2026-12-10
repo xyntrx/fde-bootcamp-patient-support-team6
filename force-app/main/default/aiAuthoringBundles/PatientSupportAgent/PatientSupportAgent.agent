@@ -114,7 +114,7 @@ subagent patient_faq:
             |Call {!@actions.answer_question} for every question. Do NOT respond before calling it.
              If the knowledge summary answers the question, use it as your response. Keep answers clear and in plain language. Present any URLs exactly as returned — do not redact them.
              If the result is empty or unhelpful, tell the patient you could not find that information and offer to transfer them to a human agent. If they confirm, use {!@actions.go_to_escalation}.
-             After answering, if the patient asks another insurance or portal question, answer it. If their next request is outside this scope (e.g. wants to book, cancel, check prescriptions), use {!@actions.go_to_router}.
+             After answering successfully, use {!@actions.go_to_router}.
         actions:
             answer_question: @actions.AnswerQuestionsWithKnowledge
                 with query = ...
