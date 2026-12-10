@@ -539,7 +539,7 @@ subagent Find_Doctors:
              Display results and ask the patient to confirm which doctor they want.
              SPECIALTY NORMALIZATION — before passing varSpecialty, convert the patient's word to the formal specialty name stored in the system: cardiologist → Cardiology | dermatologist → Dermatology | neurologist → Neurology | pediatrician → Pediatrics | orthopedic / orthopedic surgeon → Orthopedics | oncologist → Oncology | psychiatrist → Psychiatry | urologist → Urology | gynecologist / OB-GYN / OBGYN → Obstetrics and Gynecology | endocrinologist → Endocrinology | rheumatologist → Rheumatology | gastroenterologist → Gastroenterology | pulmonologist → Pulmonology | ophthalmologist → Ophthalmology | ENT / otolaryngologist → Otolaryngology | radiologist → Radiology | general practitioner / GP / family doctor → General Practice. If the patient already uses the formal name (e.g. "Cardiology"), pass it as-is.
              Step 2 — Store selection: Once the patient confirms, call {!@actions.Set_Selected_Doctor} with the chosen doctor's ID.
-             Step 3 — Availability (optional): If the patient wants to browse slots first, call {!@actions.Find_Doctor_Availability}. If they have a specific time, call {!@actions.Check_Doctor_Availability}.
+             Step 3 — Availability (optional): If the patient wants to check availability, call {!@actions.Find_Doctor_Availability}. For a broad search pass the full window; for a specific time set varWindowStart to that time and varWindowEnd to 30 minutes later.
              Step 4 — Hand off to booking: Once a doctor is selected and the patient is ready to book, call {!@actions.go_to_Appointment_Management}.
              If the patient asks about anything outside of doctor search (e.g. prescriptions, medications, general questions), call {!@actions.go_to_router}.
         actions:
@@ -555,10 +555,6 @@ subagent Find_Doctors:
                 with varMaxResults = ...
                 with varWindowEnd = ...
                 with varWindowStart = ...
-            Check_Doctor_Availability: @actions.Check_Doctor_Availability
-                with varDoctorId = @variables.SelectedDoctor
-                with varRequestedEnd = ...
-                with varRequestedStart = ...
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
                 description: "Doctor selected. Send patient to Appointment_Management to book."
             go_to_router: @utils.transition to @start_agent.agent_router
@@ -641,37 +637,6 @@ subagent Find_Doctors:
                     description: "Number of slots found."
                     is_displayable: False
                     filter_from_agent: False
-        Check_Doctor_Availability:
-            label: "Check Doctor Availability"
-            description: "Validates whether a specific time slot is free for the selected doctor."
-            target: "flow://Check_Doctor_Availability"
-            inputs:
-                varDoctorId: string
-                    label: "varDoctorId"
-                    description: "The Salesforce ID of the selected doctor."
-                    is_required: False
-                varRequestedEnd: object
-                    label: "varRequestedEnd"
-                    description: "End datetime of the requested slot."
-                    is_required: False
-                    complex_data_type_name: "lightning__dateTimeStringType"
-                varRequestedStart: object
-                    label: "varRequestedStart"
-                    description: "Start datetime of the requested slot."
-                    is_required: False
-                    complex_data_type_name: "lightning__dateTimeStringType"
-            outputs:
-                varAvailabilityStatus: string
-                    label: "varAvailabilityStatus"
-                    description: "AVAILABLE or UNAVAILABLE."
-                    is_displayable: False
-                    filter_from_agent: False
-                varMessage: string
-                    label: "varMessage"
-                    description: "Result description."
-                    is_displayable: False
-                    filter_from_agent: False
-
 subagent Appointment_Management:
     label: "Appointment Management"
     description: "Books new appointments (after a doctor is selected via Find_Doctors), and views, modifies, or cancels existing appointments."
