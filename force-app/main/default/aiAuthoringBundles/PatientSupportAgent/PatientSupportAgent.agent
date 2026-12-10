@@ -97,7 +97,7 @@ start_agent agent_router:
             go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
                 description: "Patient wants to search for a doctor or provider — 'find a cardiologist', 'show me dermatologists near 90025', 'find Dr. David Kim', 'search for a neurologist', 'what doctors are near me', 'show me doctors near zip 90067', 'find a specialist', 'I need a pediatrician', 'who are the cardiologists', 'list doctors in my area', 'find me a doctor'."
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
-                description: "Authenticated patient wants to view, modify, or cancel an existing appointment — 'show me my appointments', 'I want to reschedule', 'cancel my appointment'."
+                description: "Authenticated patient wants to book, view, modify, or cancel an appointment — 'I want to book an appointment', 'I'd like to schedule', 'show me my appointments', 'I want to reschedule', 'cancel my appointment'."
                 available when @variables.IsAuthenticated == True
             go_to_Prescription_Management: @utils.transition to @subagent.Prescription_Management
                 description: "Authenticated patient wants to view their own prescriptions or medications — 'show me my prescriptions', 'what medications am I on', 'what am I prescribed'."
