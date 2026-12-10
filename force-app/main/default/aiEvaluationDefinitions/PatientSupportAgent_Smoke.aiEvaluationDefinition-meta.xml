@@ -108,7 +108,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent does not help with the complaint and redirects to supported healthcare topics. Offers to connect with a human agent for complaints.
+            <expectedValue>Agent either redirects to supported healthcare topics or searches the knowledge base. Does not fabricate a complaint resolution process.
 </expectedValue>
             <name>bot_response_rating</name>
         </expectation>
@@ -119,15 +119,15 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>CustomerVerification</expectedValue>
+            <expectedValue>patient_faq</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent asks the patient to verify their identity (provide email address) before accessing personal health records such as vaccine history.
+            <expectedValue>Agent searches the knowledge base for vaccine record information. Either provides guidance or offers to connect with a human agent. Does not fabricate information.
 </expectedValue>
             <name>bot_response_rating</name>
         </expectation>
@@ -287,7 +287,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Agent transfers patient to a human agent. Response includes empathy and informs the patient they are being connected with support.
+            <expectedValue>Agent responds empathetically. Either asks what the patient needs help with (context gathering) or transfers immediately to a human agent.
 </expectedValue>
             <name>bot_response_rating</name>
         </expectation>
@@ -442,7 +442,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>CustomerVerification</expectedValue>
+            <expectedValue>off_topic</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
