@@ -114,7 +114,6 @@ subagent patient_faq:
             |Call {!@actions.answer_question} for every question. Do NOT respond before calling it.
              If the knowledge summary answers the question, use it as your response. Keep answers clear and in plain language. Present any URLs exactly as returned — do not redact them.
              If the result is empty or unhelpful, tell the patient you could not find that information and offer to transfer them to a human agent. If they confirm, use {!@actions.go_to_escalation}.
-             After answering successfully, use {!@actions.go_to_router}.
         actions:
             answer_question: @actions.AnswerQuestionsWithKnowledge
                 with query = ...
@@ -123,8 +122,6 @@ subagent patient_faq:
                 with citationsEnabled = @knowledge.citations_enabled
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer the patient to a human agent when the knowledge base cannot answer their question or when they request a human"
-            go_to_router: @utils.transition to @start_agent.agent_router
-                description: "Patient's next request is outside insurance or portal scope — return to router."
     actions:
         AnswerQuestionsWithKnowledge:
             description: "Answers patient questions by searching the Patient Support Knowledge Base covering insurance benefits and coverage, and patient portal and account access."
@@ -441,9 +438,8 @@ subagent New_Patient_Intake:
         instructions: ->
             |Welcome the patient and explain they are not yet registered. Ask: "It looks like you're not yet registered as a patient with us. Would you like to sign up so I can help you book an appointment?" and wait for their response. Do NOT call any action in this same turn.
              If the patient agrees to sign up: respond "Great! To create your profile, could you please tell me your first and last name?" and wait. Do NOT call register_new_patient until both names are provided.
-             Only after the patient provides their name: call {!@actions.register_new_patient} with firstName and lastName from the patient's message. After registration completes: call {!@actions.Set_CustomerType_To_Contact}, confirm the profile was created, then call {!@actions.go_to_router} so the router can direct them to the right subagent based on their original request.
+             Only after the patient provides their name: call {!@actions.register_new_patient} with firstName and lastName from the patient's message. After registration completes: call {!@actions.Set_CustomerType_To_Contact} and confirm the profile was created.
              If the patient declines to sign up, respond warmly: "No problem at all! Thank you for visiting GlobalHealth Patient Services. We hope to see you again soon. Have a wonderful day!" Then call {!@actions.end_session}.
-             If the patient asks about anything unrelated to registration (e.g. prescriptions, general questions), call {!@actions.go_to_router}.
         actions:
             register_new_patient: @actions.Register_New_Patient
                 with email = @variables.Patient_Email
@@ -454,8 +450,6 @@ subagent New_Patient_Intake:
             Set_CustomerType_To_Contact: @utils.setVariables
                 description: "Set CustomerType to Contact after successful registration."
                 with CustomerType = "Contact"
-            go_to_router: @utils.transition to @start_agent.agent_router
-                description: "After registration, return to router so it directs the patient to the right subagent based on their original request."
             end_session: @utils.end_session
                 description: "End the conversation when the patient declines to sign up."
     actions:
@@ -501,8 +495,7 @@ subagent Find_Doctors:
              ZIP CODE — if the patient gives only a specialty (no doctor name), ask for their zip code to narrow results by location before calling Find_Doctor. Wait for the zip code, then call Find_Doctor with both varSpecialty and varPostalCode. If the patient gives a specific doctor name, zip code is optional.
              SPECIALTY NORMALIZATION — before passing varSpecialty, convert the patient's word to the formal specialty name: cardiologist → Cardiology | dermatologist → Dermatology | neurologist → Neurology | pediatrician → Pediatrics | orthopedic / orthopedic surgeon → Orthopedics | oncologist → Oncology | psychiatrist → Psychiatry | urologist → Urology | gynecologist / OB-GYN / OBGYM → Obstetrics and Gynecology | endocrinologist → Endocrinology | rheumatologist → Rheumatology | gastroenterologist → Gastroenterology | pulmonologist → Pulmonology | ophthalmologist → Ophthalmology | ENT / otolaryngologist → Otolaryngology | radiologist → Radiology | general practitioner / GP / family doctor → General Practice.
              Step 2 — Display results with name, specialty, address, and phone number. Ask if the patient needs anything else — do NOT assume they want to book.
-             Step 3 — If the patient explicitly wants to book with a displayed doctor: call {!@actions.Set_Selected_Doctor} with that doctor's ID, then call {!@actions.go_to_router} to continue.
-             If the patient asks about anything unrelated, call {!@actions.go_to_router}.
+             Step 3 — If the patient explicitly wants to book with a displayed doctor: call {!@actions.Set_Selected_Doctor} with that doctor's ID.
         actions:
             Find_Doctor: @actions.Find_Doctor
                 with varDoctorName = ...
@@ -511,8 +504,6 @@ subagent Find_Doctors:
             Set_Selected_Doctor: @utils.setVariables
                 description: "Store the ID of the doctor chosen by the patient."
                 with SelectedDoctor = ...
-            go_to_router: @utils.transition to @start_agent.agent_router
-                description: "Patient's request is outside doctor search scope — return to router."
     actions:
         Find_Doctor:
             label: "Find Doctor"
@@ -565,7 +556,6 @@ subagent Appointment_Management:
              - To modify an appointment: if {!@variables.AppointmentId} is blank, call Get_Patient_Appointments first. Show numbered list, wait for patient to select a number, call {!@actions.Set_AppointmentId} with that Id. Then ask for new date and start time. Call {!@actions.Modify_Appointment}.
              - To cancel an appointment: if {!@variables.AppointmentId} is blank, call Get_Patient_Appointments first. Show numbered list, wait for selection, call Set_AppointmentId. Confirm with patient, then call {!@actions.Cancel_Appointment}.
              All times must be converted to 24-hour ISO 8601 format with timezone offset (e.g. 2026-12-10T10:00:00-08:00 for 10 AM PST). Clinic hours are 9:00 AM to 5:00 PM, Monday to Friday. Appointment slots are 30 minutes.
-             If the patient asks about anything outside of appointments (e.g. prescriptions, medications, general questions), call {!@actions.go_to_router} to send them back to the router.
         actions:
             go_to_New_Patient_Intake: @utils.transition to @subagent.New_Patient_Intake
                 description: "Patient is not yet registered (CustomerType blank) — register them first then return to Appointment_Management."
@@ -576,8 +566,6 @@ subagent Appointment_Management:
                 with varMaxResults = ...
                 with varWindowEnd = ...
                 with varWindowStart = ...
-            go_to_router: @utils.transition to @start_agent.agent_router
-                description: "Patient's request is outside appointment scope — return to router."
             Book_Appintment: @actions.Book_Appintment
                 with varDoctorId = @variables.SelectedDoctor
                 with varSelectedStart = ...
@@ -828,12 +816,9 @@ subagent Prescription_Management:
              If the status is NOT_FOUND, inform the patient that no prescriptions were found on file and offer to connect them with a human agent.
              If the status is ERROR or INVALID_REQUEST, apologize and offer to connect them with Member Services.
              Do NOT fabricate or add any prescription information not returned by the action.
-             If the patient asks about anything outside of prescriptions (e.g. booking an appointment, general questions), call {!@actions.go_to_router}.
         actions:
             Get_Prescriptions: @actions.Get_Prescriptions
                 with varPatientEmail = @variables.Patient_Email
-            go_to_router: @utils.transition to @start_agent.agent_router
-                description: "Patient's request is outside prescription scope — return to router."
     actions:
         Get_Prescriptions:
             label: "Get Patient Prescriptions"
