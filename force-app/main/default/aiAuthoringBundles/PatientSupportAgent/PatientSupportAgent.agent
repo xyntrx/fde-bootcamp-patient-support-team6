@@ -493,7 +493,7 @@ subagent New_Patient_Intake:
 
 subagent Find_Doctors:
     label: "Find Doctors"
-    description: "Handles all doctor searches by name, specialty, zip code, or combinations. Also checks availability for a selected doctor. Transitions to Appointment_Management once a doctor is selected and ready to book."
+    description: "Searches for doctors by name, specialty, or zip code. Transitions to Appointment_Management once a doctor is selected."
     reasoning:
         instructions: ->
             |Help the patient search for a doctor.
@@ -502,8 +502,7 @@ subagent Find_Doctors:
              Display results and ask the patient to confirm which doctor they want.
              SPECIALTY NORMALIZATION — before passing varSpecialty, convert the patient's word to the formal specialty name stored in the system: cardiologist → Cardiology | dermatologist → Dermatology | neurologist → Neurology | pediatrician → Pediatrics | orthopedic / orthopedic surgeon → Orthopedics | oncologist → Oncology | psychiatrist → Psychiatry | urologist → Urology | gynecologist / OB-GYN / OBGYN → Obstetrics and Gynecology | endocrinologist → Endocrinology | rheumatologist → Rheumatology | gastroenterologist → Gastroenterology | pulmonologist → Pulmonology | ophthalmologist → Ophthalmology | ENT / otolaryngologist → Otolaryngology | radiologist → Radiology | general practitioner / GP / family doctor → General Practice. If the patient already uses the formal name (e.g. "Cardiology"), pass it as-is.
              Step 2 — Store selection: Once the patient confirms, call {!@actions.Set_Selected_Doctor} with the chosen doctor's ID.
-             Step 3 — Hand off to booking: Once a doctor is selected, call {!@actions.go_to_Appointment_Management}.
-             If the patient asks about anything outside of doctor search (e.g. prescriptions, medications, general questions), call {!@actions.go_to_router}.
+             Step 3 — Hand off to booking: Once a doctor is selected, call {!@actions.go_to_router}.
         actions:
             Find_Doctor: @actions.Find_Doctor
                 with varDoctorName = ...
@@ -512,8 +511,6 @@ subagent Find_Doctors:
             Set_Selected_Doctor: @utils.setVariables
                 description: "Store the ID of the doctor chosen by the patient."
                 with SelectedDoctor = ...
-            go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
-                description: "Doctor selected. Send patient to Appointment_Management to book."
             go_to_router: @utils.transition to @start_agent.agent_router
                 description: "Patient's request is outside doctor search scope — return to router."
     actions:
@@ -554,6 +551,7 @@ subagent Find_Doctors:
                     description: "Status of the search operation."
                     is_displayable: False
                     filter_from_agent: False
+
 subagent Appointment_Management:
     label: "Appointment Management"
     description: "Books new appointments (after a doctor is selected via Find_Doctors), and views, modifies, or cancels existing appointments."
