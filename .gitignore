@@ -1,20 +1,15 @@
-# Salesforce DX
+# Old test run preview artifacts
+*-preview-*.xml
+
+# Old agent bundle versions
+force-app/main/default/aiAuthoringBundles/PatientSupportAgent_11/
+
+# SFDX generated files
 .sfdx/
 .sf/
-*.lock.json
 
 # Node
 node_modules/
-npm-debug.log
 
 # OS
 .DS_Store
-Thumbs.db
-
-# IDE
-.vscode/settings.json
-.idea/
-
-# Temp
-temp/
-agent-preview/

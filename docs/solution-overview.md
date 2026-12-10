@@ -1,7 +1,7 @@
 # Patient Support Agent — Solution Overview
 
 **GlobalHealth Patient Services · FDE Bootcamp Team 6**
-Last updated: 2026-11-30
+Last updated: 2026-12-10
 
 ---
 
@@ -9,78 +9,89 @@ Last updated: 2026-11-30
 
 GlobalHealth serves millions of patients worldwide. Today, every patient question — no matter how routine — is handled by a human support agent. This creates three compounding problems:
 
-- **High operational cost** — human agents spend the majority of their time answering the same questions repeatedly: "How do I schedule an appointment?", "What does my insurance cover?", "How do I refill my prescription?"
-- **Inconsistent answers** — different agents give different answers to the same question, creating confusion and eroding patient trust
+- **High operational cost** — human agents spend the majority of their time answering the same questions repeatedly
+- **Inconsistent answers** — different agents give different answers to the same question, eroding patient trust
 - **Slow response times** — patients wait on hold or for a callback for answers that could be instant
 
 ---
 
 ## The Solution
 
-We are building a **Patient Support Agent** — an AI-powered chat assistant embedded directly in GlobalHealth's patient portal.
-
-Patients open a chat window and ask their question in plain language. The agent responds instantly with accurate, empathetic answers drawn from GlobalHealth's own official documentation. No hold times. No callbacks. Consistent answers, every time.
-
-When the agent cannot help — or when a patient simply wants to speak with a person — it immediately connects them to a live support representative, with full context already handed over.
+A **Patient Support Agent** — an AI-powered chat assistant embedded in GlobalHealth's patient portal. Patients open a chat window, ask questions, and get instant responses. For personal health actions (appointments, prescriptions), the agent verifies identity via email OTP before proceeding. When the agent can't help, it hands off to a live support representative with full context.
 
 ---
 
-## What the Agent Can Do
+## What the Agent Can Do (Live — v34)
 
 ### Available to all patients — no sign-in required
 
-| Topic | Example Questions |
+| Capability | Examples |
 |---|---|
-| **Insurance Benefits** | "What's my deductible?", "Is my specialist visit covered?", "What's my out-of-pocket maximum?" |
-| **Appointment Scheduling** | "How do I book an appointment?", "What's your cancellation policy?", "Can I request a specific doctor?" |
-| **Prescription Refills** | "How do I refill my medication?", "Can I get a 90-day supply?", "What if my drug isn't covered?" |
-| **Patient Portal** | "How do I reset my password?", "How do I view my lab results?", "How do I add a family member?" |
+| **Insurance Benefits & Coverage** | "What's my deductible?", "What is an out-of-pocket maximum?", "Are preventive services covered?", "Does my plan cover emergency care?" |
+| **Patient Portal & Account** | "How do I reset my portal password?", "How do I register?", "How long do lab results take?", "Can I message my doctor?" |
+| **Doctor Search** | "Find a cardiologist near zip 90025", "Find Dr. David Kim", "Show me dermatologists" |
 
-### Coming soon — with identity verification
+### Requires identity verification (OTP)
 
-For actions that require access to a patient's personal health record (booking a specific appointment, viewing prescription details), the agent will verify the patient's identity via a one-time passcode sent to their email — keeping sensitive data secure without requiring a full portal login.
+| Capability | How it works |
+|---|---|
+| **Book Appointment** | Search doctor by name/specialty/zip → select → check availability → confirm |
+| **View Appointments** | Lists up to 5 upcoming appointments |
+| **Modify Appointment** | Select from list → provide new date/time → confirm |
+| **Cancel Appointment** | Select from list → confirm cancellation |
+| **View Prescriptions** | Retrieves from Data Cloud (BigQuery) — medication name, status, prescriber, refills |
+| **New Patient Registration** | Collects name → creates Person Account → links to chat session → continues to booking |
 
 ---
 
 ## How It Works — A Patient's Experience
 
+### Insurance FAQ (unauthenticated)
 ```
-Patient opens chat on the portal
-        ↓
-"Hello! I'm your Patient Support Assistant.
-How can I help you today?"
-        ↓
-Patient asks: "How do I request a prescription refill?"
-        ↓
-Agent searches GlobalHealth's FAQ library instantly
-        ↓
-Agent responds with accurate, cited answer in plain language
-        ↓
-Patient satisfied → conversation ends
-        OR
-Patient asks something outside the agent's knowledge
-        ↓
-Agent: "I wasn't able to find that information.
-Would you like to speak with a human agent?"
-        ↓
-Patient confirms → Agent displays:
-"If you are experiencing a medical emergency,
-please call 911 or go to your nearest emergency room."
-        ↓
-Live support representative takes over —
-with the full conversation already in front of them
+Patient: "What is a deductible?"
+Agent: Searches knowledge base → returns accurate answer with source citation
+Patient satisfied → conversation ends or continues with more questions
+```
+
+### Booking an Appointment (authenticated)
+```
+Patient: "I want to book an appointment"
+Agent: "Please provide your email address."
+Patient: provides email → OTP sent
+Patient: enters OTP → identity verified
+
+[New patient]                          [Existing patient]
+Agent: "You're not registered.         Agent: "What type of doctor are you
+Would you like to sign up?"            looking for?"
+Patient: Yes → provides name           Patient: "Cardiologist near 90025"
+Agent: creates Person Account          Agent: shows matching doctors
+         ↓                                      ↓
+Agent: "Dr. David Kim is available    Patient selects doctor
+on Dec 29 at 10am. Confirm?"          Agent: "Dec 29 at 10am — confirm?"
+Patient: Yes → appointment booked     Patient: Yes → appointment booked
+```
+
+### Prescriptions (authenticated)
+```
+Patient: "What medications am I on?"
+→ OTP verification → Data Cloud query → returns up to 5 prescriptions with
+  medication name, status, prescribing doctor, start date, refills remaining
+
+[Unregistered patient]
+→ "You are not registered as a patient in our system.
+   Would you like me to connect you with a support agent?"
 ```
 
 ---
 
 ## Why This Is Safe and Compliant
 
-Healthcare is one of the most regulated industries in the world. We built compliance into the foundation:
-
-- **The agent never makes things up.** Every answer is grounded in GlobalHealth's official FAQ documents. If the answer isn't in those documents, the agent says so and offers a human handoff.
-- **Patient data is protected.** A built-in privacy layer (Einstein Trust Layer) automatically detects and masks sensitive health information — names, dates of birth, insurance numbers, medical details — before any data reaches the AI model. This applies to HIPAA, GDPR, CCPA, and COPPA regulations.
-- **Emergency safety first.** Every single escalation to a human agent — regardless of the reason — includes a prompt reminding the patient to call 911 if they are experiencing a medical emergency.
-- **Human oversight is always available.** The agent is designed to escalate gracefully. It never traps a patient in an automated loop.
+- **Grounded answers** — Every FAQ response comes from GlobalHealth's official PDF documents. If the answer isn't there, the agent says so.
+- **PHI protection** — Einstein Trust Layer (Pattern Based masking) automatically masks names, dates of birth, insurance numbers, and medical details before any data reaches the AI model. HIPAA, GDPR, CCPA, COPPA compliant.
+- **Clinical guardrail** — The agent can never provide medical advice, diagnoses, medication guidance, dosage information, or drug interactions.
+- **Identity verification** — All personal health data (appointments, prescriptions) requires OTP verification. 3 failed attempts → automatic human handoff.
+- **Emergency safety** — Every single escalation includes: *"If you are experiencing a medical emergency, please call 911 or go to your nearest emergency room."*
+- **Human oversight always available** — Agent never traps a patient in an automated loop.
 
 ---
 
@@ -89,19 +100,40 @@ Healthcare is one of the most regulated industries in the world. We built compli
 | Metric | Target |
 |---|---|
 | Reduction in inbound FAQ calls | 15–20% in Q1 |
-| Reduction in manual agent escalations | Measurable decrease |
+| Reduction in manual agent escalations | Measurable decrease through FAQ deflection |
 | Patient response time for common questions | Near-instant (vs. wait queue) |
 | Answer consistency | 100% — grounded in official documentation |
+| New patient registration | Fully automated — no human needed |
+| Appointment management | 24/7 self-service — book, modify, cancel |
+
+---
+
+## Agentic Design Pattern
+
+**Pattern 1: Interactive Messaging Client** (Salesforce Architect Agentic Patterns)
+
+The agent uses a Router + Specialized Subagents architecture internally:
+
+| Subagent | Responsibility |
+|---|---|
+| `agent_router` | Classifies intent via GPT56Luna + action descriptions |
+| `patient_faq` | Insurance + portal knowledge base answers |
+| `CustomerVerification` | Email OTP identity verification |
+| `Find_Doctors` | Public doctor search (no auth required) |
+| `Appointment_Management` | Book, view, modify, cancel appointments |
+| `Prescription_Management` | View prescriptions from Data Cloud |
+| `New_Patient_Intake` | Register new patients |
+| `escalation` | Human handoff with case creation |
 
 ---
 
 ## The Road Ahead
 
-**Q1 (now):** FAQ agent live on web chat — insurance, appointments, prescriptions, portal
+**Q1 (delivered):** Full transactional agent live — booking, modification, cancellation, prescriptions, new patient registration, identity verification
 
-**Next phase:** Transactional actions with identity verification — book appointments, view prescriptions, manage account details
+**Next phase:** Multi-Agent Orchestration (A2A Pattern 9) — Prescriptions, Appointments, and Registration become independent agents connected via MuleSoft Anypoint Agent Fabric
 
-**Long-term vision:** A Personal Health Navigator — proactive health reminders, prescription management, care pathway guidance, integrated across all patient data systems
+**Long-term vision:** A Personal Health Navigator — proactive health reminders, care pathway guidance, integrated across all patient data systems
 
 ---
 
