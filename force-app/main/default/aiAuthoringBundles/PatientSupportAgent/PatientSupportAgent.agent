@@ -93,7 +93,7 @@ start_agent agent_router:
              The key signal: does the patient use a QUESTION WORD (how, what, when, where, can you tell me) asking for information? → FAQ. Or do they express a PERSONAL INTENT (I need, I want, I'd like, book me, set up) to perform an action? → CustomerVerification.
              1. Any question starting with "how do I", "how can I", "how does", "what is", "what are", "where can I", "can you explain" about policies, processes, or general healthcare information → {!@actions.go_to_patient_faq}.
              2. Any statement expressing intent to actually DO something — "I need to book", "I want to schedule", "I need to cancel", "show me my appointments", "I'd like to register" — use {!@actions.go_to_CustomerVerification} to verify identity first.
-             3. After verification returns here: check {!@variables.CustomerType}. If blank → patient is new → {!@actions.go_to_New_Patient_Intake}. If "Contact" → patient is registered → route to the appropriate subagent based on original intent.
+             3. After verification returns here: the router checks {!@variables.CustomerType} automatically via available-when conditions. New patients (CustomerType blank) are routed to {!@actions.go_to_New_Patient_Intake} to register first. Registered patients (CustomerType=Contact) are routed to {!@actions.go_to_Find_Doctors} for booking.
              4. Use {!@actions.go_to_escalation} when the patient explicitly asks to speak with a human agent or the request is clearly outside the scope of patient support.
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
@@ -107,9 +107,12 @@ start_agent agent_router:
                 description: "Redirect when the patient's request is completely unrelated to healthcare, insurance, appointments, prescriptions, or patient portal."
             go_to_ambiguous_question: @utils.transition to @subagent.ambiguous_question
                 description: "Redirect when the patient's request is too vague or unclear to determine what they need help with."
+            go_to_New_Patient_Intake: @utils.transition to @subagent.New_Patient_Intake
+                description: "Verified patient is not yet registered — register them first, then they can search for a doctor and book."
+                available when @variables.IsAuthenticated == True and @variables.CustomerType == ""
             go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
-                description: "Patient wants to book a new appointment — 'I need to book', 'I want to schedule', 'book me in', 'find Dr. Sarah Chen', 'find a cardiologist near zip 90025'. Works for both new and existing registered patients — registration check happens inside Appointment_Management."
-                available when @variables.IsAuthenticated == True
+                description: "Registered patient wants to book — 'I need to book', 'I want to schedule', 'book me in', 'find Dr. Sarah Chen', 'find a cardiologist near zip 90025'."
+                available when @variables.IsAuthenticated == True and @variables.CustomerType != ""
             go_to_Doctor_Search: @utils.transition to @subagent.Find_Doctors
                 description: "Public doctor search, no booking intent, no authentication needed — 'find a cardiologist', 'show me dermatologists near zip 90025', 'what doctors are available', 'find Dr. David Kim'."
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
@@ -475,7 +478,7 @@ subagent New_Patient_Intake:
         instructions: ->
             |Welcome the patient and explain they are not yet registered. Ask: "It looks like you're not yet registered as a patient with us. Would you like to sign up so I can help you book an appointment?" and wait for their response. Do NOT call any action in this same turn.
              If the patient agrees to sign up: respond "Great! To create your profile, could you please tell me your first and last name?" and wait. Do NOT call register_new_patient until both names are provided.
-             Only after the patient provides their name: call {!@actions.register_new_patient} with firstName and lastName from the patient's message. After registration completes: (1) call {!@actions.Set_ContactId} with the contactId output, (2) call {!@actions.Set_CustomerType_To_Contact}, confirm the profile was created, then call {!@actions.go_to_Appointment_Management} to continue with the appointment booking (the doctor is already selected).
+             Only after the patient provides their name: call {!@actions.register_new_patient} with firstName and lastName from the patient's message. After registration completes: (1) call {!@actions.Set_ContactId} with the contactId output, (2) call {!@actions.Set_CustomerType_To_Contact}, confirm the profile was created, then call {!@actions.go_to_Find_Doctors} so the patient can search for a doctor and book.
              If the patient declines to sign up, respond warmly: "No problem at all! Thank you for visiting GlobalHealth Patient Services. We hope to see you again soon. Have a wonderful day!" Then call {!@actions.end_session}.
         actions:
             register_new_patient: @actions.Register_New_Patient
@@ -490,8 +493,8 @@ subagent New_Patient_Intake:
             Set_ContactId: @utils.setVariables
                 description: "Set ContactId after registration."
                 with ContactId = ...
-            go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
-                description: "After registration, return to Appointment_Management to complete the booking (doctor already selected)."
+            go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
+                description: "After registration, send patient to Find_Doctors to search for a doctor and book."
             end_session: @utils.end_session
                 description: "End the conversation when the patient declines to sign up."
     actions:
@@ -672,16 +675,13 @@ subagent Appointment_Management:
     available when @variables.IsAuthenticated == True
     reasoning:
         instructions: ->
-            |**Step 0 — Patient registration check (booking only):** Before booking, check {!@variables.CustomerType}. If it is blank, the patient is not yet registered. Call {!@actions.go_to_New_Patient_Intake} immediately — do NOT proceed to booking until the patient is registered. For view/modify/cancel requests, skip this check.
-             Assist the patient with their appointment request:
+            |Assist the patient with their appointment request:
              - To book an appointment: {!@variables.SelectedDoctor} must NOT be blank. If it is blank, inform the patient a doctor must be selected first and call {!@actions.go_to_Find_Doctors}. Otherwise collect the preferred date and start time, confirm with the patient, then call {!@actions.Book_Appintment} using {!@variables.SelectedDoctor}, the confirmed start datetime, and {!@variables.ContactId}. Store the returned event ID in {!@variables.AppointmentId}. Respond with {!@actions.Appointment_Booked_PT}.
              - To view or list appointments: call {!@actions.Get_Patient_Appointments} with {!@variables.ContactId}. Display as a numbered list showing Subject, StartDateTime. Note: "These are your upcoming appointments. If the one you're looking for isn't listed, please let me know the approximate date."
              - To modify an appointment: if {!@variables.AppointmentId} is blank, call Get_Patient_Appointments first. Show numbered list, wait for patient to select a number, call {!@actions.Set_AppointmentId} with that Id. Then ask for new date and start time. Call {!@actions.Modify_Appointment}.
              - To cancel an appointment: if {!@variables.AppointmentId} is blank, call Get_Patient_Appointments first. Show numbered list, wait for selection, call Set_AppointmentId. Confirm with patient, then call {!@actions.Cancel_Appointment}.
              All times must be converted to 24-hour ISO 8601 format with timezone offset (e.g. 2026-12-10T10:00:00-08:00 for 10 AM PST). Clinic hours are 9:00 AM to 5:00 PM, Monday to Friday. Appointment slots are 30 minutes.
         actions:
-            go_to_New_Patient_Intake: @utils.transition to @subagent.New_Patient_Intake
-                description: "Patient wants to book but is not yet registered (CustomerType is blank). Register them first, then return to book."
             go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
                 description: "No doctor selected yet — send the patient to Find_Doctors first."
             Book_Appintment: @actions.Book_Appintment
