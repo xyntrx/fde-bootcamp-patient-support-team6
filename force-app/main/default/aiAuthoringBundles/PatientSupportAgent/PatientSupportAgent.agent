@@ -91,13 +91,13 @@ start_agent agent_router:
              - "How do I book/schedule/cancel an appointment?" = question ABOUT the process → {!@actions.go_to_patient_faq}
              - "I need to book/I want to schedule/I'd like an appointment" = intent to DO it → {!@actions.go_to_CustomerVerification}
              The key signal: does the patient use a QUESTION WORD (how, what, when, where, can you tell me) asking for information? → FAQ. Or do they express a PERSONAL INTENT (I need, I want, I'd like, book me, set up) to perform an action? → CustomerVerification.
-             1. Any question starting with "how do I", "how can I", "how does", "what is", "what are", "where can I", "can you explain" about policies, processes, or general healthcare information → {!@actions.go_to_patient_faq}.
-             2. Any statement expressing intent to actually DO something — "I need to book", "I want to schedule", "I need to cancel", "show me my appointments", "I'd like to register" — use {!@actions.go_to_CustomerVerification} to verify identity first.
+             1. General policy/process questions: "how do I", "how can I", "how does", "what is a", "what are the steps", "where can I", "can you explain" about healthcare topics → {!@actions.go_to_patient_faq}. NOTE: "what medications am I on", "what are my appointments", "what do I have prescribed" are PERSONAL data questions (contain "am I", "my", "do I") — these go to rule 2, NOT patient_faq.
+             2. Any statement expressing intent to actually DO something — "I need to book", "I want to schedule", "I need to cancel", "show me my appointments", "I'd like to register", "show me my prescriptions", "what medications am I on", "what am I prescribed" — use {!@actions.go_to_CustomerVerification} to verify identity first (if not yet authenticated), or route to the appropriate subagent if already authenticated.
              3. After verification returns here: the router checks {!@variables.CustomerType} automatically via available-when conditions. New patients (CustomerType blank) are routed to {!@actions.go_to_New_Patient_Intake} to register first. Registered patients (CustomerType=Contact) are routed to {!@actions.go_to_Find_Doctors} for booking.
              4. Use {!@actions.go_to_escalation} when the patient explicitly asks to speak with a human agent or the request is clearly outside the scope of patient support.
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
-                description: "Questions asking HOW something works or WHAT something means: 'how do I schedule an appointment', 'how do I book an appointment', 'how can I cancel', 'what is a deductible', 'what is a copay', 'how does insurance work', 'how do I refill a prescription', 'what are clinic hours', 'how does the patient portal work', 'what documents do I need'. Key pattern: starts with how/what/where/when asking about a PROCESS or POLICY, not expressing personal intent."
+                description: "General policy/process questions only: 'how do I schedule', 'how do I book', 'how can I cancel', 'what is a deductible', 'what is a copay', 'how does insurance work', 'how do I refill a prescription', 'what are clinic hours', 'how does the portal work'. NOT for personal data questions like 'what medications am I on', 'show me MY prescriptions', 'what are MY appointments' — those need authentication."
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Transfer to a human agent when the patient explicitly asks to speak with a person or expresses urgent distress."
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
@@ -119,7 +119,7 @@ start_agent agent_router:
                 description: "Patient wants to view, modify, or cancel an existing appointment — 'what are my upcoming appointments', 'I want to reschedule', 'I need to cancel my appointment', 'show me my appointments', 'view my scheduled appointments'."
                 available when @variables.IsAuthenticated == True
             go_to_Prescription_Management: @utils.transition to @subagent.Prescription_Management
-                description: "Patient wants to view their prescriptions, see their medications, check refill status, or look up prescription history."
+                description: "Patient wants to view THEIR OWN prescriptions or medications — 'show me MY prescriptions', 'what medications am I on', 'show me MY medications', 'what am I prescribed', 'check MY refills', 'view MY prescription history'. Key signal: personal ownership (my, I am, I'm on) about medications."
                 available when @variables.IsAuthenticated == True
 
 subagent patient_faq:
