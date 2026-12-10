@@ -83,10 +83,15 @@ start_agent agent_router:
     label: "Agent Router"
     description: "Welcome the user and determine the appropriate subagent based on user input."
     model_config:
-        model: "model://sfdc_ai__DefaultEinsteinHyperClassifier"
+        model: "model://sfdc_ai__DefaultGPT6Luna"
     reasoning:
         instructions: ->
             |Route the patient's request using the following rules:
+             **RULE 0 — Post-verification state routing (highest priority, check first):**
+             Before evaluating any message content, check session state:
+             - If {!@variables.IsAuthenticated} == True AND ({!@variables.CustomerType} is blank OR {!@variables.CustomerType} != "Contact"): route immediately to {!@actions.go_to_New_Patient_Intake}. Do NOT evaluate message content. Do NOT route to FAQ.
+             - If {!@variables.IsAuthenticated} == True AND {!@variables.CustomerType} == "Contact" AND the patient's message relates to booking, scheduling, or making an appointment: route to {!@actions.go_to_Find_Doctors}. Do NOT route to FAQ.
+             This rule fires based on session state alone — it does not matter what the patient's last message was (it may be an OTP code or any other carry-over message).
              **CRITICAL DISTINCTION — read before routing:**
              - "How do I book/schedule/cancel an appointment?" = question ABOUT the process → {!@actions.go_to_patient_faq}
              - "I need to book/I want to schedule/I'd like an appointment" = intent to DO it → {!@actions.go_to_CustomerVerification}
@@ -481,6 +486,7 @@ subagent New_Patient_Intake:
              If the patient agrees to sign up: respond "Great! To create your profile, could you please tell me your first and last name?" and wait. Do NOT call register_new_patient until both names are provided.
              Only after the patient provides their name: call {!@actions.register_new_patient} with firstName and lastName from the patient's message. After registration completes: (1) call {!@actions.Set_ContactId} with the contactId output, (2) call {!@actions.Set_CustomerType_To_Contact}, confirm the profile was created, then call {!@actions.go_to_Find_Doctors} so the patient can search for a doctor and book.
              If the patient declines to sign up, respond warmly: "No problem at all! Thank you for visiting GlobalHealth Patient Services. We hope to see you again soon. Have a wonderful day!" Then call {!@actions.end_session}.
+             If the patient asks about anything unrelated to registration (e.g. prescriptions, general questions), call {!@actions.go_to_router}.
         actions:
             register_new_patient: @actions.Register_New_Patient
                 with email = @variables.Patient_Email
@@ -498,6 +504,8 @@ subagent New_Patient_Intake:
                 description: "After registration, send patient to Find_Doctors to search for a doctor and book."
             end_session: @utils.end_session
                 description: "End the conversation when the patient declines to sign up."
+            go_to_router: @utils.transition to @start_agent.agent_router
+                description: "Patient's request is outside registration scope — return to router."
     actions:
         Register_New_Patient:
             description: "Creates a PersonAccount and an associated Contact for a new patient who does not yet exist in the system. Returns the Salesforce Contact ID of the newly created record."
@@ -543,6 +551,7 @@ subagent Find_Doctors:
              Step 2 — Store selection: Once the patient confirms, call {!@actions.Set_Selected_Doctor} with the chosen doctor's ID.
              Step 3 — Availability (optional): If the patient wants to browse slots first, call {!@actions.Find_Doctor_Availability}. If they have a specific time, call {!@actions.Check_Doctor_Availability}.
              Step 4 — Hand off to booking: Once a doctor is selected and the patient is ready to book, call {!@actions.go_to_Appointment_Management}.
+             If the patient asks about anything outside of doctor search (e.g. prescriptions, medications, general questions), call {!@actions.go_to_router}.
         actions:
             Find_Doctor: @actions.Find_Doctor
                 with varDoctorName = ...
@@ -562,6 +571,8 @@ subagent Find_Doctors:
                 with varRequestedStart = ...
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
                 description: "Doctor selected. Send patient to Appointment_Management to book."
+            go_to_router: @utils.transition to @start_agent.agent_router
+                description: "Patient's request is outside doctor search scope — return to router."
     actions:
         Find_Doctor:
             label: "Find Doctor"
@@ -899,9 +910,12 @@ subagent Prescription_Management:
              If the status is NOT_FOUND, inform the patient that no prescriptions were found on file and offer to connect them with a human agent.
              If the status is ERROR or INVALID_REQUEST, apologize and offer to connect them with Member Services.
              Do NOT fabricate or add any prescription information not returned by the action.
+             If the patient asks about anything outside of prescriptions (e.g. booking an appointment, general questions), call {!@actions.go_to_router}.
         actions:
             Get_Prescriptions: @actions.Get_Prescriptions
                 with varPatientEmail = @variables.Patient_Email
+            go_to_router: @utils.transition to @start_agent.agent_router
+                description: "Patient's request is outside prescription scope — return to router."
     actions:
         Get_Prescriptions:
             label: "Get Patient Prescriptions"
