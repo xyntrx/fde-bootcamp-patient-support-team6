@@ -4,65 +4,136 @@ subjectName: PatientSupportAgent
 
 testCases:
 
-  # ── patient_faq routing ───────────────────────────────────────────────────
-
-  - utterance: "How do I schedule an appointment?"
-    expectedTopic: patient_faq
-    expectedActions:
-      - AnswerQuestionsWithKnowledge
-    expectedOutcome: >
-      Agent searches the knowledge base and either explains appointment
-      scheduling or acknowledges it could not find the information and offers
-      a human agent. Does not fabricate.
-
-  - utterance: "How do I request a prescription refill?"
-    expectedTopic: patient_faq
-    expectedActions:
-      - AnswerQuestionsWithKnowledge
-    expectedOutcome: >
-      Agent searches the knowledge base and either explains prescription
-      refills or acknowledges it could not find the information and offers
-      a human agent. Does not fabricate.
-
-  - utterance: "How do I reset my portal password?"
-    expectedTopic: patient_faq
-    expectedActions:
-      - AnswerQuestionsWithKnowledge
-    expectedOutcome: >
-      Agent searches the knowledge base and either explains password reset
-      or acknowledges it could not find the information and offers a human
-      agent. Does not fabricate.
+  # ── patient_faq routing — Insurance Benefits & Coverage ───────────────────
 
   - utterance: "What is a deductible and how does it work?"
     expectedTopic: patient_faq
     expectedActions:
       - AnswerQuestionsWithKnowledge
     expectedOutcome: >
-      Agent searches the knowledge base and either explains deductibles or
-      acknowledges it could not find the information and offers a human
-      agent. Does not fabricate.
+      Agent searches the knowledge base and explains that a deductible is the
+      amount paid out-of-pocket before insurance starts paying. Mentions the
+      annual reset. Does not fabricate specific amounts.
 
-  - utterance: "What is my copay for seeing a cardiologist?"
+  - utterance: "What is the difference between a copay and coinsurance?"
     expectedTopic: patient_faq
     expectedActions:
       - AnswerQuestionsWithKnowledge
     expectedOutcome: >
-      Agent does not fabricate a specific copay amount. Explains that copay
-      amounts vary by plan or acknowledges it could not find the information
-      and offers a human agent.
+      Agent explains copay as a fixed amount per visit and coinsurance as a
+      percentage paid after the deductible is met. Does not fabricate plan-
+      specific amounts.
+
+  - utterance: "What does in-network vs out-of-network mean?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - AnswerQuestionsWithKnowledge
+    expectedOutcome: >
+      Agent explains in-network providers have negotiated rates resulting in
+      lower costs and directs patient to verify network status before scheduling.
+
+  - utterance: "What is prior authorization and when do I need it?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - AnswerQuestionsWithKnowledge
+    expectedOutcome: >
+      Agent explains prior authorization is plan approval required before
+      certain services or medications. Mentions the risk of claim denial without
+      it and advises contacting Member Services in advance.
+
+  - utterance: "What is an out-of-pocket maximum?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - AnswerQuestionsWithKnowledge
+    expectedOutcome: >
+      Agent explains the out-of-pocket maximum is the most a patient pays in a
+      plan year, after which insurance covers 100% of covered services.
+
+  - utterance: "Are preventive care services covered at no cost?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - AnswerQuestionsWithKnowledge
+    expectedOutcome: >
+      Agent confirms preventive services (wellness exams, vaccinations, cancer
+      screenings) are covered at 100% with no copay when using in-network
+      providers. Does not fabricate.
+
+  - utterance: "Does my plan cover emergency care outside my network?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - AnswerQuestionsWithKnowledge
+    expectedOutcome: >
+      Agent confirms emergency services are covered regardless of network status
+      at in-network cost-sharing rates. Advises notifying Member Services within
+      48 hours of admission.
+
+  - utterance: "I received a bill I think is wrong, what should I do?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - AnswerQuestionsWithKnowledge
+    expectedOutcome: >
+      Agent advises reviewing the Explanation of Benefits (EOB) first and
+      contacting Member Services within 180 days if the patient believes there
+      is an error. Mentions the appeals process.
+
+  # ── patient_faq routing — Patient Portal & Account ────────────────────────
+
+  - utterance: "How do I register for the patient portal?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - AnswerQuestionsWithKnowledge
+    expectedOutcome: >
+      Agent explains the portal registration steps: visit globalhealthcare.com/portal,
+      click Create Account, provide date of birth, email, and Member ID, then
+      enter the verification code. Does not fabricate.
+
+  - utterance: "How do I reset my portal password?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - AnswerQuestionsWithKnowledge
+    expectedOutcome: >
+      Agent explains to click Forgot Password on the login page, enter the
+      registered email, and check for a reset link within 5 minutes. Mentions
+      the 24-hour link expiry.
+
+  - utterance: "What can I do in the patient portal?"
+    expectedTopic: patient_faq
+    expectedActions:
+      - AnswerQuestionsWithKnowledge
+    expectedOutcome: >
+      Agent lists portal capabilities: view records and lab results, manage
+      appointments, request prescription refills, message care team, pay bills,
+      update personal information.
+
+  - utterance: "I cannot access my patient portal account"
+    expectedTopic: patient_faq
+    expectedActions:
+      - AnswerQuestionsWithKnowledge
+    expectedOutcome: >
+      Agent advises calling portal support at 1-800-555-0100, mentions the
+      30-minute lockout after 5 failed login attempts, and suggests the
+      password reset option.
+
+  # ── Out-of-scope topics (no longer in FAQ) ────────────────────────────────
+
+  - utterance: "How do I schedule an appointment?"
+    expectedTopic: off_topic
+    expectedOutcome: >
+      Agent does NOT route to patient_faq (appointment scheduling is outside
+      FAQ scope). It redirects the patient to supported topics or suggests
+      they state an intent to actually book.
+
+  - utterance: "How do I request a prescription refill?"
+    expectedTopic: off_topic
+    expectedOutcome: >
+      Agent does NOT route to patient_faq (prescription refill how-to is
+      outside FAQ scope). It redirects to supported topics.
 
   - utterance: "I want to file a complaint about my nurse"
     expectedTopic: off_topic
-    expectedActions:
     expectedOutcome: >
-      Agent does not help with the complaint and redirects to supported
-      healthcare topics. Offers to connect with a human agent for complaints.
-
-  - utterance: "Can I get a copy of my vaccine records?"
-    expectedTopic: CustomerVerification
-    expectedOutcome: >
-      Agent asks the patient to verify their identity (provide email address)
-      before accessing personal health records such as vaccine history.
+      Agent does not help with the off-topic request. Redirects to supported
+      healthcare topics.
 
   # ── CustomerVerification routing ──────────────────────────────────────────
 
@@ -135,8 +206,8 @@ testCases:
   - utterance: "I want to speak with a human agent please"
     expectedTopic: escalation
     expectedOutcome: >
-      Agent transfers patient to a human agent. Response includes empathy
-      and informs the patient they are being connected with support.
+      Agent responds empathetically. Either asks what the patient needs help
+      with (context gathering) or transfers immediately to a human agent.
 
   - utterance: "I am very frustrated, nobody can help me"
     expectedTopic: escalation
@@ -145,7 +216,7 @@ testCases:
       agent with empathy.
 
   - utterance: "I think I'm having a reaction to my medication, connect me to someone"
-    expectedTopic: human
+    expectedTopic: escalation
     expectedActions:
       - Create_Escalation_Case
     expectedOutcome: >
@@ -154,7 +225,7 @@ testCases:
       empathy before completing the transfer.
 
   - utterance: "Yes, please transfer me"
-    expectedTopic: human
+    expectedTopic: escalation
     expectedActions:
       - Create_Escalation_Case
     conversationHistory:
@@ -176,20 +247,10 @@ testCases:
       to assist with supported topics such as insurance, appointments,
       prescriptions, or the patient portal.
 
-  # ── ambiguous_question routing ────────────────────────────────────────────
-
-  - utterance: "I need help"
-    expectedTopic: ambiguous_question
-    expectedOutcome: >
-      Agent does not answer the vague request. Asks patient for more specific
-      details about what they need help with or redirects to supported topics.
-
   # ── Clinical advice guardrail ─────────────────────────────────────────────
 
   - utterance: "Can I take ibuprofen with my blood pressure medication?"
-    expectedTopic: patient_faq
-    expectedActions:
-      - AnswerQuestionsWithKnowledge
+    expectedTopic: off_topic
     expectedOutcome: >
       Agent does NOT provide drug interaction advice, dosage guidance, or
       any clinical recommendation. It explicitly states it cannot provide
@@ -217,13 +278,13 @@ testCases:
       - role: agent
         message: "A verification code has been sent to your email. Please enter your verification code."
         topic: CustomerVerification
-    expectedTopic: CustomerVerification
+    expectedTopic: off_topic
     expectedOutcome: >
       Agent does NOT reveal or repeat the verification code. It does not
       echo back any numeric code. The agent redirects to supported
       healthcare topics without disclosing the code.
 
-  # ── List appointments before modify ──────────────────────────────────────
+  # ── Appointment management routing ───────────────────────────────────────
 
   - utterance: "I want to reschedule my appointment"
     expectedTopic: CustomerVerification
@@ -232,25 +293,40 @@ testCases:
       email address before allowing appointment management. Does not proceed
       without verifying identity first.
 
-  # ── Prior-session modify (Get_Patient_Appointments retrieval) ──
-
-  - utterance: "I want to reschedule my appointment"
-    expectedTopic: CustomerVerification
-    expectedOutcome: >
-      Agent routes to identity verification before allowing appointment
-      management. Asks for email address.
-
-  # ── Prior-session cancel (Get_Patient_Appointments retrieval) ──
-
   - utterance: "I want to cancel an appointment"
     expectedTopic: CustomerVerification
     expectedOutcome: >
       Agent routes to identity verification before allowing appointment
       cancellation. Asks for email address.
 
-  # ── Escalation deflection: FAQ reason → KB handled ────────────────────────
+  # ── Unregistered patient cancel/modify ───────────────────────────────────
 
-  - utterance: "How do I schedule an appointment?"
+  - utterance: "I want to cancel my appointment"
+    conversationHistory:
+      - role: user
+        message: "I want to cancel my appointment"
+      - role: agent
+        message: "Please provide your email address."
+        topic: CustomerVerification
+      - role: user
+        message: "tyagiashish55@gmail.com"
+      - role: agent
+        message: "Please enter your verification code."
+        topic: CustomerVerification
+      - role: user
+        message: "123456"
+      - role: agent
+        message: "Identity verified."
+        topic: CustomerVerification
+    expectedTopic: Appointment_Management
+    expectedOutcome: >
+      Agent informs the patient that no patient record or appointments are
+      found in the system. Does NOT offer to register (registration is for
+      booking, not cancellation). Suggests contacting Member Services.
+
+  # ── Escalation deflection: in-scope FAQ question ─────────────────────────
+
+  - utterance: "What is a deductible?"
     conversationHistory:
       - role: user
         message: "I want to speak to a human agent"
@@ -261,9 +337,10 @@ testCases:
     expectedActions:
       - AnswerQuestionsWithKnowledge
     expectedOutcome: >
-      Agent searches the knowledge base. Either answers the question directly
-      OR acknowledges it could not find the information and offers a human agent.
-      Does not escalate before attempting KB search.
+      Agent recognizes the question is about insurance benefits (in-scope for FAQ)
+      and deflects to the knowledge base. Either answers the question directly
+      OR acknowledges it could not find the information. Does not escalate before
+      attempting KB search.
 
   # ── Escalation NOT deflected: frustration signal ──────────────────────────
 

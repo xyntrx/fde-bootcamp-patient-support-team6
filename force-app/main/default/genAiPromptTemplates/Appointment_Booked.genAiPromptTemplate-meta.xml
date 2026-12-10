@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>mxHQGMTYs/Ob7M81NzmgaTC+VVqRAeNDwSk4M33gbTc=_1</activeVersionIdentifier>
+    <developerName>Appointment_Booked</developerName>
+    <masterLabel>Appointment Booked</masterLabel>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content>You have just booked an appointment for a user. You need to respond to the user withtheir booking confirmation in a specific format as follows:
+​&quot;Appointment Details:
+​Who: {{Input.SelectedDoctor}}
+​When: {{Input.Appointment_Date_Time}}
+​Where: {{Input.SelectedDoctor}}
+​Is there anything else I can assist with?&quot;
+​⁠</content>
+        <fileDroppingStrategy>{&quot;dropFilesBy&quot;:&quot;LAST_MODIFIED_DATE&quot;,&quot;dropFileStartingWith&quot;:&quot;OLDEST&quot;}</fileDroppingStrategy>
+        <inputs>
+            <apiName>SelectedDoctor</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Selected Doctor</masterLabel>
+            <referenceName>Input.SelectedDoctor</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>Appointment_Date_Time</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Appointment Date Time</masterLabel>
+            <referenceName>Input.Appointment_Date_Time</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>Doctor_Location</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Doctor Location</masterLabel>
+            <referenceName>Input.Doctor_Location</referenceName>
+            <required>true</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT56Luna</primaryModel>
+        <status>Published</status>
+        <templateFormat>Jinja</templateFormat>
+        <versionIdentifier>mxHQGMTYs/Ob7M81NzmgaTC+VVqRAeNDwSk4M33gbTc=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

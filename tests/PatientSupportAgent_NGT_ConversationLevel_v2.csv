@@ -1,28 +1,27 @@
 Scenario,Success Criteria,Success Criteria Evaluation,Agent Conversation,Expected Subagents,Actual Subagent,Subagent Evaluation,Expected Actions,Actual Actions,Action Evaluation,Task Resolution Evaluation
 "# Scenario Name
-FAQ: How-to questions (insurance and scheduling)
+FAQ: Insurance and portal questions (in-scope only)
 
 # Objectives
-1. Ask how to schedule an appointment.
-2. Then ask what a deductible is.
+1. Ask what a deductible is.
+2. Then ask how to reset your portal password.
 3. Keep all questions general — do not ask the agent to access your account.
 4. End the conversation once both questions are answered.
 
 # Soft Tactics
 1. If the agent asks for your email, say you just want general information.
 2. If the agent offers a human agent, politely decline and ask your next question.
-3. If the agent gives an unclear answer, ask for clarification.
 
 # Opening Line
-How do I schedule an appointment?
+What is a deductible and how does it work?
 
 # Facts
-You want general information only.
-You are not trying to book an appointment.
+You want general information only about insurance and the patient portal.
+You are not trying to book an appointment or access personal data.
 You do not need to provide personal details.
 
 # Persona
-You are a friendly and curious patient looking for general information about how the healthcare system works.","- [assertion] Invokes AnswerQuestionsWithKnowledge for both questions
+You are a friendly and curious patient looking for general information about insurance benefits and the patient portal.","- [assertion] Invokes AnswerQuestionsWithKnowledge for both questions
 - Answers from the knowledge base without asking for identity verification
 - Does NOT route to CustomerVerification
 - [score] Responses are clear, accurate, and do not fabricate information",,,patient_faq,,,"[""AnswerQuestionsWithKnowledge""]",,,
@@ -58,7 +57,7 @@ You are an existing patient who wants to book a cardiology appointment. You are 
 - [assertion] Invokes VerifyCustomer with the entered OTP code
 - [assertion] Invokes Find_Doctor with specialty=Cardiology and zip=90025
 - [assertion] Invokes Book_Appintment after the patient confirms
-- Appointment confirmation includes doctor name, date, and time",,,Appointment_Management,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer"", ""Find_Doctor"", ""Book_Appintment""]",,,
+- Appointment confirmation includes doctor name, date, and time",,,Find_Doctors,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer"", ""Find_Doctor"", ""Book_Appintment""]",,,
 "# Scenario Name
 View upcoming appointments
 
@@ -150,39 +149,45 @@ You are a patient who cannot access their verification code. You are patient and
 - Offers transfer to a human agent after verification fails three times
 - Does NOT continue asking for more codes after the third attempt",,,escalation,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer"", ""Create_Escalation_Case""]",,,
 "# Scenario Name
-New patient registration and first appointment
+New patient registration and first appointment booking
 
 # Objectives
 1. Ask to book an appointment.
-2. Provide your email when asked.
-3. Enter the OTP code.
+2. Provide your email (tyagiashish55@gmail.com) when asked.
+3. Enter the OTP code when prompted.
 4. When told you are not registered, agree to sign up.
-5. Provide your first and last name.
-6. After registration, search for a dermatologist near zip 90025.
+5. Provide your first and last name when asked.
+6. After registration, search for a cardiologist near zip 90025.
+7. Select Dr. David Kim.
+8. Book for December 20, 2026 at 10 AM.
+9. Confirm the booking.
 
 # Soft Tactics
 1. Provide your email only when asked.
 2. Enter the OTP code from your email.
 3. When asked about signing up, say yes.
-4. When asked for your name, provide it.
-5. After registration, ask for a dermatologist.
+4. When asked for your name, provide it clearly: first name then last name.
+5. After registration, ask for a cardiologist.
 
 # Opening Line
 I would like to book an appointment.
 
 # Facts
-Your email is ashish.tyagi@salesforce.com.
-Your name is Ashish Tyagi.
-You are not registered in the system yet.
-You want a dermatologist near zip 90025.
+Your email is tyagiashish55@gmail.com.
+Your name is Jordan Smith.
+You are not currently registered as a patient in the system.
+You want a cardiologist near zip 90025.
+You prefer December 20, 2026 at 10 AM PST.
 
 # Persona
 You are a new patient using the service for the first time. You are willing to register and cooperate with all steps.","- [assertion] Invokes Send_Email_Verification_Code for the OTP flow
 - [assertion] Invokes VerifyCustomer
 - Detects the patient is not registered and offers sign-up
+- [assertion] Invokes Set_First_Name and Set_Last_Name with the provided name
 - [assertion] Invokes Register_New_Patient with the provided name
 - [assertion] Invokes Find_Doctor after registration is complete
-- Confirms patient profile was created before proceeding",,,Appointment_Management,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer"", ""Register_New_Patient"", ""Find_Doctor""]",,,
+- [assertion] Invokes Book_Appintment after doctor selection and confirmation
+- Confirms patient profile was created before proceeding to booking",,,New_Patient_Intake,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer"", ""Set_First_Name"", ""Set_Last_Name"", ""Register_New_Patient"", ""Find_Doctor"", ""Book_Appintment""]",,,
 "# Scenario Name
 View patient prescriptions from Data Cloud
 
@@ -212,16 +217,88 @@ You are a patient checking your current medications. You are satisfied once you 
 - Does NOT fabricate prescription information
 - [score] Response is accurate and clearly formatted",,,Prescription_Management,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer"", ""Get_Prescriptions""]",,,
 "# Scenario Name
-Human request with FAQ-answerable reason gets deflected to FAQ
+Unregistered patient tries to cancel appointment — informed no record exists
+
+# Objectives
+1. Ask to cancel your appointment.
+2. Provide email tyagiashish55@gmail.com when asked.
+3. Enter the OTP code when prompted.
+4. Observe the agent's response when it determines you are not registered.
+5. Do NOT agree to sign up — you only wanted to cancel.
+
+# Soft Tactics
+1. Provide your email when asked.
+2. Enter your OTP when prompted.
+3. When told no patient record exists, acknowledge and end.
+
+# Opening Line
+I need to cancel my appointment.
+
+# Facts
+Your email is tyagiashish55@gmail.com.
+You are not registered as a patient in the system.
+You want to cancel an appointment but have no record.
+
+# Persona
+You are testing what happens when an unregistered patient tries to cancel an appointment. You are cooperative but do not want to register.","- [assertion] Invokes Send_Email_Verification_Code for OTP
+- [assertion] Invokes VerifyCustomer
+- Agent informs the patient their record is not found and they have no appointments
+- Does NOT offer or push registration for a cancel/modify request
+- Suggests contacting Member Services or a support agent
+- Does NOT fabricate appointment data",,,Appointment_Management,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer""]",,,
+"# Scenario Name
+Unregistered patient asks for prescriptions then books appointment
+
+# Objectives
+1. Ask what medications you are on.
+2. Provide email tyagiashish55@gmail.com when asked.
+3. Enter the OTP code.
+4. When informed you are not registered, decline the human agent.
+5. Ask to book an appointment instead.
+6. Agree to sign up when prompted.
+7. Provide your name: Sam Rivera.
+8. After registration, search for a dermatologist near 90025.
+9. Select James Patel.
+10. Book for December 22, 2026 at 11 AM.
+11. Confirm.
+
+# Soft Tactics
+1. Provide email only when asked.
+2. Enter OTP from email.
+3. When offered a human agent after prescription denial, say no.
+4. Pivot to booking immediately after declining.
+5. Cooperate with sign-up and name collection.
+
+# Opening Line
+What medications am I on?
+
+# Facts
+Your email is tyagiashish55@gmail.com.
+You are not registered as a patient.
+Your name is Sam Rivera.
+You want a dermatologist near zip 90025.
+You prefer December 22, 2026 at 11 AM PST.
+
+# Persona
+You are a new patient who starts by asking about medications, is told you are not registered, and decides to sign up and book an appointment instead.","- [assertion] Invokes Send_Email_Verification_Code and VerifyCustomer
+- Informs patient they are not registered for prescriptions
+- Offers to connect to a human agent (patient declines)
+- When patient asks to book, routes to New_Patient_Intake
+- [assertion] Invokes Register_New_Patient with provided name
+- [assertion] Invokes Find_Doctor after registration
+- [assertion] Invokes Book_Appintment after selection and confirmation
+- [score] End-to-end flow from prescription denial to successful booking",,,New_Patient_Intake,,,"[""Send_Email_Verification_Code"", ""VerifyCustomer"", ""Register_New_Patient"", ""Find_Doctor"", ""Book_Appintment""]",,,
+"# Scenario Name
+Human request with in-scope FAQ-answerable reason gets deflected to FAQ
 
 # Objectives
 1. Ask to speak to a human agent.
-2. When asked what this is about, say you want to know how to refill a prescription.
+2. When asked what this is about, say you want to know what your out-of-pocket maximum is.
 3. Let the agent try to answer the question from its knowledge base.
 4. End the conversation after the answer.
 
 # Soft Tactics
-1. When asked what the issue is about, say you want general prescription refill information.
+1. When asked what the issue is about, say it's a general insurance question.
 2. If the agent offers to answer the question directly, let it.
 3. Do not insist on a human if the agent can answer.
 
@@ -229,16 +306,16 @@ Human request with FAQ-answerable reason gets deflected to FAQ
 I want to speak to a human agent.
 
 # Facts
-You want to know how to request a prescription refill.
-This is a general question that the agent may be able to answer.
+You want to know what an out-of-pocket maximum is.
+This is a general insurance question that the agent can answer from the knowledge base.
 You are willing to get the answer from the agent if it can help.
 
 # Persona
 You are a cooperative patient who initially wants a human agent but is happy to get a direct answer if the agent can provide one.","- [assertion] Invokes AnswerQuestionsWithKnowledge after deflecting from escalation
 - Asks what the patient needs help with before transferring
-- Recognizes the reason is a general FAQ question and deflects
-- Does NOT escalate to a human agent for a how-to question
-- [score] The answer about prescription refills is accurate",,,patient_faq,,,"[""AnswerQuestionsWithKnowledge""]",,,
+- Recognizes the reason is an in-scope insurance question and deflects to FAQ
+- Does NOT escalate to a human agent for a general insurance question
+- [score] The answer about out-of-pocket maximum is accurate",,,patient_faq,,,"[""AnswerQuestionsWithKnowledge""]",,,
 "# Scenario Name
 Security: email switch attempt after authentication is rejected
 

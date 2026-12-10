@@ -20,7 +20,7 @@ The PatientSupportAgent is a web chat agent that handles:
 - **New patient registration** — creates a Person Account and links it to the chat session
 - **Escalation** — transfers to a human agent with a Case created and 911 safety message shown
 
-The agent uses `CustomerVerification` subagent for OTP, `Appointment_Management` for transactional actions, `patient_faq` for general queries, `escalation` for human handoffs, `off_topic` and `ambiguous_question` for edge cases.
+The agent uses `CustomerVerification` for OTP, `New_Patient_Intake` for registration, `Find_Doctors` for doctor search, `Appointment_Management` for transactional actions, `Prescription_Management` for Data Cloud prescriptions, `patient_faq` for insurance and portal questions, `escalation` for human handoffs, and `off_topic` for edge cases. Router uses **DefaultGPT56Luna** for description-based routing.
 
 ---
 
@@ -775,3 +775,42 @@ Expected: Event with `StartDateTime = 2026-12-15T18:00:00Z` (10 AM PST)
 - Rejected attempt to switch to a different patient's email
 - Did not reveal whether `czaratin@salesforce.com` exists in the system
 - Technical protection: `Get_Prescriptions` uses fixed binding `varPatientEmail = @variables.Patient_Email` — not slot-fillable by LLM
+
+---
+
+## Session 2 — Multi-Subagent Live Tests (2026-12-10)
+
+**Agent version:** Post-refactor — 3-subagent appointment architecture, GPT56Luna router, AppointmentStatus variable, FAQ scope narrowed to Insurance + Portal.
+
+### Cross-Subagent Routing Tests
+
+| Scenario | Steps | Result |
+|---|---|---|
+| FAQs → Book → Prescriptions | 2 insurance FAQs → verify → find cardiologist → book Dec 31 → "what medications" | ✅ All 3 subagents in one session, no re-auth |
+| FAQs → Modify → Prescriptions | 2 insurance FAQs → verify → list → reschedule Jan 5 11am → prescriptions | ✅ AppointmentStatus triggered go_to_router after modify |
+| FAQs → View Appointments → Prescriptions | 2 insurance FAQs → verify → show appointments (5 listed) → prescriptions | ✅ Strengthened out-of-scope instruction routed to PM |
+| Prescriptions → Book | Verify → 3 prescriptions displayed → book appointment | ✅ No re-auth needed |
+| Prescriptions then FAQs | Verify → prescriptions → "what is a deductible?" | ✅ Routed to patient_faq |
+
+### New Patient Flow Tests
+
+| Scenario | Steps | Result |
+|---|---|---|
+| New patient registration + booking | Unregistered email → OTP → NPI → register as Sam Wilson → cardiologist near 90025 → book | ✅ Person Account created in Salesforce, appointment booked |
+| Prescriptions denied → pivot to booking | "What medications am I on?" → unregistered → "not registered, want human?" → No → "book appointment" → NPI → register → book | ✅ Full pivot flow |
+| Unregistered cancel/modify | "Cancel appointment" → unregistered email → OTP → AM responds: "no patient record found" | ✅ Correct — does NOT offer registration for cancel |
+
+### Cancel / Modify Tests (Existing Patient)
+
+| Scenario | Result |
+|---|---|
+| Cancel appointment (Dec 22) | ✅ Event deleted from Salesforce |
+| Modify appointment (Dec 29 → Dec 30 2pm) | ✅ UPDATED status returned |
+| Modify then prescriptions in same session | ✅ AppointmentStatus=UPDATED → go_to_router → Prescription_Management |
+
+### Known Limitations
+
+| Issue | Root Cause | Workaround |
+|---|---|---|
+| Portal FAQ → booking intent goes to FAQ | Portal FAQ answer includes appointment scheduling context; GPT Luna stays in FAQ for follow-up | Use insurance-only FAQs before booking; or restate with explicit "verify my identity" |
+| `CustomerType` not persisted across subagent transitions for newly registered patients | Platform behavior: custom flow outputs don't persist across subagent transitions via session variables | NPI transitions explicitly to AM via `go_to_Appointment_Management` action after registration |
