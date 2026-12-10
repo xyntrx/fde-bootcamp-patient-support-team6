@@ -83,7 +83,7 @@ start_agent agent_router:
     label: "Agent Router"
     description: "Welcome the user and determine the appropriate subagent based on user input."
     model_config:
-        model: "model://sfdc_ai__DefaultGPT6Luna"
+        model: "model://sfdc_ai__DefaultEinsteinHyperClassifier"
     reasoning:
         instructions: ->
             |Route the patient's request using the following rules:
