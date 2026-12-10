@@ -497,7 +497,8 @@ subagent Find_Doctors:
              ZIP CODE — if the patient gives only a specialty (no doctor name), ask for their zip code to narrow results by location before calling Find_Doctor. Wait for the zip code, then call Find_Doctor with both varSpecialty and varPostalCode. If the patient gives a specific doctor name, zip code is optional.
              SPECIALTY NORMALIZATION — before passing varSpecialty, convert the patient's word to the formal specialty name: cardiologist → Cardiology | dermatologist → Dermatology | neurologist → Neurology | pediatrician → Pediatrics | orthopedic / orthopedic surgeon → Orthopedics | oncologist → Oncology | psychiatrist → Psychiatry | urologist → Urology | gynecologist / OB-GYN / OBGYM → Obstetrics and Gynecology | endocrinologist → Endocrinology | rheumatologist → Rheumatology | gastroenterologist → Gastroenterology | pulmonologist → Pulmonology | ophthalmologist → Ophthalmology | ENT / otolaryngologist → Otolaryngology | radiologist → Radiology | general practitioner / GP / family doctor → General Practice.
              Step 2 — Display results with name, specialty, address, and phone number. Ask if the patient needs anything else — do NOT assume they want to book.
-             Step 3 — If the patient explicitly wants to book with a displayed doctor: call {!@actions.Set_Selected_Doctor} with that doctor's ID.
+             Step 3 — If the patient explicitly wants to book with a displayed doctor: call {!@actions.Set_Selected_Doctor} with that doctor's ID, then call {!@actions.go_to_router}.
+             If the patient asks about anything unrelated to doctor search, call {!@actions.go_to_router}.
         actions:
             Find_Doctor: @actions.Find_Doctor
                 with varDoctorName = ...
@@ -506,6 +507,8 @@ subagent Find_Doctors:
             Set_Selected_Doctor: @utils.setVariables
                 description: "Store the ID of the doctor chosen by the patient."
                 with SelectedDoctor = ...
+            go_to_router: @utils.transition to @start_agent.agent_router
+                description: "Return to router after doctor search or when request is out of scope."
     actions:
         Find_Doctor:
             label: "Find Doctor"
@@ -818,9 +821,12 @@ subagent Prescription_Management:
              If the status is NOT_FOUND, inform the patient that no prescriptions were found on file and offer to connect them with a human agent.
              If the status is ERROR or INVALID_REQUEST, apologize and offer to connect them with Member Services.
              Do NOT fabricate or add any prescription information not returned by the action.
+             After displaying prescriptions, call {!@actions.go_to_router}.
         actions:
             Get_Prescriptions: @actions.Get_Prescriptions
                 with varPatientEmail = @variables.Patient_Email
+            go_to_router: @utils.transition to @start_agent.agent_router
+                description: "Return to router after displaying prescriptions."
     actions:
         Get_Prescriptions:
             label: "Get Patient Prescriptions"
