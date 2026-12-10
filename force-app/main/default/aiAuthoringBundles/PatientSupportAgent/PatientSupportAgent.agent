@@ -531,7 +531,6 @@ subagent New_Patient_Intake:
 subagent Find_Doctors:
     label: "Find Doctors"
     description: "Handles all doctor searches by name, specialty, zip code, or combinations. Also checks availability for a selected doctor. Transitions to Appointment_Management once a doctor is selected and ready to book."
-    available when @variables.IsAuthenticated == True
     reasoning:
         instructions: ->
             |Help the patient search for a doctor.
