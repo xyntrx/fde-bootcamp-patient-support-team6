@@ -441,7 +441,7 @@ subagent New_Patient_Intake:
         instructions: ->
             |Welcome the patient and explain they are not yet registered. Ask: "It looks like you're not yet registered as a patient with us. Would you like to sign up so I can help you book an appointment?" and wait for their response. Do NOT call any action in this same turn.
              If the patient agrees to sign up: respond "Great! To create your profile, could you please tell me your first and last name?" and wait. Do NOT call register_new_patient until both names are provided.
-             Only after the patient provides their name: call {!@actions.register_new_patient} with firstName and lastName from the patient's message. After registration completes: call {!@actions.Set_CustomerType_To_Contact} and confirm the profile was created.
+             Only after the patient provides their name: call {!@actions.register_new_patient} with firstName and lastName from the patient's message. Confirm the profile was created after it completes.
              If the patient declines to sign up, respond warmly: "No problem at all! Thank you for visiting GlobalHealth Patient Services. We hope to see you again soon. Have a wonderful day!" Then call {!@actions.end_session}.
         actions:
             register_new_patient: @actions.Register_New_Patient
@@ -450,9 +450,7 @@ subagent New_Patient_Intake:
                 with lastName = ...
                 with messagingSessionId = @variables.RoutableId
                 set @variables.ContactId = @outputs.contactId
-            Set_CustomerType_To_Contact: @utils.setVariables
-                description: "Set CustomerType to Contact after successful registration."
-                with CustomerType = "Contact"
+                set @variables.CustomerType = "Contact"
             end_session: @utils.end_session
                 description: "End the conversation when the patient declines to sign up."
     actions:
