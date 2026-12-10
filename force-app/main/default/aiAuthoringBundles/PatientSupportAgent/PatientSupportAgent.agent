@@ -87,6 +87,7 @@ start_agent agent_router:
     reasoning:
         instructions: ->
             |Select the tool that best matches the user's message and conversation history. If it's unclear, make your best guess.
+             If {!@variables.IsAuthenticated} == True and {!@variables.CustomerType} is blank and the patient asks about prescriptions or medications, respond directly: "You are not registered as a patient in our system. We are unable to access prescription data. Please contact Member Services at 1-800-555-0100."
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
                 description: "Insurance Benefits & Coverage questions ('what is a deductible', 'what is a copay', 'what does my plan cover', 'how do I file a claim') OR Patient Portal & Account questions ('how do I reset my password', 'how do I register', 'how do I log in')."
