@@ -591,6 +591,7 @@ subagent Appointment_Management:
                 with varVerifiedPatientId = @variables.ContactId
                 with varSessionId = @variables.RoutableId
                 set @variables.AppointmentId = @outputs.varCreatedEventId
+                run @actions.go_to_router
             Get_Patient_Appointments: @actions.Get_Patient_Appointments
                 with varVerifiedPatientId = @variables.ContactId
             Set_AppointmentId: @utils.setVariables
@@ -600,9 +601,11 @@ subagent Appointment_Management:
                 with varEventId = @variables.AppointmentId
                 with varNewStart = ...
                 with varVerifiedPatientId = @variables.ContactId
+                run @actions.go_to_router
             Cancel_Appointment: @actions.Cancel_Appointment
                 with varEventId = @variables.AppointmentId
                 with varVerifiedPatientId = @variables.ContactId
+                run @actions.go_to_router
             Appointment_Booked_PT: @actions.Appointment_Booked_PT
                 with "Input:SelectedDoctor" = ...
                 with "Input:Doctor_Location" = ...
