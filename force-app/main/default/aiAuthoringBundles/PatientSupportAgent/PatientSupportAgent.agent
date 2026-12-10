@@ -450,7 +450,7 @@ subagent New_Patient_Intake:
                 with lastName = ...
                 with messagingSessionId = @variables.RoutableId
                 set @variables.ContactId = @outputs.contactId
-                set @variables.CustomerType = "Contact"
+                set @variables.CustomerType = @outputs.customerType
             end_session: @utils.end_session
                 description: "End the conversation when the patient declines to sign up."
     actions:
@@ -485,6 +485,11 @@ subagent New_Patient_Intake:
                     description: "Created ContactId from the creation of the Person Account."
                     is_displayable: True
                     filter_from_agent: False
+                customerType: string
+                    label: "customerType"
+                    description: "Returns 'Contact' upon successful registration."
+                    is_displayable: False
+                    filter_from_agent: True
 
 subagent Find_Doctors:
     label: "Find Doctors"
