@@ -83,7 +83,7 @@ start_agent agent_router:
     label: "Agent Router"
     description: "Welcome the user and determine the appropriate subagent based on user input."
     model_config:
-        model: "model://sfdc_ai__DefaultEinsteinHyperClassifier"
+        model: "model://sfdc_ai__DefaultGPT56Luna"
     reasoning:
         instructions: ->
             |Select the tool that best matches the user's message and conversation history. If it's unclear, make your best guess.
