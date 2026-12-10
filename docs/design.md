@@ -13,11 +13,11 @@ Agentforce-based Patient Support Agent for a global healthcare provider. Handles
 **Decision:** Create a Salesforce Data Library named `Patient Support Knowledge Base`
 **Description:** Centralized library of patient-facing FAQ documents covering insurance benefits, appointment scheduling, prescription refills, and portal access. Used by the Patient Support Agent to deliver accurate, compliant responses to common patient inquiries.
 **Rationale:** A dedicated library isolates patient support content from other org content, makes it easy to update FAQs without touching agent configuration, and supports compliance auditing.
-**Documents loaded:**
+**Documents loaded (current):**
 - `FAQ_Insurance_Benefits_and_Coverage.pdf`
-- `FAQ_Appointment_Scheduling.pdf`
-- `FAQ_Prescription_Refills.pdf`
 - `FAQ_Patient_Portal_and_Account.pdf`
+
+**Removed (see ADR-027):** `FAQ_Appointment_Scheduling.pdf`, `FAQ_Prescription_Refills.pdf` — agent handles these transactionally, not via knowledge base.
 **Date:** 2026-11-23
 
 ### ADR-002: Einstein Trust Layer
@@ -99,16 +99,19 @@ Agentforce-based Patient Support Agent for a global healthcare provider. Handles
 
 ---
 
-### ADR-008: Agent Router — HyperClassifier Description-Based Routing
-**Decision:** `agent_router` uses `model://sfdc_ai__DefaultEinsteinHyperClassifier`. This model routes based on **action descriptions**, not reasoning instructions. All action descriptions must describe patient intent (what the patient wants), not system behaviour (what the action does).
-**Key lesson:** Using system-centric descriptions (e.g. "Verify patient identity via OTP") caused the HyperClassifier to route appointment booking requests to escalation. Descriptions must mirror patient language (e.g. "Book an appointment, schedule a check-up...").
-**Routing rules (enforced via descriptions):**
-- General policy/how-to questions → `go_to_patient_faq`
-- Booking, rescheduling, cancelling appointments; personal health data → `go_to_CustomerVerification` (when `IsAuthenticated == False`) or `go_to_Appointment_Management` (when `IsAuthenticated == True`)
-- Explicit human request or out-of-scope → `go_to_escalation`
-- Completely off-topic → `go_to_off_topic`
-- Vague/unclear → `go_to_ambiguous_question`
-**Date:** 2026-12-02
+### ADR-008: Agent Router — Model and Routing Strategy
+**Decision:** `agent_router` uses `model://sfdc_ai__DefaultGPT56Luna` (changed from `DefaultEinsteinHyperClassifier` on 2026-12-10 — see ADR-026). Single routing instruction: "Select the tool that best matches the user's message and conversation history." All routing is driven by action descriptions.
+**Key lesson:** Action descriptions must describe patient intent (what the patient wants), not system behaviour (what the action does). Using system-centric descriptions caused misrouting.
+**Current routing (8 actions):**
+- Insurance/portal how-to → `go_to_patient_faq`
+- Personal action intent (book, cancel, prescriptions, view appointments) → `go_to_CustomerVerification` (when `IsAuthenticated == False`)
+- Doctor search → `go_to_Find_Doctors` (no auth required)
+- Authenticated: view/modify/cancel/book → `go_to_Appointment_Management`
+- Authenticated + registered: prescriptions → `go_to_Prescription_Management`
+- Authenticated + registered: booking → `go_to_Find_Doctors`
+- Human request / distress → `go_to_escalation`
+- Off-topic → `go_to_off_topic`
+**Date:** 2026-12-02 (updated 2026-12-10)
 **Status:** Deployed ✅
 
 ---
@@ -250,3 +253,60 @@ Agentforce-based Patient Support Agent for a global healthcare provider. Handles
 **Rationale:** Prescriptions are personal health data (PHI) — only exposed after OTP verification. Data Cloud objects are queryable via standard Flow recordLookups without Apex. The `Prescriptions__dlm` object is populated from BigQuery via the Data Cloud connector configured in the org.
 **Date:** 2026-12-08
 **Status:** Deployed ✅ — Live tested, 3 prescriptions returned from Data Cloud.
+
+### ADR-024: AppointmentSlotFinder Apex Class
+**Decision:** `AppointmentSlotFinder` is a custom Apex invocable action used by `Find_Doctor_Availability` and `Check_Doctor_Availability` flows to compute available appointment slots.
+**Functionality:** Takes a list of existing `Event` records and a start date, returns up to 10 available 30-minute slots within business hours (9 AM–5 PM, Monday–Friday). Handles all-day events, overlapping events, timezone offsets, and rolls across days/weekends when slots are exhausted. Returns slots as both `List<Event>` (unsaved) and JSON for the agent to display.
+**Test coverage:** `AppointmentSlotFinderTest` — 15 tests covering free calendar, overlaps, all-day events, weekend skipping, search horizon, timezone handling (PST, IST), and bulk invocation.
+**Date:** 2026-12-08
+**Status:** Active in UAT ✅
+
+---
+
+### ADR-025: 3-Subagent Appointment Architecture — New_Patient_Intake + Find_Doctors + Appointment_Management
+**Decision:** The original monolithic `Appointment_Management` subagent was split into three focused subagents:
+- `New_Patient_Intake` — registers unregistered OTP-verified patients; collects first/last name, creates Person Account, transitions to AM
+- `Find_Doctors` — public doctor search by name, specialty, zip code; available to all patients (authenticated or not); no auth required; purely search + select
+- `Appointment_Management` — booking, view, modify, cancel for registered patients; checks `CustomerType` on entry; if blank → routes to `New_Patient_Intake`
+**Rationale:** The original monolith was doing too many things. Splitting allowed each subagent to have a single responsibility and cleaner routing.
+**Registration flow post-split:** OTP → AM (checks CustomerType) → if blank → NPI (registers, sets ContactId) → AM (books with ContactId) → `AppointmentStatus` set → go_to_router
+**Date:** 2026-12-09
+**Status:** Deployed ✅
+
+---
+
+### ADR-026: Router Model — DefaultGPT56Luna
+**Decision:** `agent_router` model changed from `DefaultEinsteinHyperClassifier` to `DefaultGPT56Luna`.
+**Rationale:** HyperClassifier uses conversation history to bias routing. After several FAQ turns, booking/doctor-search intents were misrouted back to FAQ regardless of content. GPT Luna follows action descriptions without history bias, resolving the routing inconsistency.
+**Trade-off:** GPT Luna is slower and more expensive than HyperClassifier. Routing accuracy is higher. Acceptable for a healthcare context where misrouting has real UX cost.
+**Date:** 2026-12-10
+**Status:** Deployed ✅
+
+---
+
+### ADR-027: FAQ Scope Narrowed to Insurance + Portal Only
+**Decision:** `patient_faq` subagent scope narrowed from all healthcare how-to questions to two topics only: (1) Insurance Benefits & Coverage, (2) Patient Portal & Account. Appointment scheduling, prescription refill processes, clinic hours, and doctor questions are out of scope.
+**Rationale:** Only two PDF documents remain in the knowledge base (`FAQ_Insurance_Benefits_and_Coverage.pdf`, `FAQ_Patient_Portal_and_Account.pdf`). The other two (`FAQ_Appointment_Scheduling.pdf`, `FAQ_Prescription_Refills.pdf`) were removed because the agent handles those topics transactionally (via flows), not informationally.
+**Impact:** FAQ subagent description updated. Router descriptions updated. Escalation deflection check updated to only deflect insurance/portal questions.
+**Date:** 2026-12-10
+**Status:** Deployed ✅
+
+---
+
+### ADR-028: AppointmentStatus State Variable for AM Exit Routing
+**Decision:** Added `AppointmentStatus: mutable string` agent variable. After `Book_Appintment`, `Modify_Appointment`, and `Cancel_Appointment` flows complete, their status output (`varBookingStatus` or `varStatus`) is mapped to `AppointmentStatus`. AM instructions check this variable: if not blank, call `go_to_router` immediately.
+**Rationale:** After an appointment operation completed, AM stayed sticky (handled follow-up messages inline instead of routing back to the router). This caused subsequent prescription/FAQ requests to be answered incorrectly by AM. Setting `AppointmentStatus` from flow outputs provides a deterministic signal that AM should exit.
+**Note:** `Get_Patient_Appointments` does NOT set `AppointmentStatus` to avoid premature exit during modify/cancel flows that call it as an intermediate step.
+**Date:** 2026-12-10
+**Status:** Deployed ✅
+
+---
+
+### ADR-029: Unregistered Patient Handling per Subagent
+**Decision:** Each subagent handles unregistered patients (CustomerType blank) differently:
+- **Appointment_Management:** Routes to `New_Patient_Intake` → patient registers → AM continues with booking
+- **Prescription_Management:** Responds inline — "not registered, want a support agent?" — does NOT offer registration (unregistered patients have no prescriptions)
+- **Router:** GPT Luna instruction handles authenticated+unregistered patients asking about prescriptions with an inline "not registered" message
+**Rationale:** Registration makes sense before booking (patient needs a record to link the appointment). It does not make sense before prescriptions (new patients have no prescription history to show).
+**Date:** 2026-12-10
+**Status:** Deployed ✅
