@@ -97,11 +97,8 @@ start_agent agent_router:
             go_to_CustomerVerification: @utils.transition to @subagent.CustomerVerification
                 description: "Patient wants to perform a personal action — book, cancel, reschedule an appointment, view prescriptions, or view their appointments."
                 available when @variables.IsAuthenticated == False
-            go_to_Doctor_Search: @utils.transition to @subagent.Find_Doctors
-                description: "Patient wants to find a doctor with no booking intent — 'find a cardiologist', 'show me doctors near 90025', 'find Dr. David Kim'."
             go_to_Find_Doctors: @utils.transition to @subagent.Find_Doctors
-                description: "Authenticated patient wants to book an appointment — 'I need to book', 'I want to schedule', 'book me in with a cardiologist'."
-                available when @variables.IsAuthenticated == True and @variables.CustomerType == "Contact"
+                description: "Patient wants to find a doctor or book an appointment — 'find a cardiologist', 'show me doctors near 90025', 'find Dr. David Kim', 'I need to book', 'I want to schedule'."
             go_to_Appointment_Management: @utils.transition to @subagent.Appointment_Management
                 description: "Authenticated patient wants to view, modify, or cancel an existing appointment — 'show me my appointments', 'I want to reschedule', 'cancel my appointment'."
                 available when @variables.IsAuthenticated == True
