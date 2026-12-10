@@ -85,12 +85,6 @@ start_agent agent_router:
     model_config:
         model: "model://sfdc_ai__DefaultEinsteinHyperClassifier"
     reasoning:
-        instructions: ->
-            |Route the patient's request:
-             1. Insurance Benefits & Coverage questions ("what is a deductible", "what is a copay", "how does my plan work", "what does my insurance cover", "what is coinsurance", "how do I file a claim") → {!@actions.go_to_patient_faq}
-             2. Patient Portal & Account questions ("how do I reset my password", "how do I register for the portal", "how do I log in", "how do I update my profile") → {!@actions.go_to_patient_faq}
-             3. Personal intent to act ("I need to book", "I want to cancel my appointment", "show me my prescriptions", "what medications am I on", "I want to reschedule") → {!@actions.go_to_CustomerVerification} if not yet authenticated. After authentication the system routes automatically to the correct subagent.
-             4. Explicit request for a human agent or urgent distress → {!@actions.go_to_escalation}
         actions:
             go_to_patient_faq: @utils.transition to @subagent.patient_faq
                 description: "Insurance Benefits & Coverage questions ('what is a deductible', 'what is a copay', 'what does my plan cover', 'how do I file a claim') OR Patient Portal & Account questions ('how do I reset my password', 'how do I register', 'how do I log in')."
