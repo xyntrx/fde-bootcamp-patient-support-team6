@@ -23,7 +23,7 @@ config:
         thought_chunks: False
         citation: True
         groundedness: True
-        reset_to_initial_node: True
+        reset_to_initial_node: False
         user_skills: False
 
 variables:
